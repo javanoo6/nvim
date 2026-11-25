@@ -631,12 +631,16 @@ return {
     },
     config = function()
       require("util.lazygit_config").setup()
+      local focus = require("util.lazygit_focus")
+      vim.api.nvim_create_user_command("LazyGit", focus.open, {})
 
       -- Disable <esc> exiting terminal mode in lazygit
       -- so <esc> works properly in lazygit UI
       vim.api.nvim_create_autocmd("TermOpen", {
         pattern = "*lazygit*",
-        callback = function()
+        callback = function(event)
+          focus.select(event.buf)
+
           local function open_toggleterm()
             local ok = pcall(vim.cmd, "ToggleTerm")
             if ok then

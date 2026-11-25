@@ -1017,6 +1017,13 @@ Update this file when:
 - LazyGit is customized via both user config and repo-local
   [lazygit/config.yml](/home/konkov/.config/nvim/lazygit/config.yml:1).
 - LazyGit opens from `<leader>Gg` or the direct alternate shortcut `<A-g>`.
+- `:LazyGit` and both shortcuts select the current file in Files when Git
+  reports a change on disk. `util.lazygit_focus` opens the file's worktree,
+  waits for the Files panel, and searches for the repo-relative path in the flat
+  list before restoring the tree view and scrolling the selected row into view.
+  Clean buffers use the regular opener. This uses the default English UI labels,
+  list footer, and search/tree/navigation bindings in LazyGit 0.58. Startup
+  dialogs, early input, and ambiguous searches can skip selection.
 - In LazyGit's stash panel, `Space` applies and `g` pops via
   [scripts/lazygit-unstash.sh](/home/konkov/.config/nvim/scripts/lazygit-unstash.sh:1).
   Successful restores leave restored changes unstaged, including new files;
