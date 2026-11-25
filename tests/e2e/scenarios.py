@@ -1,6 +1,8 @@
 """Small repeatable workflows. Exploratory audit coverage is documented separately."""
 
+import asyncio
 import json
+import os
 
 from navigation import CASES as NAVIGATION_CASES
 from languages import CASES as LANGUAGE_CASES
@@ -151,7 +153,11 @@ async def surround(audit):
         path.write_text("hello world\n")
         await audit.reset("main.lua")
         await audit.keys("gg0")
-        await audit.keys(key, delay=0.8)
+        # Exercise mini.ai's input prompt with individual terminal key events.
+        for char in key:
+            os.write(audit.master, char.encode())
+            await asyncio.sleep(0.07)
+        await asyncio.sleep(0.6)
         outcomes[layout] = await audit.lua("vim.api.nvim_buf_get_lines(0,0,-1,false)")
         await audit.raw("<Esc>")
     equal(outcomes["english"], ['"hello" world'], "English surround control")

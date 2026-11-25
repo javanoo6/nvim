@@ -53,6 +53,8 @@ return {
       return {
         n_lines = 500,
         custom_textobjects = {
+          -- Let the raw Russian word key fall back to the native word objects.
+          ["ц"] = false,
           o = ai.gen_spec.treesitter({
             a = { "@block.outer", "@conditional.outer", "@loop.outer" },
             i = { "@block.inner", "@conditional.inner", "@loop.inner" },
@@ -64,6 +66,11 @@ return {
           t = { "<([%p%w]-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" },
         },
       }
+    end,
+    config = function(_, opts)
+      require("mini.ai").setup(opts)
+      vim.keymap.set({ "o", "x" }, "iц", "iw", { desc = "which_key_ignore" })
+      vim.keymap.set({ "o", "x" }, "aц", "aw", { desc = "which_key_ignore" })
     end,
   },
 
