@@ -13,6 +13,8 @@ return {
         "astro",
         "bash",
         "c",
+        "cmake",
+        "cpp",
         "css",
         "go",
         "gomod",

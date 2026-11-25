@@ -5,7 +5,16 @@ return {
   {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
-    cmd = { "PyrightInfo", "PythonLspUsePyright", "PythonLspUseBasedPyright" },
+    cmd = {
+      "PyrightInfo",
+      "PythonLspUsePyright",
+      "PythonLspUseBasedPyright",
+      "CppToolchain",
+      "CppToolchainInfo",
+    },
+    keys = {
+      { "<leader>ct", "<cmd>CppToolchain<cr>", desc = "C/C++ toolchain" },
+    },
     dependencies = {
       "williamboman/mason.nvim",
       "williamboman/mason-lspconfig.nvim",
@@ -146,6 +155,7 @@ return {
       vim.lsp.config("*", {
         capabilities = capabilities,
       })
+      require("util.cpp_toolchain").setup()
 
       local pyright_cmd = resolve_pyright_cmd()
       vim.lsp.config("pyright", {
@@ -278,11 +288,12 @@ return {
           "gopls",
           "pyright",
           "basedpyright",
+          "clangd",
           "pylsp",
           "ts_ls",
         },
         automatic_enable = {
-          exclude = { "pyright", "basedpyright", "pylsp", "jdtls" },
+          exclude = { "pyright", "basedpyright", "pylsp", "jdtls", "clangd" },
         },
       })
 

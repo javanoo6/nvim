@@ -19,6 +19,12 @@ return {
       ensure_installed = {
         "stylua",
         {
+          "clang-format",
+          condition = function()
+            return vim.fn.executable("clang-format") == 0
+          end,
+        },
+        {
           "selene",
           condition = function()
             return not require("util.selene").source_install() and vim.fn.executable("selene") == 0

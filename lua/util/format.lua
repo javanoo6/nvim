@@ -32,6 +32,9 @@ function M.options(bufnr, opts)
     end
     opts.lsp_format = "never"
   end
+  if ft == "c" or ft == "cpp" then
+    opts.lsp_format = "never"
+  end
   return opts
 end
 

@@ -23,6 +23,8 @@ end
 local standalone_filetypes = require("util.format").standalone_filetypes
 local formatters_by_ft = {
   astro = { "prettier_astro" },
+  c = { "cpp_clang_format", lsp_format = "never" },
+  cpp = { "cpp_clang_format", lsp_format = "never" },
   css = { "prettier" },
   lua = { "stylua" },
   go = { "gofumpt", "goimports-reviser", "golines" },
@@ -65,7 +67,7 @@ end
 
 local function format_on_save_timeout(bufnr)
   local ft = vim.bo[bufnr].filetype
-  if standalone_filetypes[ft] or ft == "ruby" or ft == "astro" then
+  if standalone_filetypes[ft] or ft == "ruby" or ft == "astro" or ft == "c" or ft == "cpp" then
     return 10000
   end
 
@@ -103,6 +105,7 @@ return {
     },
     opts = {
       formatters = {
+        cpp_clang_format = require("util.cpp_toolchain").formatter(),
         prettier_astro = {
           inherit = "prettier",
           prepend_args = function(_, ctx)
