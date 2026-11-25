@@ -1,10 +1,5 @@
 local M = {}
 
-local ours_pattern = "^<<<<<<<"
-local base_pattern = "^|||||||"
-local separator_pattern = "^======="
-local theirs_pattern = "^>>>>>>>"
-
 local function git_root()
   local root = require("util").get_root()
   local output = vim.fn.systemlist({ "git", "-C", root, "rev-parse", "--show-toplevel" })
@@ -27,6 +22,49 @@ local function is_markdown(path)
   return path:match("%.md$") or path:match("%.markdown$")
 end
 
+local function marker_size(line, char)
+  local marker, rest = line:match("^(" .. char .. "+)(.*)$")
+  if marker and (rest == "" or (char ~= "=" and rest:match("^%s"))) then
+    return #marker
+  end
+end
+
+local function find_blocks(lines, skip_fences)
+  local blocks = {}
+  local block, fence
+  for index, line in ipairs(lines) do
+    local indent, marker, rest
+    if skip_fences then
+      indent, marker, rest = line:match("^( *)([`~]+)(.*)$")
+    end
+    if indent and #indent <= 3 and #marker >= 3 and marker == marker:sub(1, 1):rep(#marker) then
+      if not fence then
+        fence = marker
+      elseif marker:sub(1, #fence) == fence and rest:match("^%s*$") then
+        fence = nil
+      end
+    elseif not fence then
+      local size = marker_size(line, "<")
+      if size and size >= 7 then
+        block = { start = index, size = size }
+      elseif block then
+        if not block.base and not block.separator and marker_size(line, "|") == block.size then
+          block.base = index
+        elseif not block.separator and marker_size(line, "=") == block.size then
+          block.separator = index
+        elseif marker_size(line, ">") == block.size then
+          if block.separator then
+            block.finish = index
+            blocks[#blocks + 1] = block
+          end
+          block = nil
+        end
+      end
+    end
+  end
+  return blocks
+end
+
 local function marker_items_for_file(root, file)
   local path = root .. "/" .. file
   local ok, lines = pcall(vim.fn.readfile, path)
@@ -35,18 +73,18 @@ local function marker_items_for_file(root, file)
   end
 
   local items = {}
-  local in_markdown_fence = false
-  local skip_fences = is_markdown(file)
-
-  for index, line in ipairs(lines) do
-    if skip_fences and (line:match("^%s*```") or line:match("^%s*~~~")) then
-      in_markdown_fence = not in_markdown_fence
-    elseif not in_markdown_fence and (line:match(ours_pattern) or line:match(separator_pattern) or line:match(theirs_pattern)) then
+  for _, block in ipairs(find_blocks(lines, is_markdown(file))) do
+    local markers = { block.start }
+    if block.base then
+      markers[#markers + 1] = block.base
+    end
+    vim.list_extend(markers, { block.separator, block.finish })
+    for _, index in ipairs(markers) do
       table.insert(items, {
         filename = path,
         lnum = index,
         col = 1,
-        text = line,
+        text = lines[index],
       })
     end
   end
@@ -54,47 +92,9 @@ local function marker_items_for_file(root, file)
   return items
 end
 
-local function current_lines()
-  return vim.api.nvim_buf_get_lines(0, 0, -1, false)
-end
-
 local function conflict_blocks()
-  local lines = current_lines()
-  local blocks = {}
-  local index = 1
-
-  while index <= #lines do
-    if lines[index]:match(ours_pattern) then
-      local block = {
-        start = index,
-        base = nil,
-        separator = nil,
-        finish = nil,
-      }
-      index = index + 1
-
-      while index <= #lines do
-        local line = lines[index]
-        if not block.base and line:match(base_pattern) then
-          block.base = index
-        elseif line:match(separator_pattern) then
-          block.separator = index
-        elseif line:match(theirs_pattern) then
-          block.finish = index
-          break
-        end
-        index = index + 1
-      end
-
-      if block.separator and block.finish then
-        table.insert(blocks, block)
-      end
-    end
-
-    index = index + 1
-  end
-
-  return lines, blocks
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  return lines, find_blocks(lines, false)
 end
 
 local function block_at_cursor(blocks)
