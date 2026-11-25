@@ -687,6 +687,11 @@ return {
           -- Use <C-q> to exit terminal mode instead
           vim.keymap.set("t", "<C-q>", "<C-\\><C-n>", { buffer = true, desc = "Exit terminal mode" })
           vim.keymap.set("t", "<A-a>", quit_lazygit_then_toggleterm, { buffer = true, desc = "Quit LazyGit, toggle terminal" })
+          vim.keymap.set("t", "<A-m>", function()
+            vim.schedule(function()
+              require("util.lazygit_open").open_diffview()
+            end)
+          end, { buffer = true, desc = "Close LazyGit, open Diffview in this Neovim" })
         end,
       })
     end,

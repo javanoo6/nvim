@@ -1056,13 +1056,14 @@ IntelliJ compilation/classpaths and the JUnit Console launcher.
 
 **Inside LazyGit window:**
 
-| Key     | Action                                    |
-|---------|-------------------------------------------|
-| `<esc>` | Back / Cancel                             |
-| `o`     | Open file in same nvim tab, close LazyGit |
-| `e`     | Edit selected file via LazyGit            |
-| `q`     | Quit lazygit                              |
-| `<C-q>` | Exit terminal mode (back to nvim)         |
+| Key     | Action                                      |
+|---------|---------------------------------------------|
+| `<esc>` | Back / Cancel                               |
+| `o`     | Open file in same nvim tab, close LazyGit   |
+| `e`     | Edit selected file via LazyGit              |
+| `q`     | Quit lazygit                                |
+| `<C-q>` | Exit terminal mode (back to nvim)           |
+| `<A-m>` | Close LazyGit, open Diffview in this Neovim |
 
 **Custom LazyGit commands:**
 

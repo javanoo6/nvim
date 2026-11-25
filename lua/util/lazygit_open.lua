@@ -24,4 +24,11 @@ function M.open_file(path)
   vim.cmd.edit(vim.fn.fnameescape(path))
 end
 
+function M.open_diffview()
+  local cwd = vim.fn.getcwd()
+  vim.cmd.stopinsert()
+  M.close_lazygit()
+  vim.cmd.DiffviewOpen({ args = { "-C=" .. cwd } })
+end
+
 return M

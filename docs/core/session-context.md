@@ -981,8 +981,13 @@ Update this file when:
   `b:lazygit_russian_text_input` exposes the detected state for inspection.
 - LazyGit uses an explicit dark selected-line background in the repo-local
   config so green diff text remains readable while staging hunks from the TUI.
-- LazyGit's float uses scaling factor `1` with no border, filling the editor
-  area above the command line. Nested Diffview merge editors inherit that space.
+- LazyGit's float uses scaling factor `0.9` with a rounded border.
+- Inside LazyGit, `<A-m>` (`<A-ь>` on Russian layout) closes LazyGit and opens
+  Diffview in a full tab in the same Neovim, using the current window's cwd.
+  During a merge/rebase, select a conflicted file in Diffview for its merge view.
+  This route does not invoke `git mergetool` or start another editor; save the
+  result, close Diffview with `<leader>Gq`, and reopen LazyGit to stage/continue.
+  LazyGit's external mergetool action still uses the configured nested editor.
 - LazyGit's left panel column uses 25% of the width (`gui.sidePanelWidth`),
   leaving 75% for the main diff instead of the upstream one-third/two-thirds split.
 - LazyGit's `o` open-file action is overridden through `os.open` in the
