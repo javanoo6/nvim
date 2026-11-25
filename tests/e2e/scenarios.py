@@ -168,13 +168,12 @@ async def marks(audit):
     (audit.project / "main.txt").write_text("one\ntwo\nthree\n")
     await audit.reset("main.txt")
     await audit.keys("ggmaGmb`a")
-    await audit.keys("m]")
-    equal(await audit.lua('vim.fn.line(".")'), 3, "English next mark control")
-    await audit.keys("m[")
-    equal(await audit.lua('vim.fn.line(".")'), 1, "English previous mark control")
-    await audit.keys("m]")
-    await audit.keys("ьх")
-    equal(await audit.lua('vim.fn.line(".")'), 1, "Russian previous mark parity")
+    for key, line in [("m]", 3), ("m[", 1), ("ьъ", 3), ("ьх", 1)]:
+        for char in key:
+            os.write(audit.master, char.encode())
+            await asyncio.sleep(0.07)
+        await asyncio.sleep(0.6)
+        equal(await audit.lua('vim.fn.line(".")'), line, f"Mark navigation with {key}")
 
 
 async def visual_word(audit):

@@ -11,4 +11,10 @@ return {
     force_write_shada = false,
     refresh_interval = 250,
   },
+  config = function(_, opts)
+    require("marks").setup(opts)
+    -- Forward the complete shortcuts before the single-key mark prompt runs.
+    vim.keymap.set("n", "ьъ", "m]", { remap = true, desc = "which_key_ignore" })
+    vim.keymap.set("n", "ьх", "m[", { remap = true, desc = "which_key_ignore" })
+  end,
 }

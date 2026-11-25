@@ -84,6 +84,8 @@ Update this file when:
   contains Neovim's internal K_SPECIAL byte.
   Comment.nvim maps the complete Normal-mode `псс` sequence to `gcc` because
   the shared per-key aliases do not resolve this multi-key mapping.
+  marks.nvim forwards `ьъ` and `ьх` as full sequences to `m]` and `m[` so
+  they reach next/previous mark before the single-key mark prompt runs.
   mini.ai reads the text-object suffix directly with `getcharstr()`.
   It reserves Russian `ц` for the native word text objects via fallback
   mappings for `iц` and `aц`. This lets mini.surround select the entire word

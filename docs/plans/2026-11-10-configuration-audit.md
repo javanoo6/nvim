@@ -208,8 +208,8 @@ they are not claims of new implementation or exhaustive runtime validation.
   Go workflows have passed in the saved E2E run.
 - [ ] **COVER-04:** Verify a clean install, missing external dependencies, and
   supported upgrade paths. Basic interactive session restoration has passed.
-- [ ] **COVER-05:** Restore Russian-layout mark navigation and extend the
-  review to remaining keymap conflicts and cleanup/reload.
+- [ ] **COVER-05:** Review remaining keymap conflicts and cleanup/reload.
+  All four Russian-layout cases from the November 17 audit now pass.
   The [E2E coverage ledger](../../doc/inspections/2026-11-17-nvim-e2e-coverage.json)
   identifies workflows with partial or missing checks.
 - [ ] **COVER-06:** Measure startup/runtime performance before making speed claims.
@@ -241,6 +241,7 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | COVER-05                        | Reran the layout suite                                                   | `8032775`                | All four Russian-layout discrepancies still reproduced in disposable editors.                                                                                         |
 | 2026-11-25 | COVER-05                        | Restored Russian-layout line commenting                                  | —                        | The layout-comment E2E case passed with both gcc and псс.                                                                                                             |
 | 2026-11-25 | COVER-05                        | Restored Russian-layout word surrounding and Visual inner-word selection | —                        | The surround and Visual-word E2E cases passed. Individual terminal key events also passed in both layouts, with a literal quote for surround.                         |
+| 2026-11-25 | COVER-05                        | Restored Russian-layout mark navigation                                  | —                        | Both directions passed with individual terminal key events in both layouts. All four layout cases and the standard suite passed.                                      |
 
 ## Completed — 2026-11-10
 
