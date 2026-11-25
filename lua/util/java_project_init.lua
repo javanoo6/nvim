@@ -73,8 +73,22 @@ local function path_join(...)
 end
 
 local function write_file(path, lines)
+  if vim.uv.fs_lstat(path) then
+    return
+  end
   vim.fn.mkdir(vim.fs.dirname(path), "p")
-  vim.fn.writefile(lines, path)
+  local fd, open_err, code = vim.uv.fs_open(path, "wx", 438)
+  if code == "EEXIST" then
+    return
+  end
+  assert(fd, open_err)
+  local content = table.concat(lines, "\n") .. "\n"
+  local written, write_err = vim.uv.fs_write(fd, content, 0)
+  local closed, close_err = vim.uv.fs_close(fd)
+  if written ~= #content or not closed then
+    vim.uv.fs_unlink(path)
+    error(("Could not write %s: %s"):format(path, write_err or close_err or "incomplete write"))
+  end
 end
 
 local function input(prompt, default, callback)
@@ -289,9 +303,17 @@ local function open_project(opts)
 end
 
 local function confirm_non_empty(opts)
-  if empty_or_missing(opts.root) then
-    write_project(opts)
+  local function create()
+    local ok, err = pcall(write_project, opts)
+    if not ok then
+      notify(tostring(err), vim.log.levels.ERROR)
+      return
+    end
     open_project(opts)
+  end
+
+  if empty_or_missing(opts.root) then
+    create()
     return
   end
 
@@ -303,8 +325,7 @@ local function confirm_non_empty(opts)
       return
     end
 
-    write_project(opts)
-    open_project(opts)
+    create()
   end)
 end
 

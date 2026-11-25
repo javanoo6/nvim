@@ -62,7 +62,8 @@ by the current configuration.
 ## Projects and scratch files
 
 `:JavaInitProject [dir]` / `<leader>ji` creates a Java 21 Maven or Gradle project,
-opens `Main.java`, and changes cwd to the project root. Java scratch files stay
+opens `Main.java`, and changes cwd to the project root. In a nonempty directory,
+“Create missing files anyway” preserves existing files. Java scratch files stay
 inside that project, preferring `src/test/java/Scratch.java`, then
 `src/main/java/Scratch.java`. Outside a recognized project they fall back to the
 global scratch directory. `:ScratchInfo` reports the selected paths.
