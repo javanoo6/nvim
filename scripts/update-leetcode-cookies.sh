@@ -1,36 +1,32 @@
 #!/usr/bin/env bash
 set -e
+umask 077
 
-TMP=$(mktemp /tmp/lc-cookies.XXXXXX.sqlite)
-trap 'rm -f "$TMP"' EXIT
+while IFS= read -r -d '' db; do
+  if cookies=$(sqlite3 -readonly -separator $'\t' "$db" "
+    SELECT
+      (SELECT value FROM moz_cookies WHERE host IN ('leetcode.com', '.leetcode.com') AND name = 'csrftoken' LIMIT 1),
+      (SELECT value FROM moz_cookies WHERE host IN ('leetcode.com', '.leetcode.com') AND name = 'LEETCODE_SESSION' LIMIT 1);
+  "); then
+    csrf=${cookies%%$'\t'*}
+    session=${cookies#*$'\t'}
+    if [ -n "$csrf" ] && [ -n "$session" ]; then
+      break
+    fi
+  fi
+  csrf=
+  session=
+done < <(find ~/.mozilla/firefox ~/snap/firefox/common/.mozilla/firefox -name "cookies.sqlite" -print0 2>/dev/null)
 
-CSRF=""
-SESSION=""
-while IFS= read -r db; do
-  cp "$db" "$TMP"
-  CSRF=$(sqlite3 "$TMP" "SELECT value FROM moz_cookies WHERE host LIKE '%leetcode%' AND name='csrftoken' LIMIT 1;")
-  SESSION=$(sqlite3 "$TMP" "SELECT value FROM moz_cookies WHERE host LIKE '%leetcode%' AND name='LEETCODE_SESSION' LIMIT 1;")
-  [ -n "$CSRF" ] && [ -n "$SESSION" ] && break
-done < <(find ~/.mozilla/firefox ~/snap/firefox/common/.mozilla/firefox -name "cookies.sqlite" 2>/dev/null)
-
-if [ -z "$CSRF" ] || [ -z "$SESSION" ]; then
+if [ -z "${csrf:-}" ] || [ -z "${session:-}" ]; then
   echo "ERROR: LeetCode cookies not found. Make sure you are logged into leetcode.com in Firefox." >&2
   exit 1
 fi
 
-# Write cookie file for the plugin
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/nvim/leetcode"
-mkdir -p "$CACHE_DIR"
-echo "csrftoken=$CSRF; LEETCODE_SESSION=$SESSION" >"$CACHE_DIR/cookie"
-
-# Update private.lua
-cat >"$HOME/.config/nvim/lua/private.lua" <<EOF
-return {
-  leetcode = {
-    session = "$SESSION",
-    csrf = "$CSRF",
-  },
-}
-EOF
-
+cache_dir=${1:-"${XDG_CACHE_HOME:-$HOME/.cache}/nvim/leetcode"}
+mkdir -p "$cache_dir"
+pending=$(mktemp "$cache_dir/.cookie.XXXXXX")
+trap 'rm -f "$pending"' EXIT
+printf 'csrftoken=%s; LEETCODE_SESSION=%s\n' "$csrf" "$session" >"$pending"
+mv -f "$pending" "$cache_dir/cookie"
 echo "OK"

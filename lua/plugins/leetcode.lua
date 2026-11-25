@@ -7,16 +7,20 @@ return {
     "nvim-telescope/telescope.nvim",
   },
   config = function()
+    local cache_dir = vim.fn.stdpath("cache") .. "/leetcode"
     -- Optional: Initialize cookie from private module if available
     local private_ok, private = pcall(require, "private")
-    if private_ok and private.leetcode then
-      local cookie_file = vim.fn.stdpath("cache") .. "/leetcode/cookie"
+    if private_ok and type(private) == "table" and type(private.leetcode) == "table" then
+      local cookie_file = cache_dir .. "/cookie"
       if vim.fn.filereadable(cookie_file) == 0 then
-        vim.fn.mkdir(vim.fn.stdpath("cache") .. "/leetcode", "p")
-        local f = io.open(cookie_file, "w")
-        if f then
-          f:write("csrftoken=" .. private.leetcode.csrf .. "; LEETCODE_SESSION=" .. private.leetcode.session)
-          f:close()
+        local csrf, session = private.leetcode.csrf, private.leetcode.session
+        if type(csrf) == "string" and type(session) == "string" then
+          vim.fn.mkdir(cache_dir, "p", 448)
+          local fd = vim.uv.fs_open(cookie_file, "wx", 384)
+          if fd then
+            vim.uv.fs_write(fd, ("csrftoken=%s; LEETCODE_SESSION=%s"):format(csrf, session), 0)
+            vim.uv.fs_close(fd)
+          end
         end
       end
     end
@@ -30,9 +34,9 @@ return {
       plugins = { non_standalone = true },
     })
 
-    local script = vim.fn.expand("~/.config/nvim/scripts/update-leetcode-cookies.sh")
+    local script = vim.fn.stdpath("config") .. "/scripts/update-leetcode-cookies.sh"
     vim.api.nvim_create_user_command("LeetCookies", function()
-      local result = vim.fn.system(script)
+      local result = vim.fn.system({ script, cache_dir })
       if vim.v.shell_error ~= 0 then
         vim.notify("Failed: " .. vim.trim(result), vim.log.levels.ERROR)
         return
