@@ -60,8 +60,6 @@ items retain only the remaining work; they do not request reimplementation.
 
 ### P0 — Correctness and reliability
 
-- [ ] **AUD-01:** Force a Markdown image test failure and verify its error output
-  and nonzero exit. The lint fix and passing suite are complete.
 - [ ] **AUD-02:** Verify Neovim API completion in a live LuaLS session. Flat library
   paths and project-local settings precedence already have regression coverage.
 - [ ] **AUD-03:** With JDTLS installed, assert IntelliJ is the only Java client.
@@ -242,6 +240,7 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | COVER-05                        | Restored Russian-layout line commenting                                  | —                        | The layout-comment E2E case passed with both gcc and псс.                                                                                                             |
 | 2026-11-25 | COVER-05                        | Restored Russian-layout word surrounding and Visual inner-word selection | —                        | The surround and Visual-word E2E cases passed. Individual terminal key events also passed in both layouts, with a literal quote for surround.                         |
 | 2026-11-25 | COVER-05                        | Restored Russian-layout mark navigation                                  | —                        | Both directions passed with individual terminal key events in both layouts. All four layout cases and the standard suite passed.                                      |
+| 2026-11-25 | AUD-01                          | Verified Markdown image failure reporting                                | `5ce830a`                | Unmodified suite passed all eight checks. A forced assertion in a temporary copy printed its message to stderr and exited 1.                                          |
 
 ## Completed — 2026-11-10
 
