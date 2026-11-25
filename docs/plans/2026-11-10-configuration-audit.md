@@ -1,6 +1,6 @@
 # Configuration architecture and quality audit
 
-Date: 2026-11-10. Status: independently reviewed; targeted corrections implemented, broader work deferred.
+Baseline: 2026-11-10. Tracker reviewed: 2026-11-25.
 
 ## Scope and evidence
 
@@ -10,7 +10,7 @@ areas include initialization, options/autocommands, LSP, completion, formatting,
 linting, Treesitter, dependency declarations, the lockfile, and compatibility
 documentation. Custom helpers and interactive workflows remain partly unverified.
 
-Checks performed during the audit:
+Checks performed during the initial review:
 
 - Installed Neovim reported 0.12.2.
 - `make check-format` passed.
@@ -20,8 +20,9 @@ Checks performed during the audit:
 - No full regression run, real LSP/debugger session, startup benchmark, formatter
   benchmark, or clean installation was performed.
 
-Line references below describe the audit baseline and may drift after changes.
-Implementation status is recorded in the Open work and Completed sections.
+Line references and the plugin table describe the November 10 baseline.
+Use the [plugin map](../core/plugin-map.md) and `lazy-lock.json` for current
+configuration and pins.
 
 ## Tracking rules
 
@@ -63,21 +64,26 @@ items retain only the remaining work; they do not request reimplementation.
   and nonzero exit. The lint fix and passing suite are complete.
 - [ ] **AUD-02:** Verify Neovim API completion in a live LuaLS session. Flat library
   paths and project-local settings precedence already have regression coverage.
-- [ ] **AUD-03:** Verify live server attachment: IntelliJ alone for Java even with
-  JDTLS installed, Python selection/refactoring, and other intended languages.
-  JDTLS exclusion is implemented; an activation allowlist was rejected.
+- [ ] **AUD-03:** With JDTLS installed, assert IntelliJ is the only Java client.
+  Verify Python server selection when multiple servers are installed and run a
+  representative refactoring. Add attachment checks for intended servers
+  outside the saved Java, Python, and Go scenarios, including the newer C/C++
+  setup.
 
 ### P1 — Formatting policy verification
 
-- [ ] **AUD-04:** Verify manual save/autosave with LSP-only and linter-only errors,
-  plus explicit manual formatting. Preserve the existing all-diagnostics rule;
-  only its description and warning were corrected.
+- [ ] **AUD-04:** Verify that both manual save and autosave write the file while
+  skipping formatting with LSP-only errors and with linter-only errors. Basic
+  autosave and explicit Python formatting with a live LSP error have passed.
 
 ### P2 — Maintainability and observability
 
-- [ ] **AUD-07:** Complete the regression entrypoint inventory. Every test should
-  have an invocation or reason for exclusion. Markdown image checks are now in
-  `make check-config`; the resulting standard targets pass.
+- [ ] **AUD-05:** Decide whether to require a compatible Node.js on Neovim's
+  PATH for Markdown linting. The bundled Node was needed with Node 18.
+  System Node 22.22.1 passed with the standard Mason launcher, so local removal
+  is viable. A repository-wide removal should update the runtime prerequisites.
+- [x] **AUD-07:** Inventory the standard, standalone, and interactive test
+  entrypoints. See [Regression entrypoints](#regression-entrypoints).
 - [ ] **AUD-09:** Force actions-preview setup/invocation failure and verify that
   warnings retain the cause and native code actions still work.
 
@@ -112,10 +118,6 @@ restoration from ordinary startup. No performance problem was measured here.
 
 - **AUD-03, broader allowlist:** reject changing activation for unrelated installed
   servers without evidence. The narrow JDTLS exclusion addresses Java ownership.
-- **AUD-05, remove bundled Node fallback:** reject for this environment. Session
-  context documents that system Node 18 lacks regex support required by the
-  installed Markdown linter. Removing the fallback would regress functionality;
-  a supported Node upgrade can justify revisiting this coupling later.
 - **AUD-10, utility-module extraction:** reject for this change. Moving root and
   explorer state adds import churn without a demonstrated practical benefit.
 - **AUD-13, plugin removals/presentation changes:** reject changes based solely on
@@ -201,16 +203,22 @@ they are not claims of new implementation or exhaustive runtime validation.
 
 - [ ] **COVER-01:** Read remaining custom helpers and scripts in full; inspect
   interactions beyond the initial sampled paths.
-- [ ] **COVER-03:** Validate Java, Python, Go, and Ruby interactive workflows,
-  including attachment/detachment and project switching.
-- [ ] **COVER-04:** Verify clean installation, missing external dependencies,
-  session restoration, and supported upgrade paths.
-- [ ] **COVER-05:** Complete keymap conflict, cleanup/reload, and plugin usage review.
+- [ ] **COVER-03:** Verify Ruby workflows and test client detachment and project
+  switching across Java, Python, Go, and Ruby. Representative Java, Python, and
+  Go workflows have passed in the saved E2E run.
+- [ ] **COVER-04:** Verify a clean install, missing external dependencies, and
+  supported upgrade paths. Basic interactive session restoration has passed.
+- [ ] **COVER-05:** Resolve the four reproduced Russian-layout discrepancies
+  and extend the review to remaining keymap conflicts and cleanup/reload.
+  The [E2E coverage ledger](../../doc/inspections/2026-11-17-nvim-e2e-coverage.json)
+  identifies workflows with partial or missing checks.
 - [ ] **COVER-06:** Measure startup/runtime performance before making speed claims.
 
 ## References
 
 - [Compatibility patch registry](../core/compatibility-patches.md)
+- [November 17 interactive audit](../../doc/inspections/2026-11-17-nvim-e2e-audit.md)
+- [Saved November 17 E2E results](../../doc/inspections/2026-11-17-nvim-e2e-results.json)
 - [Prerequisites](../core/prerequisites.md)
 - [Plugin map](../core/plugin-map.md)
 - [LuaLS settings](https://github.com/LuaLS/lua-language-server/wiki/Settings):
@@ -220,15 +228,21 @@ they are not claims of new implementation or exhaustive runtime validation.
 
 ## Change log
 
-| Date       | Item     | Decision / implementation                                  | Commit | Validation / limitations                                                   |
-|------------|----------|------------------------------------------------------------|--------|----------------------------------------------------------------------------|
-| 2026-11-10 | Baseline | Recorded initial audit; no configuration fixes implemented | —      | Static review and checks listed above; comprehensive coverage remains open |
+| Date       | Item                            | Decision / implementation                                  | Commit                   | Validation / limitations                                                                                                                                              |
+|------------|---------------------------------|------------------------------------------------------------|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 2026-11-10 | Baseline                        | Recorded initial audit; no configuration fixes implemented | —                        | Static review and checks listed above; comprehensive coverage remains open                                                                                            |
+| 2026-11-10 | AUD-01/02/03/04/07/09, COVER-02 | Committed the initial corrections                          | `7f51333`                | Implementation and structural validation are listed below                                                                                                             |
+| 2026-11-17 | AUD-03/04, COVER-03/04/05       | Added interactive evidence                                 | `b9dacf3`                | Java, Python, Go, autosave, and session cases passed. Four Russian-layout checks failed and YAML linting was blocked. See the saved results above.                    |
+| 2026-11-24 | COVER-02/04/05                  | Rechecked the standard suite and selected E2E cases        | `bc2fcdc` + working tree | `make check`, basic autosave, and session restoration passed. All four layout issues reproduced; YAML linting remained blocked.                                       |
+| 2026-11-25 | AUD-07                          | Completed the regression entrypoint inventory              | —                        | Compared all tracked test files with the Makefile, indirect includes, standalone invocations, and E2E runner                                                          |
+| 2026-11-25 | AUD-05                          | Verified the standard Markdown linter launcher             | —                        | With the bundled Node override bypassed in a disposable editor, Mason's launcher used system Node 22.22.1 and nvim-lint published MD025                               |
+| 2026-11-25 | COVER-04                        | Isolated the YAML lint failure and verified a repair       | —                        | The old Mason environment has Python 3.12 packages and launches Python 3.14.4. A forced reinstall of yamllint 1.38.0 in a disposable Mason root restored diagnostics. |
+| 2026-11-25 | COVER-05                        | Reran the layout suite                                     | `8032775`                | All four Russian-layout discrepancies still reproduced in disposable editors.                                                                                         |
 
 ## Completed — 2026-11-10
 
-These entries record completed implementation or validation, not completion of
-all interactive acceptance checks. Pending checks remain in Open work above.
-Changes are uncommitted; no commit was requested.
+These entries record the initial implementation and validation in `7f51333`.
+Later evidence is in the change log. Pending checks are listed above.
 
 | Item             | Completed change                                                                                             | Validation                                                                        |
 |------------------|--------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
@@ -240,19 +254,26 @@ Changes are uncommitted; no commit was requested.
 | AUD-09           | Included caught setup/invocation errors in code-action fallback warnings                                     | Formatting/lint and full regression suite pass; forced-failure check remains open |
 | COVER-02         | Ran full applicable standard regression suite after restoring quality gate                                   | `make check` passes                                                               |
 
-Explicit separate test invocations remain:
+## Regression entrypoints
 
-- `nvim --headless -u NONE -i NONE -l tests/format_cli.lua`: real formatter
-  subprocesses; requires built external formatters.
-- `python3 tests/markdown_scroll.py`: disposable Neovim TUI scrolling checks.
+- `make check` runs formatting, linting, and the headless suites listed in
+  [Makefile](../../Makefile). `tests/compatibility.lua` includes
+  `tests/input_normalizer.lua`.
+- `nvim --headless -u NONE -i NONE -l tests/format_cli.lua` exercises real
+  formatter subprocesses and needs the built external formatters.
+- `nvim --headless -u NONE -l tests/lazygit_unstash.lua` checks stash and
+  index behavior in disposable Git repositories.
+- `nvim --headless -u NONE -i NONE -l tests/yank_history.lua` checks yank
+  history behavior.
+- `python3 tests/markdown_scroll.py` runs disposable Neovim TUI scrolling checks.
+- [The E2E runner](../../tests/e2e/README.md) dispatches suites from
+  `tests/e2e/scenarios.py`, `navigation.py`, and `languages.py`, using
+  `harness.py` to start disposable editors and drive them through MCP.
 
-Validation after each implementation group:
+## Initial validation
 
 - Group 1: repository formatter, `make check-format check-lint`, Markdown image
   checks (8), and configuration refinement checks (142) passed. Inspected diff.
 - Group 2: repository formatter and full `make check` passed, including installed
   compatibility contracts (151), session workspace checks (32), and all other
   standard targets. Inspected final diff; `git diff --check` passed.
-- Live completion, live Java attachment, forced code-action failure, and Ruby
-  environment repair were not exercised. The original comprehensive audit still
-  has the coverage gaps listed above.
