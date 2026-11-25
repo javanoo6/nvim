@@ -38,6 +38,29 @@ The Python test case needs an existing interpreter containing pytest. Set
 `NVIM_E2E_PYTHON=/path/to/venv/bin/python` when it is not installed in the runner's
 environment. Cases never install Python packages. Java uses Maven offline mode.
 
+## Visual and keyboard regression
+
+`visual.py` runs separately from the PTY suites. It starts Kitty with a clean
+configuration on a private Xvfb display. Neovim MCP inspects editor state and
+Playwright MCP checks pixels from native Kitty window captures. The test covers
+TokyoNight Night and Storm backgrounds, Mermaid graphics before, during, and
+after command-line entry, and Shift, Ctrl, and Alt bindings in US and Russian
+XKB layouts. A plain key verifies that the XKB layout change took effect.
+
+This check also needs Kitty, Xvfb with `xvfb-run` and `xauth`, `xdotool`,
+`setxkbmap`, the US and Russian XKB layouts, X11 and XTest libraries, ImageMagick
+`import`, `mmdc`, Google Chrome, and Node.js with `npx`. Cache the pinned
+Playwright MCP package once, then run the test:
+
+```sh
+npx --yes @playwright/mcp@0.0.86 --version
+uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/visual.py
+```
+
+The test prints the evidence directory and retains the PNG captures and Neovim
+MCP log. XTest sends keycodes through XKB and Kitty using a virtual X11 display.
+Physical keyboards, Wayland, and desktop shortcuts are outside this check.
+
 ## Evidence and isolation
 
 The runner prints concise case results and the evidence directory. It writes

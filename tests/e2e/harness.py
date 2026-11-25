@@ -118,23 +118,8 @@ class Audit:
         self.socket = str(self.base / "nvim.sock")
         if len(os.fsencode(self.socket)) >= 104:
             raise ValueError(f"Socket path is too long: {self.socket}")
-        self.master, slave = pty.openpty()
-        try:
-            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 48, 160, 0, 0))
-            self.proc = subprocess.Popen(
-                    [nvim, "--cmd", "lua dofile(" + json.dumps(str(bootstrap)) + ")", "-u", str(REPO / "init.lua"), "--listen", self.socket, "-i", "NONE",
-                     "-n"],
-                    cwd=self.project,
-                    env=env,
-                    stdin=slave,
-                    stdout=slave,
-                    stderr=slave,
-                    start_new_session=True,
-            )
-        finally:
-            os.close(slave)
-        self.drainer = threading.Thread(target=self._drain, daemon=True)
-        self.drainer.start()
+        args = [nvim, "--cmd", "lua dofile(" + json.dumps(str(bootstrap)) + ")", "-u", str(REPO / "init.lua"), "--listen", self.socket, "-i", "NONE", "-n"]
+        self._launch_editor(args, env)
         for _ in range(100):
             if Path(self.socket).exists():
                 break
@@ -155,6 +140,18 @@ class Audit:
                 "if message.event == 'notify' then table.insert(_G.audit_notifications, "
                 "{msg = message:content(), level = message.level}) end; return old(message) end end"
         )
+
+    def _launch_editor(self, args, env):
+        self.master, slave = pty.openpty()
+        try:
+            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 48, 160, 0, 0))
+            self.proc = subprocess.Popen(
+                    args, cwd=self.project, env=env, stdin=slave, stdout=slave, stderr=slave, start_new_session=True
+            )
+        finally:
+            os.close(slave)
+        self.drainer = threading.Thread(target=self._drain, daemon=True)
+        self.drainer.start()
 
     def _drain(self):
         with (self.base / "terminal.log").open("wb") as output:
