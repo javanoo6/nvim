@@ -8,8 +8,8 @@ This records the November 10 baseline and the follow-up through November 25.
 The audit covered initialization, options/autocommands, LSP, completion,
 formatting, linting, Treesitter, dependencies, local helpers, and the
 interactive workflows listed below. Verification used Neovim 0.12.2 on Linux.
-The baseline plugin table and dated interactive ledger preserve the scope of
-their original reviews.
+The baseline plugin table and the [historical inspection evidence](#historical-inspection-evidence)
+record the scope of the original reviews.
 
 Checks performed during the initial review:
 
@@ -186,9 +186,8 @@ they are not claims of new implementation or exhaustive runtime validation.
   Markdown's buffer-local mapping was removed and reapplied on filetype
   change. Gopher added a JSON tag with Russian-layout input. Neo-tree renamed a
   TypeScript file and its language server updated the open importing buffer.
-  The historical
-  [coverage ledger](../../doc/inspections/2026-11-17-nvim-e2e-coverage.json)
-  retains its broader plugin-specific limitations.
+  The [November 17 coverage ledger](#historical-inspection-evidence) records
+  the broader plugin-specific limitations of that run.
 - [x] **COVER-06:** Recorded startup and runtime measurements below.
 
 ## Performance measurements
@@ -255,11 +254,49 @@ standalone LazyGit stash and Yanky checks also passed.
   A fixture without a setup snippet generated Markdown and a JSON index.
   [Documentation extractor](../../scripts/extract_plugin_docs.py)
 
+## Open findings from the October 15 toggle inspection
+
+The October inspection reproduced these six cases. A source review at `0fc5ed8`
+found the same code paths. The October runtime reproductions are in the
+[historical inspection evidence](#historical-inspection-evidence).
+
+- **F1. Concurrent preference writes.** The pinned `persist-toggle.nvim`
+  writes the entire in-memory state on each change. An editor with an older
+  copy can overwrite another editor's saved changes. [Plugin pin](../../lazy-lock.json)
+- **F2. Diagnostic suppression.** The global diagnostics toggle reads aggregate
+  diagnostic state. A suppressed buffer can make the first toggle enable
+  diagnostics and clear its local suppression. [Preference registry](../../lua/util/preferences.lua)
+- **F3. Oil visibility.** The registry saves `oil_hidden` before Oil applies it.
+  Unsaved directory edits can cause Oil to reject the change after it is saved.
+  [Preference registry](../../lua/util/preferences.lua)
+- **F4. Session autosave suspension.** The toggle changes the saved preference.
+  After an automatic suspension, a saved-on state takes two presses to resume
+  autosave. [Session mapping](../../lua/plugins/sessions.lua)
+- **F5. Window options in plugin windows.** The toggles read the focused window,
+  while their setters apply to normal file windows. A toggle invoked from a
+  special window can leave the saved preference unchanged.
+  [Preference registry](../../lua/util/preferences.lua)
+- **F6. Treesitter local disable.** The `FileType` callback can restart
+  highlighting while the buffer-local disable flag is still set.
+  [Treesitter setup](../../lua/plugins/treesitter.lua)
+
+## Historical inspection evidence
+
+The November 17 run recorded 18 passes, four Russian-layout failures, and one
+blocked YAML lint case. The November 25 reruns passed all five affected cases.
+Git retains the original reports, the per-plugin coverage ledger, and the
+machine-readable results.
+
+```sh
+git show 0247f31:doc/inspections/2026-10-15-toggle-persistence-audit.md
+git show b9dacf3:doc/inspections/2026-11-17-nvim-e2e-audit.md
+git show b9dacf3:doc/inspections/2026-11-17-nvim-e2e-coverage.json
+git show b9dacf3:doc/inspections/2026-11-17-nvim-e2e-results.json
+```
+
 ## References
 
 - [Compatibility patch registry](../core/compatibility-patches.md)
-- [November 17 interactive audit](../../doc/inspections/2026-11-17-nvim-e2e-audit.md)
-- [Saved November 17 E2E results](../../doc/inspections/2026-11-17-nvim-e2e-results.json)
 - [Prerequisites](../core/prerequisites.md)
 - [Plugin map](../core/plugin-map.md)
 - [LuaLS settings](https://github.com/LuaLS/lua-language-server/wiki/Settings):
