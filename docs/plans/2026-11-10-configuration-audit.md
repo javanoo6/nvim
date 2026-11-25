@@ -60,8 +60,8 @@ items retain only the remaining work; they do not request reimplementation.
 
 ### P0 — Correctness and reliability
 
-- [ ] **AUD-03:** Verify attachment for intended servers outside the
-  checked Java, Python, and Go workflows, including the newer C/C++ setup.
+- [ ] **AUD-03:** Verify attachment for the other configured servers. Java,
+  Python, Go, and host C/C++ have live coverage.
 
 ### P1 — Formatting policy verification
 
@@ -238,6 +238,7 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | COVER-04                        | Diagnosed the installed BasedPyright launcher                            | —                        | The Python 3.12 environment runs Python 3.14 and raises an import error. Reinstalling 1.39.7 in an isolated Mason root enabled the switch check.                      |
 | 2026-11-25 | AUD-05, COVER-04                | Migrated BasedPyright to npm and removed the Markdown Node override      | —                        | Live Mason receipt uses npm 1.39.7. LSP switching and Markdown MD025 passed with system Node 22.22.1.                                                                 |
 | 2026-11-25 | AUD-03 (Python)                 | Removed optional BasedPyright installation and switching                 | `7d4e4c1`                | Pyright diagnostics and virtualenv restart, cross-file rename, Rope inline, and Markdown linting passed with BasedPyright uninstalled.                                |
+| 2026-11-25 | AUD-03 (C/C++)                  | Verified host clangd attachment and diagnostics                          | `1a85304`                | One clangd client served C and C++ under the project root, used the build compile database, and cleared both type errors after edits.                                 |
 
 ## Completed — 2026-11-10
 
