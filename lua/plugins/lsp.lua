@@ -7,8 +7,6 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     cmd = {
       "PyrightInfo",
-      "PythonLspUsePyright",
-      "PythonLspUseBasedPyright",
       "CppToolchain",
       "CppToolchainInfo",
     },
@@ -161,9 +159,7 @@ return {
       vim.lsp.config("pyright", {
         cmd = pyright_cmd,
       })
-      vim.lsp.config("basedpyright", {})
-      local python_lsp = require("util.python_lsp")
-      python_lsp.select("pyright")
+      vim.lsp.enable("pyright")
       vim.lsp.config("pylsp", require("util.python_refactoring"))
       vim.lsp.enable("pylsp")
 
@@ -187,19 +183,6 @@ return {
         },
       })
       vim.lsp.enable("ruby_lsp")
-
-      local function switch_python_lsp(server_name)
-        python_lsp.select(server_name)
-        vim.notify("Python LSP enabled: " .. server_name, vim.log.levels.INFO)
-      end
-
-      vim.api.nvim_create_user_command("PythonLspUsePyright", function()
-        switch_python_lsp("pyright")
-      end, { desc = "Use pyright for Python buffers" })
-
-      vim.api.nvim_create_user_command("PythonLspUseBasedPyright", function()
-        switch_python_lsp("basedpyright")
-      end, { desc = "Use basedpyright for Python buffers" })
 
       vim.lsp.config("gopls", {
         cmd = { "gopls" },
@@ -287,13 +270,12 @@ return {
           "yamlls",
           "gopls",
           "pyright",
-          "basedpyright",
           "clangd",
           "pylsp",
           "ts_ls",
         },
         automatic_enable = {
-          exclude = { "pyright", "basedpyright", "pylsp", "jdtls", "clangd" },
+          exclude = { "pyright", "pylsp", "jdtls", "clangd" },
         },
       })
 

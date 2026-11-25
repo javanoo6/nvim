@@ -60,11 +60,8 @@ items retain only the remaining work; they do not request reimplementation.
 
 ### P0 — Correctness and reliability
 
-- [ ] **AUD-03:** With JDTLS installed, assert IntelliJ is the only Java client.
-  Verify Python server selection when multiple servers are installed and run a
-  representative refactoring. Add attachment checks for intended servers
-  outside the saved Java, Python, and Go scenarios, including the newer C/C++
-  setup.
+- [ ] **AUD-03:** Verify attachment for intended servers outside the
+  checked Java, Python, and Go workflows, including the newer C/C++ setup.
 
 ### P1 — Formatting policy verification
 
@@ -74,10 +71,6 @@ items retain only the remaining work; they do not request reimplementation.
 
 ### P2 — Maintainability and observability
 
-- [ ] **AUD-05:** Decide whether to require a compatible Node.js on Neovim's
-  PATH for Markdown linting. The bundled Node was needed with Node 18.
-  System Node 22.22.1 passed with the standard Mason launcher, so local removal
-  is viable. A repository-wide removal should update the runtime prerequisites.
 - [x] **AUD-07:** Inventory the standard, standalone, and interactive test
   entrypoints. See [Regression entrypoints](#regression-entrypoints).
 - [ ] **AUD-09:** Force actions-preview setup/invocation failure and verify that
@@ -240,6 +233,10 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | COVER-05                        | Restored Russian-layout mark navigation                                  | —                        | Both directions passed with individual terminal key events in both layouts. All four layout cases and the standard suite passed.                                      |
 | 2026-11-25 | AUD-01                          | Verified Markdown image failure reporting                                | `5ce830a`                | Unmodified suite passed all eight checks. A forced assertion in a temporary copy printed its message to stderr and exited 1.                                          |
 | 2026-11-25 | AUD-02                          | Verified live Neovim API completion                                      | `ae31330`                | In a disposable Lua project, LuaLS supplied `nvim_list_bufs()` to nvim-cmp after indexing. Enter inserted the full call.                                              |
+| 2026-11-25 | AUD-03 (Java)                   | Verified exclusive IntelliJ attachment                                   | `04fa27d`                | With JDTLS 1.63.0 installed in an isolated Mason root, IntelliJ indexed a Maven project and was the sole client attached to two Java files.                           |
+| 2026-11-25 | AUD-03 (Python)                 | Verified server selection and live refactoring                           | `04fa27d`                | Switched Pyright → BasedPyright → Pyright with diagnostics and a persistent pylsp client. Cross-file rename and the Rope inline action applied edits.                 |
+| 2026-11-25 | COVER-04                        | Diagnosed the installed BasedPyright launcher                            | —                        | The Python 3.12 environment runs Python 3.14 and raises an import error. Reinstalling 1.39.7 in an isolated Mason root enabled the switch check.                      |
+| 2026-11-25 | AUD-05, COVER-04                | Migrated BasedPyright to npm and removed the Markdown Node override      | —                        | Live Mason receipt uses npm 1.39.7. LSP switching and Markdown MD025 passed with system Node 22.22.1.                                                                 |
 
 ## Completed — 2026-11-10
 

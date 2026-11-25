@@ -1,35 +1,19 @@
 local M = {}
 
-local servers = { "pyright", "basedpyright" }
-local selected = "pyright"
 local generation = 0
-
-function M.select(server)
-  assert(vim.tbl_contains(servers, server), "Unsupported Python LSP: " .. tostring(server))
-  generation = generation + 1
-  selected = server
-  for _, name in ipairs(servers) do
-    if name ~= selected then
-      vim.lsp.enable(name, false)
-    end
-  end
-  vim.lsp.enable(selected)
-end
 
 function M.restart()
   generation = generation + 1
   local current_generation = generation
-  vim.lsp.enable(servers, false)
+  vim.lsp.enable("pyright", false)
   -- A venv switch must not reuse a client launched with the old interpreter.
-  for _, client in ipairs(vim.lsp.get_clients()) do
-    if vim.tbl_contains(servers, client.name) then
-      client:stop(true)
-    end
+  for _, client in ipairs(vim.lsp.get_clients({ name = "pyright" })) do
+    client:stop(true)
   end
   vim.defer_fn(function()
-    -- A newer restart/selection supersedes this delayed activation.
+    -- A newer virtualenv activation supersedes this delayed restart.
     if generation == current_generation then
-      vim.lsp.enable(selected)
+      vim.lsp.enable("pyright")
     end
   end, 100)
 end

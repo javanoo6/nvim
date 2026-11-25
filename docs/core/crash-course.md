@@ -1476,9 +1476,8 @@ Notes:
   config.
 - Managed-env discovery is pinned to the resolved `fd`/`fdfind` binary path so `<leader>ps` does not depend on how Neovim's startup `PATH` was built.
 - `:PyrightInfo` shows the exact `pyright-langserver` command/path used by the current Neovim session.
-- `:PythonLspUseBasedPyright` switches Python buffers to BasedPyright for the current session; `:PythonLspUsePyright` switches back.
 - Python formatting uses the standalone IntelliJ jar; Ruff provides linting.
-- Python refactoring uses `pylsp-rope` alongside Pyright/BasedPyright. Put the
+- Python refactoring uses `pylsp-rope` alongside Pyright. Put the
   cursor on a function or variable and press `<leader>ca` / `<A-CR>` for
   `Inline method/variable/parameter`. Select code in visual mode for extract
   method/variable actions. Inline can replace all calls and remove the original

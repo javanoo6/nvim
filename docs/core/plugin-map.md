@@ -62,19 +62,15 @@ Pyright note:
 
 - `pyright` is configured through `vim.lsp.config("pyright", ...)` using
   the first executable on PATH, then an absolute Mason fallback.
-- `basedpyright` is configured but not enabled by default. Use
-  `:PythonLspUseBasedPyright` to switch the current session to BasedPyright, or
-  `:PythonLspUsePyright` to switch back.
-- `mason-lspconfig` automatic-enable excludes `pyright` and `basedpyright` so
-  repo-local command/switching policy is not bypassed.
+- `mason-lspconfig` excludes `pyright` from automatic activation so the local
+  config owns its startup and restart after virtualenv activation.
 - `:PyrightInfo` prints the exact command path for the current session.
 - A separate `pylsp` client supplies Rope refactoring actions only, configured
   in `util/python_refactoring.lua`. Mason's local `util.mason_registry` package
   override installs `python-lsp-server` and `pylsp-rope` together; all other
-  packages use the upstream registry. Pyright/BasedPyright switching leaves
-  pylsp enabled.
+  packages use the upstream registry. Pyright restarts leave pylsp running.
 
-**LSP servers auto-installed:** `lua_ls`, `bashls`, `helm_ls`, `jsonls`, `yamlls`, `gopls`, `pyright`, `basedpyright`, `pylsp`, `ts_ls`
+**LSP servers auto-installed:** `lua_ls`, `bashls`, `helm_ls`, `jsonls`, `yamlls`, `gopls`, `pyright`, `pylsp`, `ts_ls`
 **Ruby LSP:** handled through RVM and the `ruby-lsp` gem, not Mason. Projects can use `.ruby-version`, `.ruby-gemset`, and `.env` `BUNDLE_GEMFILE`.
 **Java LSP:** handled separately by IntelliJ LSP — see Java section.
 
@@ -215,7 +211,7 @@ nvim-lint  (linting.lua)
     yaml        → yamllint
   — missing linter executables are skipped instead of erroring on buffer open
   — Selene runs from the config root so `selene.toml` + `vim.yml` are applied
-  — markdownlint-cli2 runs through BasedPyright's bundled Node when available
+  — markdownlint-cli2 uses Node.js from Neovim's PATH
 ```
 
 python-venv.lua

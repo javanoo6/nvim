@@ -440,10 +440,8 @@ Update this file when:
 - Lua linting uses `nvim-lint` with Selene, but Selene is launched from the
   repo root so the local `selene.toml` and `vim.yml` stdlib are visible and
   `vim` is not flagged as an undefined global.
-- Markdown linting uses Mason `markdownlint-cli2`, but routes it through the
-  Node binary bundled with Mason `basedpyright` when available because the
-  installed `markdownlint-cli2` release requires newer JavaScript regex support
-  than the system Node 18 provides.
+- Markdown linting uses Mason's standard `markdownlint-cli2` launcher with
+  Node.js on Neovim's `PATH`. See [prerequisites](prerequisites.md).
 - JavaScript and TypeScript support uses Treesitter for syntax, `ts_ls` for
   LSP, `eslint_d` through `nvim-lint`, and Prettier through Conform for
   `javascript`, `javascriptreact`, `typescript`, and `typescriptreact`.
@@ -457,24 +455,21 @@ Update this file when:
   run `bundle exec rubocop -x --force-exclusion`; standalone Ruby files use
   `rubocop -x --force-exclusion`. This is layout-only autocorrection on save,
   not full RuboCop `-a`/`-A` cleanup.
-- Python LSP defaults to Pyright. BasedPyright is installed/configured but
-  opt-in through `:PythonLspUseBasedPyright`; use `:PythonLspUsePyright` to
-  switch back without changing config files.
-  `util.python_lsp` owns session-wide selection: switching disables the other
-  server, and venv restarts reactivate only the selected server. A generation
-  guard prevents delayed restarts from undoing a newer selection.
+- Pyright provides Python type checking and language features.
+  `util.python_lsp` restarts it on virtualenv activation so it sees the new
+  interpreter. A generation guard ignores superseded restart callbacks.
 - Python refactoring actions come from a separate `pylsp` client with
-  `pylsp-rope`, alongside the selected Pyright/BasedPyright client.
+  `pylsp-rope`, alongside Pyright.
   `util.python_refactoring` disables other pylsp plugins and removes unrelated
   advertised capabilities so completions, navigation, rename, linting, and
-  formatting retain their existing providers. Python LSP switching leaves this
+  formatting retain their existing providers. Pyright restarts leave this
   refactoring client enabled. `<leader>ca` / `<A-CR>` offers
   `Inline method/variable/parameter` on a resolvable symbol; select code for
   extract method/variable actions. Inline can replace all calls and remove the
   original definition. Rope actions are command-backed, so the picker has no
   diff preview before execution.
-  Mason's local `lua:util.mason_registry` overrides only `python-lsp-server`,
-  installing server `1.15.0` and `pylsp-rope==0.1.17` in the same managed venv.
+  Mason's local `lua:util.mason_registry` installs `python-lsp-server` 1.15.0
+  and `pylsp-rope==0.1.17` in the same managed venv.
   The package spec is `util.mason_pylsp`; reinstalls preserve the extension.
 - gopls inherits nvim-lspconfig's callback-based root resolver, including Go
   workspace/module/Git and dependency-source handling, rather than a legacy

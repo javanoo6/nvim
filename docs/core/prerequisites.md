@@ -47,8 +47,9 @@ Wayland/X11 clipboard tool; without one, this config falls back to Vim registers
   Maven and/or Gradle (including project wrappers) for Java build/run/test flows.
   `NVIM_JAVA_HOME` overrides `JAVA_HOME` for the IntelliJ project SDK. The
   language server itself uses its bundled JBR.
-- Node.js/npm for Mason's npm-backed tools. Markdown linting uses the Node
-  bundled with BasedPyright when available to support the linter's regex syntax.
+- Node.js/npm on Neovim's `PATH` for Mason's npm-backed tools, including
+  Pyright and Markdown linting. The installed `markdownlint-cli2` 0.22.1
+  requires Node.js 20 or later. System Node.js 22 has been verified.
 - Ruby tooling is optional and uses RVM/project gems, rather than Mason.
   The fallback Ruby is 3.2.5; projects can select `.ruby-version`/`.ruby-gemset`.
   Install Bundler, ruby-lsp, and RuboCop in the selected environment. A project
@@ -71,8 +72,7 @@ committed plugin versions. `:MasonToolsInstall` installs the configured external
 tools; restart after initial setup.
 
 `lua/plugins/lsp.lua` requests these Mason LSP configurations:
-`lua_ls`, `bashls`, `helm_ls`, `jsonls`, `yamlls`, `gopls`, `pyright`,
-`basedpyright`, and `ts_ls`. Pyright is the Python default; BasedPyright is opt-in.
+`lua_ls`, `bashls`, `helm_ls`, `jsonls`, `yamlls`, `gopls`, `pyright`, and `ts_ls`.
 
 `lua/plugins/mason.lua` requests:
 

@@ -177,12 +177,18 @@ local function run()
   end
   local enabled = {}
   local clients = {}
-  vim.lsp.get_clients = function()
-    return clients
+  local pyright_activations = 0
+  vim.lsp.get_clients = function(filter)
+    return vim.tbl_filter(function(client)
+      return not (filter and filter.name) or client.name == filter.name
+    end, clients)
   end
   vim.lsp.enable = function(names, value)
     for _, name in ipairs(type(names) == "table" and names or { names }) do
       enabled[name] = value ~= false
+      if name == "pyright" and enabled[name] then
+        pyright_activations = pyright_activations + 1
+      end
     end
   end
   require("plugins.lsp")[1].config()
@@ -225,32 +231,24 @@ local function run()
   end
   vim.system = system
   local python_lsp = require("util.python_lsp")
-  clients = { {
-    name = "pyright",
-    stop = function(self)
-      self.stopped = true
-    end,
-  } }
-  vim.cmd.PythonLspUseBasedPyright()
-  equal({ enabled.pyright, enabled.basedpyright }, { false, true }, "BasedPyright exclusive")
-  vim.cmd.PythonLspUsePyright()
-  equal({ enabled.pyright, enabled.basedpyright }, { true, false }, "Pyright exclusive")
-  python_lsp.select("basedpyright")
+  local function mark_stopped(client)
+    client.stopped = true
+  end
+  clients = {
+    { name = "pyright", stop = mark_stopped },
+    { name = "pylsp", stop = mark_stopped },
+  }
+  equal({ enabled.pyright, enabled.pylsp }, { true, true }, "Python language and refactoring clients enabled")
+  local previous_activations = pyright_activations
+  python_lsp.restart()
   python_lsp.restart()
   equal(clients[1].stopped, true, "Venv restart stops stale client")
-  assert(
-    vim.wait(500, function()
-      return enabled.basedpyright
-    end),
-    "Restart did not reactivate"
-  )
-  equal({ enabled.pyright, enabled.basedpyright }, { false, true }, "Restart preserves selection")
-  python_lsp.restart()
-  python_lsp.select("pyright")
-  vim.wait(150, function()
-    return false
-  end)
-  equal({ enabled.pyright, enabled.basedpyright }, { true, false }, "Delayed restart cannot undo newer selection")
+  equal(clients[2].stopped, nil, "Venv restart preserves refactoring client")
+  equal(enabled.pyright, false, "Pyright is disabled until the restart")
+  assert(vim.wait(500, function()
+    return enabled.pyright
+  end), "Restart did not reactivate Pyright")
+  equal(pyright_activations, previous_activations + 1, "Overlapping restarts reactivate Pyright once")
   clients = {}
   python_lsp.restart()
   assert(
@@ -259,7 +257,6 @@ local function run()
     end),
     "Restart without clients failed"
   )
-  equal({ enabled.pyright, enabled.basedpyright }, { true, false }, "Restart works before client attachment")
 
   -- Exercise the actual venv callback wiring with two selected interpreter paths.
   local active_python
@@ -275,7 +272,6 @@ local function run()
   require("dap-python").setup(adapter_python)
   local config_count = #dap.configurations.python
   local original_virtual_env = vim.env.VIRTUAL_ENV
-  python_lsp.select("basedpyright")
   local activate = require("plugins.python-venv")[1].opts().options.on_venv_activate_callback
   for _, env in ipairs({ "env-a", "env-b" }) do
     active_python = write(env .. "/bin/python")
@@ -283,11 +279,11 @@ local function run()
     activate()
     assert(
       vim.wait(500, function()
-        return enabled.basedpyright
+        return enabled.pyright
       end),
       "Venv callback did not restart"
     )
-    equal({ enabled.pyright, enabled.basedpyright }, { false, true }, "Venv callback preserves selection: " .. env)
+    equal(enabled.pylsp, true, "Venv callback preserves refactoring client: " .. env)
     dap.adapters.python(function(adapter)
       equal(adapter.command, adapter_python, "Venv callback preserves debugpy adapter: " .. env)
       adapter.enrich_config({ request = "launch", envFile = fixture .. "/missing.env" }, function(config)
