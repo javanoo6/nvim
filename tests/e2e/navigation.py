@@ -80,9 +80,11 @@ async def git_workflow(audit):
     assert not git(audit, "diff", "--cached"), "Hunk stage was not undone"
     assert "new" in git(audit, "diff"), "Working tree change was lost"
     await audit.keys(" GD")
-    await audit.wait_for('vim.bo.filetype=="DiffviewFiles"')
-    lines = await audit.lua("vim.api.nvim_buf_get_lines(0,0,-1,false)")
-    assert any("tracked.txt" in line for line in lines), "Diffview did not list changed file"
+    await audit.wait_for(
+            '(function() if vim.bo.filetype ~= "DiffviewFiles" then return false end; '
+            'for _, line in ipairs(vim.api.nvim_buf_get_lines(0,0,-1,false)) do '
+            'if line:find("tracked.txt",1,true) then return true end end return false end)()'
+    )
     await audit.keys(" Gq")
     await audit.wait_for('vim.fn.expand("%:t")=="tracked.txt"')
 

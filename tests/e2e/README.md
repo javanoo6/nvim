@@ -24,12 +24,10 @@ uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py --
 uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py --all --output /tmp/nvim-audit-new
 ```
 
-No arguments lists suites. `--help` describes the runner. `--suite` and `--case` are repeatable;
-`--all` includes language integrations and known anomaly reproductions. The
-`layout` suite intentionally asserts English/Russian equivalence, so it remains
-red while the documented defects exist. These failures are not marked as expected
-passes. This runner is separate from `make check`, which does not start these
-interactive workflows or language servers.
+No arguments lists suites. `--help` describes the runner. `--suite` and `--case`
+are repeatable. `--all` includes language integrations and regression checks for
+the four English/Russian layout cases. This runner is separate from `make check`,
+which does not start these interactive workflows or language servers.
 
 Exit codes: 0 when all selected cases pass, 1 when any case fails or is blocked,
 and 2 for invalid arguments. A failed assertion or editor-reported MCP error is
