@@ -58,11 +58,6 @@ patches over a rewrite, generic language framework, or indiscriminate lazy loadi
 Implemented portions are recorded under Completed at the bottom. These unchecked
 items retain only the remaining work; they do not request reimplementation.
 
-### P0 — Correctness and reliability
-
-- [ ] **AUD-03:** Verify attachment for the other configured servers. Java,
-  Python, Go, host C/C++, and TypeScript/JavaScript have live coverage.
-
 ### P1 — Formatting policy verification
 
 - [ ] **AUD-04:** Verify that both manual save and autosave write the file while
@@ -192,9 +187,9 @@ they are not claims of new implementation or exhaustive runtime validation.
 
 - [ ] **COVER-01:** Read remaining custom helpers and scripts in full; inspect
   interactions beyond the initial sampled paths.
-- [ ] **COVER-03:** Verify Ruby workflows and test client detachment and project
-  switching across Java, Python, Go, and Ruby. Representative Java, Python, and
-  Go workflows have passed in the saved E2E run.
+- [ ] **COVER-03:** Verify Ruby linting and formatting, and test client
+  detachment and project switching across Java, Python, Go, and Ruby. Ruby
+  attachment and class navigation passed.
 - [ ] **COVER-04:** Verify a clean install, missing external dependencies, and
   supported upgrade paths. Basic interactive session restoration has passed.
 - [ ] **COVER-05:** Review remaining keymap conflicts and cleanup/reload.
@@ -240,6 +235,13 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | AUD-03 (Python)                 | Removed optional BasedPyright installation and switching                 | `7d4e4c1`                | Pyright diagnostics and virtualenv restart, cross-file rename, Rope inline, and Markdown linting passed with BasedPyright uninstalled.                                |
 | 2026-11-25 | AUD-03 (C/C++)                  | Verified host clangd attachment and diagnostics                          | `1a85304`                | One clangd client served C and C++ under the project root, used the build compile database, and cleared both type errors after edits.                                 |
 | 2026-11-25 | AUD-03 (TypeScript/JavaScript)  | Verified live ts_ls attachment and diagnostics                           | `d6f4e03`                | One ts_ls client served .ts and .js under the project root. TypeScript diagnostic 2322 cleared after the edit.                                                        |
+| 2026-11-25 | AUD-03 (YAML/Helm)              | Verified live attachment and YAML diagnostics                            | `a2043c8`                | yamlls served plain YAML and cleared a syntax diagnostic. helm_ls served chart templates; both served chart metadata and values.                                      |
+| 2026-11-25 | AUD-03 (JSON/JSONC)             | Verified live jsonls attachment and diagnostics                          | `a2043c8`                | One jsonls client served both file types. Strict JSON rejected the comment, while JSONC accepted it and reported a missing value.                                     |
+| 2026-11-25 | AUD-03 (Bash)                   | Verified live bashls attachment and navigation                           | `a2043c8`                | gd reached a function definition. SC2086 appeared from bashls and nvim-lint, and the Bash LSP copy cleared after quoting the variable.                                |
+| 2026-11-25 | AUD-03 (Bash)                   | Removed duplicate ShellCheck diagnostics                                 | —                        | BashLS reported a single SC2086 in Bash and POSIX shell and applied its quick fix. Zsh retained nvim-lint ShellCheck.                                                 |
+| 2026-11-25 | AUD-03 (Astro)                  | Verified Astro attachment and diagnostics                                | `a2043c8`                | Astro used the project TypeScript SDK and cleared frontmatter diagnostic 2322 after the edit.                                                                         |
+| 2026-11-25 | AUD-03 (Ruby)                   | Verified Ruby LSP attachment and class navigation                        | `a2043c8`                | RVM Ruby 3.2.5 launched Ruby LSP 0.26.11. Glance jumped to the class after selection. Ruby returned two URI spellings for the same location.                          |
+| 2026-11-25 | AUD-03                          | Completed live attachment checks for the configured servers              | —                        | Every server in the configured installation list, plus IntelliJ and Ruby LSP, has live attachment evidence.                                                           |
 
 ## Completed — 2026-11-10
 

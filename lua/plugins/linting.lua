@@ -32,8 +32,8 @@ return {
         return available
       end
 
+      -- BashLS runs ShellCheck for bash and sh.
       lint.linters_by_ft = {
-        bash = { "shellcheck" },
         go = { "golangcilint" },
         javascript = { "eslint_d" },
         javascriptreact = { "eslint_d" },
@@ -41,7 +41,6 @@ return {
         markdown = { "markdownlint-cli2" },
         python = { "ruff" },
         ruby = { "ruby_rvm" },
-        sh = { "shellcheck" },
         typescript = { "eslint_d" },
         typescriptreact = { "eslint_d" },
         yaml = { "yamllint" },

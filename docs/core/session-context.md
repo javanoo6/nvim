@@ -442,6 +442,8 @@ Update this file when:
   `vim` is not flagged as an undefined global.
 - Markdown linting uses Mason's standard `markdownlint-cli2` launcher with
   Node.js on Neovim's `PATH`. See [prerequisites](prerequisites.md).
+- BashLS supplies ShellCheck diagnostics and quick fixes for Bash and POSIX
+  shell buffers. `nvim-lint` runs ShellCheck for Zsh.
 - JavaScript and TypeScript support uses Treesitter for syntax, `ts_ls` for
   LSP, `eslint_d` through `nvim-lint`, and Prettier through Conform for
   `javascript`, `javascriptreact`, `typescript`, and `typescriptreact`.

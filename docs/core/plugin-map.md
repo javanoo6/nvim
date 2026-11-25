@@ -201,7 +201,7 @@ conform.nvim  (formatting.lua)
 
 nvim-lint  (linting.lua)
   — lints immediately on BufWritePost and debounced on BufReadPost
-    bash/zsh/sh → shellcheck
+    zsh        → shellcheck
     go          → golangcilint
     javascript/typescript/javascriptreact/typescriptreact → eslint_d
     lua         → selene
@@ -213,6 +213,8 @@ nvim-lint  (linting.lua)
   — Selene runs from the config root so `selene.toml` + `vim.yml` are applied
   — markdownlint-cli2 uses Node.js from Neovim's PATH
 ```
+
+BashLS runs ShellCheck for Bash and POSIX shell buffers and provides its quick fixes.
 
 python-venv.lua
 venv-selector.nvim
