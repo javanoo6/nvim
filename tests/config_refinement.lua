@@ -245,9 +245,12 @@ local function run()
   equal(clients[1].stopped, true, "Venv restart stops stale client")
   equal(clients[2].stopped, nil, "Venv restart preserves refactoring client")
   equal(enabled.pyright, false, "Pyright is disabled until the restart")
-  assert(vim.wait(500, function()
-    return enabled.pyright
-  end), "Restart did not reactivate Pyright")
+  assert(
+    vim.wait(500, function()
+      return enabled.pyright
+    end),
+    "Restart did not reactivate Pyright"
+  )
   equal(pyright_activations, previous_activations + 1, "Overlapping restarts reactivate Pyright once")
   clients = {}
   python_lsp.restart()
