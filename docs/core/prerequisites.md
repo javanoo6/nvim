@@ -67,9 +67,11 @@ bundles are not used. See [Java workflow](../java/java-workflow.md).
 
 ## Plugins and Mason
 
-Launch Neovim and allow initial downloads to finish. `:Lazy restore` uses the
-committed plugin versions. `:MasonToolsInstall` installs the configured external
-tools; restart after initial setup.
+Launch Neovim and allow initial downloads to finish. Bootstrap checks out the
+committed Lazy revision, and `:Lazy restore` restores the locked plugin versions.
+`:MasonToolsInstall` installs the tools in `lua/plugins/mason.lua`. The additional
+LSP packages are requested once the LSP configuration loads on file open.
+Restart after initial setup.
 
 `lua/plugins/lsp.lua` requests these Mason LSP configurations:
 `lua_ls`, `bashls`, `helm_ls`, `jsonls`, `yamlls`, `gopls`, `pyright`, and `ts_ls`.

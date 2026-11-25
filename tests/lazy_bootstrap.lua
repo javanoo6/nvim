@@ -4,7 +4,8 @@ local fixture = vim.fn.tempname()
 vim.fn.mkdir(fixture .. "/bin", "p")
 local stdpath, system = vim.fn.stdpath, vim.fn.system
 local runtimepath, original_path = vim.o.runtimepath, vim.env.PATH
-local passed, clone_calls = 0, 0
+local passed, clone_calls, checkout_calls = 0, 0, 0
+local pin = string.rep("a", 40)
 local function equal(actual, expected, label)
   assert(vim.deep_equal(actual, expected), label .. "\nactual: " .. vim.inspect(actual))
   passed = passed + 1
@@ -20,13 +21,20 @@ vim.fn.stdpath = function(kind)
   if kind == "data" then
     return target
   end
+  if kind == "config" then
+    return fixture
+  end
   return stdpath(kind)
 end
 vim.fn.system = function(args)
-  clone_calls = clone_calls + 1
   equal(args[1], "git", "Git executable requested")
-  equal(args[2], "clone", "Clone operation preserved")
-  equal(args[#args], target .. "/lazy/lazy.nvim", "Clone destination is disposable")
+  if args[2] == "clone" then
+    clone_calls = clone_calls + 1
+    equal(vim.startswith(args[#args], target .. "/lazy/lazy.nvim.bootstrap."), true, "Clone destination is disposable")
+  else
+    checkout_calls = checkout_calls + 1
+    equal(vim.list_slice(args, 4), { "checkout", "--detach", pin }, "Checkout uses the committed lock revision")
+  end
   return system(args)
 end
 local function reset(name)
@@ -54,7 +62,9 @@ local function run()
   equal(err:find("Failed to install lazy.nvim", 1, true) ~= nil, true, "Spawn exception receives bootstrap context")
   equal(err:find("git", 1, true) ~= nil, true, "Missing executable cause retained")
   equal(vim.o.runtimepath, runtimepath, "Missing executable does not alter runtimepath")
+  vim.fn.writefile({ vim.json.encode({ ["lazy.nvim"] = { commit = pin } }) }, fixture .. "/lazy-lock.json")
   script({
+    'if [ "$1" = "-C" ]; then exit 0; fi',
     "for destination do :; done",
     '/bin/mkdir -p "$destination/lua/lazy/core/handler"',
     'echo "return { mappings = {} }" > "$destination/lua/lazy/core/handler/event.lua"',
@@ -65,6 +75,7 @@ local function run()
   ok, err = pcall(dofile, repo .. "/lua/config/lazy.lua")
   assert(ok, err)
   equal(vim.g.bootstrap_setup_called, true, "Successful clone continues to setup")
+  equal(checkout_calls, 1, "Locked Lazy checkout ran before setup")
   equal(vim.opt.runtimepath:get()[1], target .. "/lazy/lazy.nvim", "Successful path prepended")
   equal(
     require("lazy.core.handler.event").mappings.LazyFile.event,

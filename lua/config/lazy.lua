@@ -2,15 +2,37 @@
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
-  local ok, output = pcall(vim.fn.system, {
-    "git",
-    "clone",
-    "--filter=blob:none",
-    "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable",
-    lazypath,
-  })
-  if not ok or vim.v.shell_error ~= 0 then
+  local function git(args)
+    local output = vim.fn.system(vim.list_extend({ "git" }, args))
+    assert(vim.v.shell_error == 0, output)
+  end
+
+  local temp
+  local ok, output = pcall(function()
+    local lockfile = vim.fn.stdpath("config") .. "/lazy-lock.json"
+    local pin
+    if vim.uv.fs_stat(lockfile) then
+      local lock = vim.json.decode(table.concat(vim.fn.readfile(lockfile), "\n"))
+      pin = lock["lazy.nvim"] and lock["lazy.nvim"].commit
+      assert(not pin or (type(pin) == "string" and #pin == 40 and pin:match("^%x+$")), "Invalid lazy.nvim revision in " .. lockfile)
+    end
+
+    vim.fn.mkdir(vim.fs.dirname(lazypath), "p")
+    local mkdir_err
+    temp, mkdir_err = vim.uv.fs_mkdtemp(lazypath .. ".bootstrap.XXXXXX")
+    assert(temp, mkdir_err)
+    local staged = temp .. "/lazy.nvim"
+    git({ "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", staged })
+    if pin then
+      git({ "-C", staged, "checkout", "--detach", pin })
+    end
+    local renamed, rename_error = vim.uv.fs_rename(staged, lazypath)
+    assert(renamed or vim.uv.fs_stat(lazypath .. "/lua/lazy/init.lua"), rename_error)
+  end)
+  if temp then
+    vim.fn.delete(temp, "rf")
+  end
+  if not ok then
     error(
       "Failed to install lazy.nvim at "
         .. lazypath
