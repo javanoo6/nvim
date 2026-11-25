@@ -260,7 +260,8 @@ Update this file when:
 - Markdown settings live in `after/ftplugin/markdown.lua` so they run after the
   built-in ftplugin and append its undo script. Wrap/spell settings stay local;
   changing filetype restores defaults. `<CR>` follows heading links outside
-  Obsidian vaults; Obsidian replaces that fallback on vault-buffer entry.
+  Obsidian vaults by matching their URL fragments against heading slugs.
+  Obsidian replaces that fallback on vault-buffer entry.
 - Obsidian's personal workspace resolves `~/Obsidian` from the current user's
   home. External links use `vim.ui.open()` for the native platform opener;
   unavailable handlers or launch failures produce a notification.
@@ -330,7 +331,10 @@ Update this file when:
 - `util.frequent_roots` now manages manual directories only (`<leader>hm`).
   Inactive project tracking/picking and unused exports were removed. Legacy
   `pinned` entries still load as manual dirs; project/history and unknown JSON
-  fields are preserved without validation or rewriting during manual saves.
+  fields are preserved during manual saves. Edits read the latest data under
+  a directory lock and replace the JSON atomically. If a crash leaves a
+  `frequent-roots.json.lock` directory in `stdpath("data")`, remove it after
+  confirming no editor is updating the list.
 - Helm detection is centralized in `util.helm_filetype`: only files in a chart
   containing `Chart.yaml` or `Chart.yml` receive Helm-specific filetypes.
   Templates use `helm`; chart-root metadata/values use `yaml.helm-values`.
@@ -1147,6 +1151,9 @@ Update this file when:
   [lua/util/leetcode_roadmap.lua](/home/konkov/.config/nvim/lua/util/leetcode_roadmap.lua:1);
   [lua/plugins/leetcode.lua](/home/konkov/.config/nvim/lua/plugins/leetcode.lua:1)
   only handles plugin setup, cookie refresh, and keymaps.
+- `:LeetCookies` refreshes the plugin's owner-only cache from the Firefox
+  cookies for `leetcode.com`. An existing `lua/private.lua` can seed a
+  missing cache. Refresh leaves that file intact.
 
 ## Deep-Dive Docs
 

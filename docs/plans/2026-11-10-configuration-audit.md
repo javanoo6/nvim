@@ -4,11 +4,12 @@ Baseline: 2026-11-10. Tracker reviewed: 2026-11-25.
 
 ## Scope and evidence
 
-This records the initial audit and provides a tracker for its recommendations.
-It is not a completed line-by-line review of the entire repository. Inspected
-areas include initialization, options/autocommands, LSP, completion, formatting,
-linting, Treesitter, dependency declarations, the lockfile, and compatibility
-documentation. Custom helpers and interactive workflows remain partly unverified.
+This records the November 10 baseline and the follow-up through November 25.
+The audit covered initialization, options/autocommands, LSP, completion,
+formatting, linting, Treesitter, dependencies, local helpers, and the
+interactive workflows listed below. Verification used Neovim 0.12.2 on Linux.
+The baseline plugin table and dated interactive ledger preserve the scope of
+their original reviews.
 
 Checks performed during the initial review:
 
@@ -53,25 +54,12 @@ coverage are strong safeguards, but do not make those contracts stable.
 Keep the existing structure. Prefer small corrections and retiring individual
 patches over a rewrite, generic language framework, or indiscriminate lazy loading.
 
-## Open work and verification
-
-Implemented portions are recorded under Completed at the bottom. These unchecked
-items retain only the remaining work; they do not request reimplementation.
-
-### P1 — Formatting policy verification
-
-- [ ] **AUD-04:** Verify that both manual save and autosave write the file while
-  skipping formatting with LSP-only errors and with linter-only errors. Basic
-  autosave and explicit Python formatting with a live LSP error have passed.
-
-### P2 — Maintainability and observability
+## Maintainability and observability
 
 - [x] **AUD-07:** Inventory the standard, standalone, and interactive test
   entrypoints. See [Regression entrypoints](#regression-entrypoints).
-- [ ] **AUD-09:** Force actions-preview setup/invocation failure and verify that
-  warnings retain the cause and native code actions still work.
 
-## Deferred investigations
+## Investigation decisions
 
 - **AUD-06 — Compatibility patches:** retain current patches. No supported
   replacement or upstream update was established. During upgrades, use the
@@ -81,22 +69,12 @@ items retain only the remaining work; they do not request reimplementation.
 - **AUD-08 — RuboCop availability cache:** cached failures survive environment
   repair. Restarting is the current recovery path. Defer invalidation machinery
   or repeated synchronous probes until this causes practical workflow trouble.
-- **AUD-11 — Save latency:** ten-second formatter budgets and autosave on buffer
-  leave/focus loss are confirmed paths, not measured performance defects. Measure
-  warm/cold formatting and navigation before changing automatic-save budgets.
-- **AUD-12 — Startup/runtime profiling:** measure repeated empty/project startup,
-  first and many-buffer completion, large-file highlighting, and filesystem root
-  lookup costs before adding caches, cutoffs, or loading mechanisms.
-
-Suggested profiling commands (output outside the repository):
-
-```sh
-nvim --startuptime /tmp/nvim-empty-startup.log
-nvim --startuptime /tmp/nvim-project-startup.log path/to/representative/file
-```
-
-Use `:Lazy profile` too. Separate first launches from warm runs and session
-restoration from ordinary startup. No performance problem was measured here.
+- **AUD-11 — Save latency:** retain the existing formatter timeouts. The
+  Python formatting and buffer-switch measurements below establish a baseline
+  for the local JVM formatter and autosave.
+- **AUD-12 — Startup/runtime profiling:** retain the existing completion
+  scope, Treesitter policy, and root lookup policy. The measurements below
+  describe the tested fixtures and can be used for later comparisons.
 
 ## Rejected changes and retained behavior
 
@@ -183,20 +161,99 @@ they are not claims of new implementation or exhaustive runtime validation.
 - [x] **KEEP-12:** Keep the distinction between structural tests and interactive
   LSP/debugger acceptance checks.
 
-## Remaining audit coverage
+## Completed audit coverage
 
-- [ ] **COVER-01:** Read remaining custom helpers and scripts in full; inspect
-  interactions beyond the initial sampled paths.
-- [ ] **COVER-03:** Verify Ruby linting and formatting, and test client
-  detachment and project switching across Java, Python, Go, and Ruby. Ruby
-  attachment and class navigation passed.
-- [ ] **COVER-04:** Verify a clean install, missing external dependencies, and
-  supported upgrade paths. Basic interactive session restoration has passed.
-- [ ] **COVER-05:** Review remaining keymap conflicts and cleanup/reload.
-  All four Russian-layout cases from the November 17 audit now pass.
-  The [E2E coverage ledger](../../doc/inspections/2026-11-17-nvim-e2e-coverage.json)
-  identifies workflows with partial or missing checks.
-- [ ] **COVER-06:** Measure startup/runtime performance before making speed claims.
+- [x] **COVER-03:** Ruby syntax lint emitted a diagnostic and cleared it after
+  the correction. Bundler/RuboCop formatted the Ruby buffer via `<leader>cf`.
+  In two projects per language, IntelliJ, Pyright/pylsp/Ruff, gopls, and Ruby
+  LSP attached to the correct root. Wiping the first buffer detached its
+  clients from that buffer, left the second project's attachments intact,
+  and reopening the first buffer restored its root.
+- [x] **COVER-04:** In a fresh Linux XDG tree, installed the plugins, 31
+  parsers, 23 Mason packages, and IntelliJ bundle `263.7084.0`. Built the
+  pinned formatter submodule using the host's Maven cache. Bootstrap now uses
+  the committed Lazy revision, and restoring TokyoNight from its previous
+  revision left all 97 installed Git revisions matching the repository lock.
+  Removing Mason tools and the formatter jar in a second fixture left startup
+  usable and formatting declined without changing the buffer. The interactive
+  session round trip and configuration compatibility checks passed. Fresh
+  IntelliJ activation remains user-controlled. macOS provisioning and upgrades
+  beyond the audited lockfile were outside the Linux run.
+- [x] **COVER-05:** Compared 200 effective Lazy key declarations against one
+  another and the core mappings in the same mode/scope. No exact collisions
+  appeared. All four English/Russian input regressions passed. The external
+  change prompt kept, reloaded, and re-detected in both layouts, then closed.
+  Markdown's buffer-local mapping was removed and reapplied on filetype
+  change. Gopher added a JSON tag with Russian-layout input. Neo-tree renamed a
+  TypeScript file and its language server updated the open importing buffer.
+  The historical
+  [coverage ledger](../../doc/inspections/2026-11-17-nvim-e2e-coverage.json)
+  retains its broader plugin-specific limitations.
+- [x] **COVER-06:** Recorded startup and runtime measurements below.
+
+## Performance measurements
+
+Neovim 0.12.2 on the Linux workstation. Startup uses `--startuptime` through
+the `NVIM STARTED` marker. The first run for each fixture had an empty Neovim
+cache. The six following runs reused it. All used installed plugins and a
+normal startup without a saved session. Inspected the `:Lazy profile` window in
+the disposable TUI as well.
+
+| Scenario                                                               |                     First or single run | Repeated runs                                                                                                                               |
+|------------------------------------------------------------------------|----------------------------------------:|---------------------------------------------------------------------------------------------------------------------------------------------|
+| Empty headless startup                                                 |                                   76 ms | 47 ms median, 45–49 ms                                                                                                                      |
+| Startup with a small project Markdown file                             |                                  201 ms | 142 ms median, 139–154 ms                                                                                                                   |
+| cmp-buffer callback                                                    | 100 ms including the initial index wait | Five indexed requests with 251 listed buffers, 0.10–33 ms. The source returned the current buffer's candidates and excluded hidden buffers. |
+| Conform and the standalone formatter on a short Python file            |                                  245 ms | Five subsequent calls took 145–158 ms                                                                                                       |
+| Switching away from modified text with immediate autosave              |                                   10 ms | Four switches took 4–10 ms and wrote the expected text                                                                                      |
+| Open and redraw a 20,000-line, 1.36 MB Lua file with Treesitter active |                                   97 ms | A separately timed forced full parse took 726 ms                                                                                            |
+| Repeated filesystem marker lookup from a file 12 directories deep      |                                       — | 0.98 ms mean over 200 calls                                                                                                                 |
+
+These timings describe individual editor and formatter paths. The cmp-buffer
+timing ends at its completion callback. The large-file run disabled LuaLS to
+isolate highlighting and parsing. Autosave navigation used text without a
+formatter, with JVM formatting measured separately. Filesystem caches were
+left warm. Interactive session restoration was exercised separately.
+
+## Findings from the custom helper review
+
+COVER-01 reviewed 84 files at `9fa39e8`. The scope included `lua/util/`,
+the three local Neotest Java overrides, the Markdown ftplugin, `scripts/`,
+and the two root shell entrypoints. The checks below used disposable editors,
+temporary repositories, or synthetic inputs. The standard suite and the
+standalone LazyGit stash and Yanky checks also passed.
+
+- [x] **P0 · Guard Python venv recreation.** Rejected a source directory and a
+  symlink target, kept the original venv after a replacement process wrote
+  partial output and failed, and ran the recreated venv's `pip` at its final
+  path. Verified interpreter activation in Neovim.
+  [Python venv helper](../../lua/util/python_venv.lua)
+- [x] **P0 · Preserve files in the Java project wizard.** “Create missing
+  files anyway” kept a scratch project's `pom.xml` and `.gitignore` intact
+  and created the missing Java sources and tests.
+  [Java project wizard](../../lua/util/java_project_init.lua)
+- [x] **P0 · Fix LeetCode cookie refresh.** Synthetic Firefox rows verified
+  exact domain filtering, missing-cookie handling, preservation of
+  `private.lua`, and replacement of an existing `0644` cache with a `0600`
+  cache under umask `022`.
+  [Cookie script](../../scripts/update-leetcode-cookies.sh)
+- [x] **P1 · Preserve manual directories across editor instances.** Two
+  contending Neovim processes saved both additions, retained legacy fields,
+  and saw the latest state on removal.
+  [Manual directories helper](../../lua/util/frequent_roots.lua)
+- [x] **P2 · Follow Markdown links by their fragment.** The tested links
+  jumped by fragment with a different label, a duplicate heading suffix,
+  and a percent-encoded Setext heading. Fenced headings were skipped.
+  [Markdown ftplugin](../../after/ftplugin/markdown.lua)
+- [x] **P2 · Require a complete conflict block when scanning files.**
+  `GitConflictMarkers!` ignored a Setext underline, an incomplete block,
+  fenced examples, and an untracked file. Regular and diff3 blocks appeared
+  in quickfix and the merge view still opened and resolved a block.
+  [Conflict marker scanner](../../lua/util/conflict_markers.lua)
+- [x] **P2 · Repair the plugin documentation extractor.** Simulated an API
+  failure and read the README directly from a fresh and a cached Git clone.
+  A fixture without a setup snippet generated Markdown and a JSON index.
+  [Documentation extractor](../../scripts/extract_plugin_docs.py)
 
 ## References
 
@@ -212,51 +269,57 @@ they are not claims of new implementation or exhaustive runtime validation.
 
 ## Change log
 
-| Date       | Item                            | Decision / implementation                                                | Commit                   | Validation / limitations                                                                                                                                              |
-|------------|---------------------------------|--------------------------------------------------------------------------|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 2026-11-10 | Baseline                        | Recorded initial audit; no configuration fixes implemented               | —                        | Static review and checks listed above; comprehensive coverage remains open                                                                                            |
-| 2026-11-10 | AUD-01/02/03/04/07/09, COVER-02 | Committed the initial corrections                                        | `7f51333`                | Implementation and structural validation are listed below                                                                                                             |
-| 2026-11-17 | AUD-03/04, COVER-03/04/05       | Added interactive evidence                                               | `b9dacf3`                | Java, Python, Go, autosave, and session cases passed. Four Russian-layout checks failed and YAML linting was blocked. See the saved results above.                    |
-| 2026-11-24 | COVER-02/04/05                  | Rechecked the standard suite and selected E2E cases                      | `bc2fcdc` + working tree | `make check`, basic autosave, and session restoration passed. All four layout issues reproduced; YAML linting remained blocked.                                       |
-| 2026-11-25 | AUD-07                          | Completed the regression entrypoint inventory                            | —                        | Compared all tracked test files with the Makefile, indirect includes, standalone invocations, and E2E runner                                                          |
-| 2026-11-25 | AUD-05                          | Verified the standard Markdown linter launcher                           | —                        | With the bundled Node override bypassed in a disposable editor, Mason's launcher used system Node 22.22.1 and nvim-lint published MD025                               |
-| 2026-11-25 | COVER-04                        | Isolated the YAML lint failure and verified a repair                     | —                        | The old Mason environment has Python 3.12 packages and launches Python 3.14.4. A forced reinstall of yamllint 1.38.0 in a disposable Mason root restored diagnostics. |
-| 2026-11-25 | COVER-04                        | Repaired the installed yamllint environment                              | —                        | Forced a reinstall of yamllint 1.38.0. The core-lint E2E case passed using the live Mason installation.                                                               |
-| 2026-11-25 | COVER-05                        | Reran the layout suite                                                   | `8032775`                | All four Russian-layout discrepancies still reproduced in disposable editors.                                                                                         |
-| 2026-11-25 | COVER-05                        | Restored Russian-layout line commenting                                  | —                        | The layout-comment E2E case passed with both gcc and псс.                                                                                                             |
-| 2026-11-25 | COVER-05                        | Restored Russian-layout word surrounding and Visual inner-word selection | —                        | The surround and Visual-word E2E cases passed. Individual terminal key events also passed in both layouts, with a literal quote for surround.                         |
-| 2026-11-25 | COVER-05                        | Restored Russian-layout mark navigation                                  | —                        | Both directions passed with individual terminal key events in both layouts. All four layout cases and the standard suite passed.                                      |
-| 2026-11-25 | AUD-01                          | Verified Markdown image failure reporting                                | `5ce830a`                | Unmodified suite passed all eight checks. A forced assertion in a temporary copy printed its message to stderr and exited 1.                                          |
-| 2026-11-25 | AUD-02                          | Verified live Neovim API completion                                      | `ae31330`                | In a disposable Lua project, LuaLS supplied `nvim_list_bufs()` to nvim-cmp after indexing. Enter inserted the full call.                                              |
-| 2026-11-25 | AUD-03 (Java)                   | Verified exclusive IntelliJ attachment                                   | `04fa27d`                | With JDTLS 1.63.0 installed in an isolated Mason root, IntelliJ indexed a Maven project and was the sole client attached to two Java files.                           |
-| 2026-11-25 | AUD-03 (Python)                 | Verified server selection and live refactoring                           | `04fa27d`                | Switched Pyright → BasedPyright → Pyright with diagnostics and a persistent pylsp client. Cross-file rename and the Rope inline action applied edits.                 |
-| 2026-11-25 | COVER-04                        | Diagnosed the installed BasedPyright launcher                            | —                        | The Python 3.12 environment runs Python 3.14 and raises an import error. Reinstalling 1.39.7 in an isolated Mason root enabled the switch check.                      |
-| 2026-11-25 | AUD-05, COVER-04                | Migrated BasedPyright to npm and removed the Markdown Node override      | —                        | Live Mason receipt uses npm 1.39.7. LSP switching and Markdown MD025 passed with system Node 22.22.1.                                                                 |
-| 2026-11-25 | AUD-03 (Python)                 | Removed optional BasedPyright installation and switching                 | `7d4e4c1`                | Pyright diagnostics and virtualenv restart, cross-file rename, Rope inline, and Markdown linting passed with BasedPyright uninstalled.                                |
-| 2026-11-25 | AUD-03 (C/C++)                  | Verified host clangd attachment and diagnostics                          | `1a85304`                | One clangd client served C and C++ under the project root, used the build compile database, and cleared both type errors after edits.                                 |
-| 2026-11-25 | AUD-03 (TypeScript/JavaScript)  | Verified live ts_ls attachment and diagnostics                           | `d6f4e03`                | One ts_ls client served .ts and .js under the project root. TypeScript diagnostic 2322 cleared after the edit.                                                        |
-| 2026-11-25 | AUD-03 (YAML/Helm)              | Verified live attachment and YAML diagnostics                            | `a2043c8`                | yamlls served plain YAML and cleared a syntax diagnostic. helm_ls served chart templates; both served chart metadata and values.                                      |
-| 2026-11-25 | AUD-03 (JSON/JSONC)             | Verified live jsonls attachment and diagnostics                          | `a2043c8`                | One jsonls client served both file types. Strict JSON rejected the comment, while JSONC accepted it and reported a missing value.                                     |
-| 2026-11-25 | AUD-03 (Bash)                   | Verified live bashls attachment and navigation                           | `a2043c8`                | gd reached a function definition. SC2086 appeared from bashls and nvim-lint, and the Bash LSP copy cleared after quoting the variable.                                |
-| 2026-11-25 | AUD-03 (Bash)                   | Removed duplicate ShellCheck diagnostics                                 | —                        | BashLS reported a single SC2086 in Bash and POSIX shell and applied its quick fix. Zsh retained nvim-lint ShellCheck.                                                 |
-| 2026-11-25 | AUD-03 (Astro)                  | Verified Astro attachment and diagnostics                                | `a2043c8`                | Astro used the project TypeScript SDK and cleared frontmatter diagnostic 2322 after the edit.                                                                         |
-| 2026-11-25 | AUD-03 (Ruby)                   | Verified Ruby LSP attachment and class navigation                        | `a2043c8`                | RVM Ruby 3.2.5 launched Ruby LSP 0.26.11. Glance jumped to the class after selection. Ruby returned two URI spellings for the same location.                          |
-| 2026-11-25 | AUD-03                          | Completed live attachment checks for the configured servers              | —                        | Every server in the configured installation list, plus IntelliJ and Ruby LSP, has live attachment evidence.                                                           |
+| Date       | Item                            | Decision / implementation                                                | Commit                      | Validation / limitations                                                                                                                                                                         |
+|------------|---------------------------------|--------------------------------------------------------------------------|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 2026-11-10 | Baseline                        | Recorded initial audit; no configuration fixes implemented               | —                           | Static review and checks listed above; comprehensive coverage remains open                                                                                                                       |
+| 2026-11-10 | AUD-01/02/03/04/07/09, COVER-02 | Committed the initial corrections                                        | `7f51333`                   | Implementation and structural validation are listed below                                                                                                                                        |
+| 2026-11-17 | AUD-03/04, COVER-03/04/05       | Added interactive evidence                                               | `b9dacf3`                   | Java, Python, Go, autosave, and session cases passed. Four Russian-layout checks failed and YAML linting was blocked. See the saved results above.                                               |
+| 2026-11-24 | COVER-02/04/05                  | Rechecked the standard suite and selected E2E cases                      | `bc2fcdc` + working tree    | `make check`, basic autosave, and session restoration passed. All four layout issues reproduced; YAML linting remained blocked.                                                                  |
+| 2026-11-25 | AUD-07                          | Completed the regression entrypoint inventory                            | —                           | Compared all tracked test files with the Makefile, indirect includes, standalone invocations, and E2E runner                                                                                     |
+| 2026-11-25 | AUD-05                          | Verified the standard Markdown linter launcher                           | —                           | With the bundled Node override bypassed in a disposable editor, Mason's launcher used system Node 22.22.1 and nvim-lint published MD025                                                          |
+| 2026-11-25 | COVER-04                        | Isolated the YAML lint failure and verified a repair                     | —                           | The old Mason environment has Python 3.12 packages and launches Python 3.14.4. A forced reinstall of yamllint 1.38.0 in a disposable Mason root restored diagnostics.                            |
+| 2026-11-25 | COVER-04                        | Repaired the installed yamllint environment                              | —                           | Forced a reinstall of yamllint 1.38.0. The core-lint E2E case passed using the live Mason installation.                                                                                          |
+| 2026-11-25 | COVER-05                        | Reran the layout suite                                                   | `8032775`                   | All four Russian-layout discrepancies still reproduced in disposable editors.                                                                                                                    |
+| 2026-11-25 | COVER-05                        | Restored Russian-layout line commenting                                  | —                           | The layout-comment E2E case passed with both gcc and псс.                                                                                                                                        |
+| 2026-11-25 | COVER-05                        | Restored Russian-layout word surrounding and Visual inner-word selection | —                           | The surround and Visual-word E2E cases passed. Individual terminal key events also passed in both layouts, with a literal quote for surround.                                                    |
+| 2026-11-25 | COVER-05                        | Restored Russian-layout mark navigation                                  | —                           | Both directions passed with individual terminal key events in both layouts. All four layout cases and the standard suite passed.                                                                 |
+| 2026-11-25 | AUD-01                          | Verified Markdown image failure reporting                                | `5ce830a`                   | Unmodified suite passed all eight checks. A forced assertion in a temporary copy printed its message to stderr and exited 1.                                                                     |
+| 2026-11-25 | AUD-02                          | Verified live Neovim API completion                                      | `ae31330`                   | In a disposable Lua project, LuaLS supplied `nvim_list_bufs()` to nvim-cmp after indexing. Enter inserted the full call.                                                                         |
+| 2026-11-25 | AUD-03 (Java)                   | Verified exclusive IntelliJ attachment                                   | `04fa27d`                   | With JDTLS 1.63.0 installed in an isolated Mason root, IntelliJ indexed a Maven project and was the sole client attached to two Java files.                                                      |
+| 2026-11-25 | AUD-03 (Python)                 | Verified server selection and live refactoring                           | `04fa27d`                   | Switched Pyright → BasedPyright → Pyright with diagnostics and a persistent pylsp client. Cross-file rename and the Rope inline action applied edits.                                            |
+| 2026-11-25 | COVER-04                        | Diagnosed the installed BasedPyright launcher                            | —                           | The Python 3.12 environment runs Python 3.14 and raises an import error. Reinstalling 1.39.7 in an isolated Mason root enabled the switch check.                                                 |
+| 2026-11-25 | AUD-05, COVER-04                | Migrated BasedPyright to npm and removed the Markdown Node override      | —                           | Live Mason receipt uses npm 1.39.7. LSP switching and Markdown MD025 passed with system Node 22.22.1.                                                                                            |
+| 2026-11-25 | AUD-03 (Python)                 | Removed optional BasedPyright installation and switching                 | `7d4e4c1`                   | Pyright diagnostics and virtualenv restart, cross-file rename, Rope inline, and Markdown linting passed with BasedPyright uninstalled.                                                           |
+| 2026-11-25 | AUD-03 (C/C++)                  | Verified host clangd attachment and diagnostics                          | `1a85304`                   | One clangd client served C and C++ under the project root, used the build compile database, and cleared both type errors after edits.                                                            |
+| 2026-11-25 | AUD-03 (TypeScript/JavaScript)  | Verified live ts_ls attachment and diagnostics                           | `d6f4e03`                   | One ts_ls client served .ts and .js under the project root. TypeScript diagnostic 2322 cleared after the edit.                                                                                   |
+| 2026-11-25 | AUD-03 (YAML/Helm)              | Verified live attachment and YAML diagnostics                            | `a2043c8`                   | yamlls served plain YAML and cleared a syntax diagnostic. helm_ls served chart templates; both served chart metadata and values.                                                                 |
+| 2026-11-25 | AUD-03 (JSON/JSONC)             | Verified live jsonls attachment and diagnostics                          | `a2043c8`                   | One jsonls client served both file types. Strict JSON rejected the comment, while JSONC accepted it and reported a missing value.                                                                |
+| 2026-11-25 | AUD-03 (Bash)                   | Verified live bashls attachment and navigation                           | `a2043c8`                   | gd reached a function definition. SC2086 appeared from bashls and nvim-lint, and the Bash LSP copy cleared after quoting the variable.                                                           |
+| 2026-11-25 | AUD-03 (Bash)                   | Removed duplicate ShellCheck diagnostics                                 | —                           | BashLS reported a single SC2086 in Bash and POSIX shell and applied its quick fix. Zsh retained nvim-lint ShellCheck.                                                                            |
+| 2026-11-25 | AUD-03 (Astro)                  | Verified Astro attachment and diagnostics                                | `a2043c8`                   | Astro used the project TypeScript SDK and cleared frontmatter diagnostic 2322 after the edit.                                                                                                    |
+| 2026-11-25 | AUD-03 (Ruby)                   | Verified Ruby LSP attachment and class navigation                        | `a2043c8`                   | RVM Ruby 3.2.5 launched Ruby LSP 0.26.11. Glance jumped to the class after selection. Ruby returned two URI spellings for the same location.                                                     |
+| 2026-11-25 | AUD-03                          | Completed live attachment checks for the configured servers              | —                           | Every server in the configured installation list, plus IntelliJ and Ruby LSP, has live attachment evidence.                                                                                      |
+| 2026-11-25 | AUD-04                          | Verified formatting policy for manual save and autosave                  | `9fa39e8`                   | All four cases wrote unformatted edits and displayed the skip warning with only a Pyright or Selene error. Explicit formatting worked in each case.                                              |
+| 2026-11-25 | AUD-09                          | Verified native code-action fallback                                     | `9fa39e8`                   | Injected setup and invocation failures. Both warnings retained their cause, and the native picker applied the BashLS SC2086 fix.                                                                 |
+| 2026-11-25 | COVER-01                        | Completed custom helper and script review                                | `9fa39e8`                   | Read 84 files and reproduced seven findings in scratch fixtures. Standard checks and the standalone stash and Yanky checks passed.                                                               |
+| 2026-11-25 | COVER-01 follow-up              | Fixed and verified all seven custom-helper findings                      | `80c8666` through `5f221fb` | Reproductions passed against the changes. Credential checks used synthetic cookies.                                                                                                              |
+| 2026-11-25 | COVER-03/04/05                  | Finished live language, Linux provisioning, and mapping checks           | `cbacc2b`, `715a8cf`        | `make check`, 23 interactive cases, standalone formatter/scroll checks, and all 97 pinned revisions passed. IntelliJ download recovered after a TLS interruption and disposable storage cleanup. |
+| 2026-11-25 | AUD-11/12, COVER-06             | Measured startup, completion, formatting, navigation, and parsing        | Audit record                | Recorded fixture timings and retained current runtime policies.                                                                                                                                  |
 
 ## Completed — 2026-11-10
 
 These entries record the initial implementation and validation in `7f51333`.
 Later evidence is in the change log. Pending checks are listed above.
 
-| Item             | Completed change                                                                                             | Validation                                                                        |
-|------------------|--------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| AUD-01           | Replaced `io.stderr:write` with the established `nvim_err_writeln` convention in `tests/markdown_images.lua` | Lint passes; 8 Markdown image checks pass                                         |
-| AUD-02           | Flattened LuaLS runtime library paths; removed redundant nested lspconfig path                               | String-path and project-settings precedence assertions pass                       |
-| AUD-03           | Added JDTLS to Mason activation exclusions, preserving other server activation                               | Exclusion assertion passes; documentation matches policy                          |
-| AUD-04           | Corrected notifications/comments/docs to say diagnostic errors; preserved suppression across all namespaces  | Full configuration checks pass; save policy unchanged                             |
-| AUD-07 (partial) | Added Markdown image suite to `make check-config`                                                            | Full standard targets pass                                                        |
-| AUD-09           | Included caught setup/invocation errors in code-action fallback warnings                                     | Formatting/lint and full regression suite pass; forced-failure check remains open |
-| COVER-02         | Ran full applicable standard regression suite after restoring quality gate                                   | `make check` passes                                                               |
+| Item             | Completed change                                                                                             | Validation                                                              |
+|------------------|--------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| AUD-01           | Replaced `io.stderr:write` with the established `nvim_err_writeln` convention in `tests/markdown_images.lua` | Lint passes; 8 Markdown image checks pass                               |
+| AUD-02           | Flattened LuaLS runtime library paths; removed redundant nested lspconfig path                               | String-path and project-settings precedence assertions pass             |
+| AUD-03           | Added JDTLS to Mason activation exclusions, preserving other server activation                               | Exclusion assertion passes; documentation matches policy                |
+| AUD-04           | Corrected notifications/comments/docs to say diagnostic errors; preserved suppression across all namespaces  | Full configuration checks pass; save policy unchanged                   |
+| AUD-07 (partial) | Added Markdown image suite to `make check-config`                                                            | Full standard targets pass                                              |
+| AUD-09           | Included caught setup/invocation errors in code-action fallback warnings                                     | Formatting, lint, and full regression suite passed after implementation |
+| COVER-02         | Ran full applicable standard regression suite after restoring quality gate                                   | `make check` passes                                                     |
 
 ## Regression entrypoints
 
