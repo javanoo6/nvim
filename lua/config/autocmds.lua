@@ -65,6 +65,11 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 })
 
 -- Check if file needs reload
+vim.api.nvim_create_autocmd("FileChangedShell", {
+  group = augroup("file_change_prompt"),
+  callback = require("util.file_change_prompt").on_file_changed,
+})
+
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   group = augroup("checktime"),
   callback = function()

@@ -62,6 +62,11 @@ Update this file when:
   Russian. `langremap` is off so mapping output is not translated again.
   `util.input.adapters.which_key` translates which-key's `state.getchar()` result,
   since its popup input loop bypasses native `langmap`.
+  The file-change prompt uses the shared normalizer for `O/Щ` (keep the
+  buffer), `L/Д` (reload and discard unsaved edits), and `A/Ф` (reload and
+  re-detect file options). Enter and Escape keep the buffer. The
+  `FileChangedShell` handler leaves automatic reloads under `autoread` and
+  passes the selected reload action back to Neovim through `v:fcs_choice`.
   Alt, Ctrl, and Ctrl+Alt combinations have recursive Russian-to-US aliases
   in Normal, Visual/Select, Operator-pending, Insert, Command-line, and Terminal
   modes. For example, `Alt+п` runs `<A-g>` (LazyGit), `Alt+ф` runs `<A-a>`

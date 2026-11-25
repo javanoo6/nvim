@@ -5,6 +5,10 @@ function M.setup()
   require("util.input.adapters.neovim").setup(normalizer)
 end
 
+function M.normalize_key(key)
+  return normalizer.normalize(key)
+end
+
 function M.setup_which_key()
   require("util.input.adapters.which_key").setup(normalizer)
 end
