@@ -230,6 +230,22 @@ local function env_path(root, name)
   return normalize(root .. "/" .. name)
 end
 
+local function venv_backup_path(path)
+  return path .. ".recreate-backup"
+end
+
+local function is_venv(path)
+  local stat = vim.uv.fs_lstat(path)
+  local config = vim.uv.fs_lstat(path .. "/pyvenv.cfg")
+  local python = vim.uv.fs_lstat(path .. "/bin/python")
+  return stat
+    and stat.type == "directory"
+    and config
+    and config.type == "file"
+    and python
+    and (python.type == "file" or python.type == "link")
+end
+
 local function is_safe_child(root, path)
   root = normalize(root)
   path = normalize(path)
@@ -252,7 +268,7 @@ local function open_terminal(argv, cwd, title, on_exit)
     pcall(vim.api.nvim_buf_set_name, buf, "python://" .. title)
   end
 
-  vim.fn.termopen(argv, {
+  local job = vim.fn.termopen(argv, {
     cwd = cwd,
     on_exit = function(_, code)
       vim.schedule(function()
@@ -268,6 +284,7 @@ local function open_terminal(argv, cwd, title, on_exit)
       end)
     end,
   })
+  assert(job > 0, "Could not start " .. title)
 
   vim.cmd("startinsert")
 end
@@ -326,7 +343,12 @@ function M.create(opts)
     return
   end
 
-  if vim.fn.isdirectory(path) == 1 then
+  if vim.uv.fs_lstat(venv_backup_path(path)) then
+    vim.notify("Venv recreation backup exists: " .. venv_backup_path(path), vim.log.levels.ERROR)
+    return
+  end
+
+  if vim.uv.fs_lstat(path) then
     vim.notify("Venv already exists: " .. name, vim.log.levels.WARN)
     return
   end
@@ -368,18 +390,69 @@ function M.recreate(opts)
     return
   end
 
-  if vim.fn.isdirectory(path) == 1 and vim.fn.delete(path, "rf") ~= 0 then
-    vim.notify("Failed to remove existing venv: " .. name, vim.log.levels.ERROR)
+  if not is_venv(path) then
+    vim.notify("Refusing to recreate a path that is not a Python venv: " .. path, vim.log.levels.ERROR)
     return
   end
 
-  vim.fn.mkdir(vim.fs.dirname(path), "p")
-  open_terminal({ python, "-m", "venv", path }, root, "python-venv-recreate", function(code)
-    if code == 0 then
+  local executable = vim.fn.exepath(python)
+  local real_path = vim.uv.fs_realpath(path) or path
+  local executable_dir = vim.fs.dirname(executable)
+  if is_safe_child(real_path, (vim.uv.fs_realpath(executable_dir) or executable_dir) .. "/" .. vim.fs.basename(executable)) then
+    executable = vim.uv.fs_realpath(executable)
+    if not executable or is_safe_child(real_path, executable) then
+      vim.notify("Choose a base Python executable outside " .. path, vim.log.levels.ERROR)
+      return
+    end
+  end
+
+  -- Build at the final path so venv scripts and activation files get the right prefix.
+  local backup = venv_backup_path(path)
+  local created, mkdir_err = vim.uv.fs_mkdir(backup, 448)
+  if not created then
+    vim.notify("Cannot reserve venv backup " .. backup .. ": " .. mkdir_err, vim.log.levels.ERROR)
+    return
+  end
+  local original = backup .. "/original"
+  local moved, move_err = vim.uv.fs_rename(path, original)
+  if not moved then
+    vim.uv.fs_rmdir(backup)
+    vim.notify("Cannot back up venv " .. path .. ": " .. move_err, vim.log.levels.ERROR)
+    return
+  end
+
+  local function finish(code)
+    if code == 0 and is_venv(path) and vim.fn.executable(path .. "/bin/python") == 1 then
+      if vim.fn.delete(backup, "rf") ~= 0 then
+        vim.notify("Could not remove venv backup " .. backup, vim.log.levels.WARN)
+      end
       activate_env(path)
       vim.notify("Recreated and activated " .. name)
+      return
     end
-  end)
+
+    local ok, restore_err = true, nil
+    if vim.uv.fs_lstat(path) then
+      ok, restore_err = vim.uv.fs_rename(path, backup .. "/failed")
+    end
+    if ok then
+      ok, restore_err = vim.uv.fs_rename(original, path)
+    end
+    if not ok then
+      vim.notify("Cannot restore venv. Original is at " .. original .. ": " .. restore_err, vim.log.levels.ERROR)
+      return
+    end
+    if vim.fn.delete(backup, "rf") ~= 0 then
+      vim.notify("Could not remove venv backup " .. backup, vim.log.levels.WARN)
+    end
+    vim.notify("Venv recreation failed. Restored " .. path, vim.log.levels.ERROR)
+  end
+
+  local started, start_err = pcall(open_terminal, { executable, "-m", "venv", path }, root, "python-venv-recreate", finish)
+  if not started then
+    vim.notify(tostring(start_err), vim.log.levels.ERROR)
+    finish(-1)
+  end
 end
 
 function M.install(opts)

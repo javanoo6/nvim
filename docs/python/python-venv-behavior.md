@@ -87,6 +87,13 @@ Commands:
 - `:PythonVenvRecreate [name] [python]`
 - `:PythonVenvInstall [pip args]`
 
+Recreate targets an existing local Python venv. It backs up the environment
+before building the replacement at the original path so entrypoints keep the
+correct prefix. A failed replacement restores the original. If Neovim is
+interrupted during the operation, the original is at
+`<name>.recreate-backup/original`. Once the build has stopped, move any partial
+replacement aside and move `original` back to `<name>` before retrying.
+
 Relevant files:
 
 - [lua/plugins/python-venv.lua](/home/konkov/.config/nvim/lua/plugins/python-venv.lua:1)
