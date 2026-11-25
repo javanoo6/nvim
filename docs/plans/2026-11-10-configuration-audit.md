@@ -208,8 +208,9 @@ they are not claims of new implementation or exhaustive runtime validation.
   Go workflows have passed in the saved E2E run.
 - [ ] **COVER-04:** Verify a clean install, missing external dependencies, and
   supported upgrade paths. Basic interactive session restoration has passed.
-- [ ] **COVER-05:** Resolve the four reproduced Russian-layout discrepancies
-  and extend the review to remaining keymap conflicts and cleanup/reload.
+- [ ] **COVER-05:** Resolve the remaining Russian-layout discrepancies in
+  surrounding a word, mark navigation, and Visual inner-word selection.
+  Extend the review to remaining keymap conflicts and cleanup/reload.
   The [E2E coverage ledger](../../doc/inspections/2026-11-17-nvim-e2e-coverage.json)
   identifies workflows with partial or missing checks.
 - [ ] **COVER-06:** Measure startup/runtime performance before making speed claims.
@@ -239,6 +240,7 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | COVER-04                        | Isolated the YAML lint failure and verified a repair       | —                        | The old Mason environment has Python 3.12 packages and launches Python 3.14.4. A forced reinstall of yamllint 1.38.0 in a disposable Mason root restored diagnostics. |
 | 2026-11-25 | COVER-04                        | Repaired the installed yamllint environment                | —                        | Forced a reinstall of yamllint 1.38.0. The core-lint E2E case passed using the live Mason installation.                                                               |
 | 2026-11-25 | COVER-05                        | Reran the layout suite                                     | `8032775`                | All four Russian-layout discrepancies still reproduced in disposable editors.                                                                                         |
+| 2026-11-25 | COVER-05                        | Restored Russian-layout line commenting                    | —                        | The layout-comment E2E case passed with both gcc and псс.                                                                                                             |
 
 ## Completed — 2026-11-10
 

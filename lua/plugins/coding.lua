@@ -22,6 +22,8 @@ return {
       require("Comment").setup({
         pre_hook = require("ts_context_commentstring.integrations.comment_nvim").create_pre_hook(),
       })
+      -- Match the full Russian sequence before the per-key aliases can split it.
+      vim.keymap.set("n", "псс", "gcc", { remap = true, desc = "which_key_ignore" })
     end,
   },
 

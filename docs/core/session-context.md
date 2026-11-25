@@ -82,6 +82,8 @@ Update this file when:
   which-key's modified-key lookup uses raw `getcharstr()` UTF-8 rather than
   feedkeys-escaped bytes; this matters for `<C-р>` / `<S-р>`, since `р`
   contains Neovim's internal K_SPECIAL byte.
+  Comment.nvim maps the complete Normal-mode `псс` sequence to `gcc` because
+  the shared per-key aliases do not resolve this multi-key mapping.
 
 - ToggleTerm runs Zsh explicitly, independent of Neovim's default shell.
 
