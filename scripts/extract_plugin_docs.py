@@ -40,24 +40,30 @@ class PluginKnowledgeExtractor:
     def _clone_and_extract(self, owner: str, repo: str) -> Optional[str]:
         """Clone repo and extract README."""
         repo_path = self.temp_dir / f"{owner}_{repo}"
-        if repo_path.exists():
-            readme = repo_path / "README.md"
-            if readme.exists():
-                return readme.read_text()
-
         try:
-            cmd = [
-                    "git", "clone", "--depth", "1", "--no-checkout",
-                    f"https://github.com/{owner}/{repo}.git",
-                    str(repo_path)
-            ]
-            subprocess.run(cmd, capture_output=True, timeout=30, check=True)
+            if not repo_path.exists():
+                cmd = [
+                        "git", "clone", "--depth", "1", "--no-checkout",
+                        f"https://github.com/{owner}/{repo}.git",
+                        str(repo_path)
+                ]
+                subprocess.run(cmd, capture_output=True, timeout=30, check=True)
 
-            readme = repo_path / "README.md"
-            if readme.exists():
-                return readme.read_text()
-        except Exception as e:
-            print(f"  Error cloning {owner}/{repo}: {e}")
+            git = ["git", "-C", str(repo_path)]
+            files = subprocess.run(
+                    [*git, "ls-tree", "--name-only", "-z", "HEAD"],
+                    capture_output=True, timeout=10, check=True, text=True
+            ).stdout.split("\0")
+            names = {name.lower(): name for name in files}
+            for name in ("readme.md", "readme.markdown", "readme.rst", "readme.txt", "readme"):
+                if name in names:
+                    return subprocess.run(
+                            [*git, "show", f"HEAD:{names[name]}"],
+                            capture_output=True, timeout=10, check=True,
+                            encoding="utf-8", errors="replace"
+                    ).stdout
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"  Error reading {owner}/{repo}: {e}")
         return None
 
     def extract_config_schema(self, readme: str, repo_name: str) -> Dict[str, Any]:
@@ -177,6 +183,8 @@ class PluginKnowledgeExtractor:
 
     def _save_summary_markdown(self, info: Dict, readme_path: Path):
         """Save a human-readable summary."""
+        setup_pattern = info["config_schema"]["setup_pattern"]
+        setup_summary = f"`{setup_pattern[:100]}`" if setup_pattern else "N/A"
         summary = f"""# {info['name']} by {info['owner']}
 
 **Description**: {info['description']}
@@ -188,7 +196,7 @@ class PluginKnowledgeExtractor:
 {chr(10).join(f"- {f}" for f in info['features'][:5])}
 
 ## Configuration Schema
-- Setup pattern: `{info['config_schema'].get('setup_pattern', 'N/A')[:100]}...` if available
+- Setup pattern: {setup_summary}
 
 ## Raw Documentation
 Full README available at: `{readme_path}`
