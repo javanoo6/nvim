@@ -2,7 +2,6 @@ local M = {}
 
 local util = require("util")
 
-local state
 local store_path = vim.fn.stdpath("data") .. "/frequent-roots.json"
 
 local function normalize(path)
@@ -35,35 +34,61 @@ local function dedupe_dirs(paths)
 end
 
 local function load()
-  if state then
-    return state
+  local stat, err, code = vim.uv.fs_stat(store_path)
+  if code == "ENOENT" then
+    return { manual = {} }
   end
-
-  state = { manual = {} }
-  if vim.fn.filereadable(store_path) ~= 1 then
-    return state
-  end
-
-  local ok, lines = pcall(vim.fn.readfile, store_path)
-  if not ok or not lines or vim.tbl_isempty(lines) then
-    return state
-  end
-
-  local decode_ok, decoded = pcall(vim.json.decode, table.concat(lines, "\n"))
-  if not decode_ok or type(decoded) ~= "table" then
-    return state
-  end
+  assert(stat, err)
 
   -- Keep legacy project/history fields opaque; manual writes must not discard them.
-  state = decoded
-  state.manual = dedupe_dirs(decoded.manual or decoded.pinned)
-  return state
+  local current = vim.json.decode(table.concat(vim.fn.readfile(store_path), "\n"))
+  assert(type(current) == "table", "Invalid manual directory store")
+  current.manual = dedupe_dirs(current.manual or current.pinned)
+  return current
 end
 
-local function save()
-  local current = load()
-  current.manual = dedupe_dirs(current.manual)
-  vim.fn.writefile({ vim.json.encode(current) }, store_path)
+local function read()
+  local ok, result = pcall(load)
+  if not ok then
+    vim.notify("Could not read manual directories: " .. tostring(result), vim.log.levels.ERROR)
+    return { manual = {} }
+  end
+  return result
+end
+
+local function update(change)
+  vim.fn.mkdir(vim.fs.dirname(store_path), "p")
+  local lock = store_path .. ".lock"
+  local acquired, err, code = vim.uv.fs_mkdir(lock, 448)
+  for _ = 1, 25 do
+    if acquired or code ~= "EEXIST" then
+      break
+    end
+    vim.uv.sleep(10)
+    acquired, err, code = vim.uv.fs_mkdir(lock, 448)
+  end
+  if not acquired then
+    vim.notify("Could not lock manual directories: " .. err, vim.log.levels.ERROR)
+    return false
+  end
+
+  local pending = lock .. "/state"
+  local ok, result = pcall(function()
+    local current = load()
+    local changed = change(current)
+    if changed then
+      assert(vim.fn.writefile({ vim.json.encode(current) }, pending) == 0, "Could not write " .. pending)
+      assert(vim.uv.fs_rename(pending, store_path))
+    end
+    return changed
+  end)
+  vim.uv.fs_unlink(pending)
+  vim.uv.fs_rmdir(lock)
+  if not ok then
+    vim.notify("Could not save manual directories: " .. tostring(result), vim.log.levels.ERROR)
+    return false
+  end
+  return true, result
 end
 
 local function prepend_unique(list, path)
@@ -209,10 +234,12 @@ function M.add_manual(path)
     return
   end
 
-  local current = load()
-  current.manual = prepend_unique(current.manual, path)
-  save()
-  vim.notify("Added manual dir: " .. vim.fn.fnamemodify(path, ":~"), vim.log.levels.INFO)
+  if update(function(current)
+    current.manual = prepend_unique(current.manual, path)
+    return true
+  end) then
+    vim.notify("Added manual dir: " .. vim.fn.fnamemodify(path, ":~"), vim.log.levels.INFO)
+  end
 end
 
 function M.remove_manual(path)
@@ -222,20 +249,16 @@ function M.remove_manual(path)
     return
   end
 
-  local current = load()
-  local next_manual = {}
-  local removed = false
-
-  for _, item in ipairs(current.manual) do
-    if normalize(item) ~= path then
-      next_manual[#next_manual + 1] = item
-    else
-      removed = true
-    end
+  local ok, removed = update(function(current)
+    local before = #current.manual
+    current.manual = vim.tbl_filter(function(item)
+      return item ~= path
+    end, current.manual)
+    return #current.manual ~= before
+  end)
+  if not ok then
+    return
   end
-
-  current.manual = next_manual
-  save()
 
   if removed then
     vim.notify("Removed manual dir: " .. vim.fn.fnamemodify(path, ":~"), vim.log.levels.INFO)
@@ -245,7 +268,7 @@ function M.remove_manual(path)
 end
 
 function M.list_manual()
-  local current = load()
+  local current = read()
   local items = {}
   for _, path in ipairs(current.manual) do
     items[#items + 1] = {
@@ -262,7 +285,7 @@ function M.list_manual()
 end
 
 function M.remove_manual_picker()
-  local current = load()
+  local current = read()
   local items = {}
   for _, path in ipairs(current.manual) do
     items[#items + 1] = {
