@@ -61,7 +61,7 @@ items retain only the remaining work; they do not request reimplementation.
 ### P0 — Correctness and reliability
 
 - [ ] **AUD-03:** Verify attachment for the other configured servers. Java,
-  Python, Go, and host C/C++ have live coverage.
+  Python, Go, host C/C++, and TypeScript/JavaScript have live coverage.
 
 ### P1 — Formatting policy verification
 
@@ -239,6 +239,7 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | AUD-05, COVER-04                | Migrated BasedPyright to npm and removed the Markdown Node override      | —                        | Live Mason receipt uses npm 1.39.7. LSP switching and Markdown MD025 passed with system Node 22.22.1.                                                                 |
 | 2026-11-25 | AUD-03 (Python)                 | Removed optional BasedPyright installation and switching                 | `7d4e4c1`                | Pyright diagnostics and virtualenv restart, cross-file rename, Rope inline, and Markdown linting passed with BasedPyright uninstalled.                                |
 | 2026-11-25 | AUD-03 (C/C++)                  | Verified host clangd attachment and diagnostics                          | `1a85304`                | One clangd client served C and C++ under the project root, used the build compile database, and cleared both type errors after edits.                                 |
+| 2026-11-25 | AUD-03 (TypeScript/JavaScript)  | Verified live ts_ls attachment and diagnostics                           | `d6f4e03`                | One ts_ls client served .ts and .js under the project root. TypeScript diagnostic 2322 cleared after the edit.                                                        |
 
 ## Completed — 2026-11-10
 
