@@ -237,6 +237,7 @@ they are not claims of new implementation or exhaustive runtime validation.
 | 2026-11-25 | AUD-03 (Python)                 | Verified server selection and live refactoring                           | `04fa27d`                | Switched Pyright → BasedPyright → Pyright with diagnostics and a persistent pylsp client. Cross-file rename and the Rope inline action applied edits.                 |
 | 2026-11-25 | COVER-04                        | Diagnosed the installed BasedPyright launcher                            | —                        | The Python 3.12 environment runs Python 3.14 and raises an import error. Reinstalling 1.39.7 in an isolated Mason root enabled the switch check.                      |
 | 2026-11-25 | AUD-05, COVER-04                | Migrated BasedPyright to npm and removed the Markdown Node override      | —                        | Live Mason receipt uses npm 1.39.7. LSP switching and Markdown MD025 passed with system Node 22.22.1.                                                                 |
+| 2026-11-25 | AUD-03 (Python)                 | Removed optional BasedPyright installation and switching                 | `7d4e4c1`                | Pyright diagnostics and virtualenv restart, cross-file rename, Rope inline, and Markdown linting passed with BasedPyright uninstalled.                                |
 
 ## Completed — 2026-11-10
 
