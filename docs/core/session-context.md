@@ -1031,8 +1031,10 @@ Update this file when:
   waits for the Files panel, and searches for the repo-relative path in the flat
   list before restoring the tree view and scrolling the selected row into view.
   Clean buffers use the regular opener. This uses the default English UI labels,
-  list footer, and search/tree/navigation bindings in LazyGit 0.58. Startup
-  dialogs, early input, and ambiguous searches can skip selection.
+  list footer, and search/tree/navigation bindings in LazyGit 0.58 and 0.66.
+  The helper recognizes both `Search:` and `Filter:` prompts, and closes its
+  own prompt if selection times out. Startup dialogs, early input, and ambiguous
+  searches can skip selection.
 - In LazyGit's stash panel, `Space` applies and `g` pops via
   [scripts/lazygit-unstash.sh](/home/konkov/.config/nvim/scripts/lazygit-unstash.sh:1).
   Successful restores leave restored changes unstaged, including new files;

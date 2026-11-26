@@ -123,7 +123,13 @@ function M.select(buf)
     if active_selection ~= on_key then
       return
     end
-    if cancelled or vim.api.nvim_get_current_buf() ~= buf or vim.uv.now() >= deadline then
+    if cancelled or vim.api.nvim_get_current_buf() ~= buf then
+      return stop()
+    end
+    if vim.uv.now() >= deadline then
+      if phase == "prompt" or phase == "matches" then
+        vim.api.nvim_chan_send(job, "\27")
+      end
       return stop()
     end
 
@@ -138,10 +144,18 @@ function M.select(buf)
     elseif phase == "flat" and files_ready and not tree_visible(lines) then
       vim.api.nvim_chan_send(job, "/")
       phase = "prompt"
-    elseif phase == "prompt" and footer:find("^Search:%s*$") then
+    elseif phase == "prompt" and (footer:find("^Search:%s*$") or footer:find("^Filter:%s*$")) then
       vim.api.nvim_chan_send(job, "\27[200~" .. query .. "\27[201~\r")
       phase = "matches"
-    elseif phase == "matches" and (footer:find("^Search: matches for '") or footer:find("^Search: No matches for '")) then
+    elseif
+      phase == "matches"
+      and (
+        footer:find("^Search: matches for '")
+        or footer:find("^Search: No matches for '")
+        or footer:find("^Filter: matches for '")
+        or footer:find("^Filter: No matches for '")
+      )
+    then
       vim.api.nvim_chan_send(job, "\27")
       if not restore_tree then
         return stop()
