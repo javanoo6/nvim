@@ -153,6 +153,7 @@ return {
       vim.lsp.config("*", {
         capabilities = capabilities,
       })
+      require("util.clangd_bootstrap").setup()
       require("util.cpp_toolchain").setup()
 
       local pyright_cmd = resolve_pyright_cmd()
@@ -260,20 +261,23 @@ return {
         },
       })
 
+      local servers = {
+        "astro",
+        "lua_ls",
+        "bashls",
+        "helm_ls",
+        "jsonls",
+        "yamlls",
+        "gopls",
+        "pyright",
+        "pylsp",
+        "ts_ls",
+      }
+      if not require("util.clangd_bootstrap").supported() then
+        servers[#servers + 1] = "clangd"
+      end
       require("mason-lspconfig").setup({
-        ensure_installed = {
-          "astro",
-          "lua_ls",
-          "bashls",
-          "helm_ls",
-          "jsonls",
-          "yamlls",
-          "gopls",
-          "pyright",
-          "clangd",
-          "pylsp",
-          "ts_ls",
-        },
+        ensure_installed = servers,
         automatic_enable = {
           exclude = { "pyright", "pylsp", "jdtls", "clangd" },
         },

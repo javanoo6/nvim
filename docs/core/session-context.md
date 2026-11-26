@@ -891,8 +891,11 @@ Update this file when:
   navigation, rename, and clang-tidy diagnostics. Use
   `:LspClangdSwitchSourceHeader` to switch between an implementation and its
   header. `<leader>cf` and format-on-save use clang-format and the nearest
-  `.clang-format`. Mason supplies the host clangd and can install clang-format
-  when it is missing from PATH.
+  `.clang-format`. Mason supplies the host clangd on supported platforms and can
+  install clang-format when it is missing from PATH. Linux ARM64 uses an existing
+  clangd or installs `conda:clang-tools@23.1.6` with mise because Mason lacks an
+  ARM64 build. The user-local install is added to Neovim's PATH; `:ClangdInstall`
+  retries failures. Arch Linux ARM also provides clangd in the `clang` package.
 - `<leader>ct` or `:CppToolchain` chooses host or Docker tooling for the
   current project. The picker can change the local Docker image, project
   mount, build/compile database directory, and both LLVM executable names.
