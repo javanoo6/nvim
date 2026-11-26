@@ -47,6 +47,9 @@ return {
     -- already has a working sandbox; preserve an explicit user override.
     if vim.fn.has("linux") == 1 and not vim.env.PUPPETEER_EXECUTABLE_PATH then
       local chrome = vim.fn.exepath("google-chrome")
+      if chrome == "" then
+        chrome = vim.fn.exepath("chromium")
+      end
       if chrome ~= "" then
         vim.env.PUPPETEER_EXECUTABLE_PATH = chrome
       end

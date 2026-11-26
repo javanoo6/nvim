@@ -223,7 +223,7 @@ Update this file when:
   `<leader>md` opens the upstream demo. Render buffers are read-only and the
   source stays editable. Mermaid diagrams render locally through `mmdc` and
   display through Kitty graphics. On Linux, loading the plugin sets
-  `PUPPETEER_EXECUTABLE_PATH` to detected system `google-chrome` when no explicit
+  `PUPPETEER_EXECUTABLE_PATH` to detected system `google-chrome` or `chromium` when no explicit
   override exists: Puppeteer's downloaded Chrome cannot start its sandbox on
   this Ubuntu host, while system Chrome works with the sandbox enabled.
   Experimental insert-mode auto-toggle is not

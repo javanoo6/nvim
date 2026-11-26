@@ -196,8 +196,11 @@ async def modified_keys(audit):
 
 
 async def main():
-    commands = ("xvfb-run", "Xvfb", "xauth", "kitty", "xdotool", "setxkbmap", "import", "mmdc", "npx", "google-chrome")
+    commands = ("xvfb-run", "Xvfb", "xauth", "kitty", "xdotool", "setxkbmap", "import", "mmdc", "npx")
     missing = [command for command in commands if not shutil.which(command)]
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if not chrome:
+        missing.append("google-chrome or chromium")
     if missing:
         raise SystemExit("Visual E2E prerequisites missing: " + ", ".join(missing))
 
@@ -206,7 +209,7 @@ async def main():
     playwright = StdioServerParameters(
             command="npx",
             args=["--offline", "--yes", "@playwright/mcp@0.0.86", "--headless", "--isolated",
-                  "--executable-path", shutil.which("google-chrome")],
+                  "--executable-path", chrome],
     )
     async with audit, stdio_client(playwright) as streams, ClientSession(*streams) as browser:
         await browser.initialize()

@@ -49,7 +49,7 @@ XKB layouts. A plain key verifies that the XKB layout change took effect.
 
 This check also needs Kitty, Xvfb with `xvfb-run` and `xauth`, `xdotool`,
 `setxkbmap`, the US and Russian XKB layouts, X11 and XTest libraries, ImageMagick
-`import`, `mmdc`, Google Chrome, and Node.js with `npx`. Cache the pinned
+`import`, `mmdc`, Google Chrome or Chromium, and Node.js with `npx`. Cache the pinned
 Playwright MCP package once, then run the test:
 
 ```sh
