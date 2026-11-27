@@ -66,12 +66,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **auto-save.nvim**
-    - Baseline: `9aabcb8396224dcbf8d51c0c1d620d88a46e89d7`; lockfile branch: `main`.
-    - Spec: `lua/plugins/auto-save.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **auto-session**
     - Baseline: `6cde3874a9283c2db55627acca5f28e4fa402320`; lockfile branch: `main`.
     - Spec: `lua/plugins/sessions.lua`.
@@ -141,21 +135,9 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **evergarden**
-    - Baseline: `c2fd38fadc0e3c2b294328ce27c815d18ec3ebc4`; lockfile branch: `main`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **friendly-snippets**
     - Baseline: `6cd7280adead7f586db6fccbd15d2cac7e2188b9`; lockfile branch: `main`.
     - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **git-conflict.nvim**
-    - Baseline: `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4`; lockfile branch: `main`.
-    - Spec: `lua/plugins/git.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -331,24 +313,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-autopairs**
-    - Baseline: `7b9923abad60b903ece7c52940e1321d39eccc79`; lockfile branch: `master`.
-    - Spec: `lua/plugins/coding.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **nvim-cmp**
-    - Baseline: `a1d504892f2bc56c2e79b65c6faded2fd21f3eca`; lockfile branch: `main`.
-    - Spec: `lua/plugins/coding.lua`, `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **nvim-dap**
-    - Baseline: `9e848e09a697ee95302a3ef2dd43fd6eb709e570`; lockfile branch: `master`.
-    - Spec: `lua/plugins/dap.lua`, `lua/plugins/intellij-lsp.lua`, `lua/plugins/neotest.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **nvim-dap-go**
     - Baseline: `b4421153ead5d726603b02743ea40cf26a51ed5f`; lockfile branch: `main`.
     - Spec: `lua/plugins/dap.lua`.
@@ -358,12 +322,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **nvim-dap-python**
     - Baseline: `1808458eba2b18f178f990e01376941a42c7f93b`; lockfile branch: `master`.
     - Spec: `lua/plugins/dap.lua`, `lua/plugins/python-venv.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **nvim-dap-ui**
-    - Baseline: `1a66cabaa4a4da0be107d5eda6d57242f0fe7e49`; lockfile branch: `master`.
-    - Spec: `lua/plugins/dap.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -517,12 +475,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **toggleterm.nvim**
-    - Baseline: `50ea089fc548917cc3cc16b46a8211833b9e3c7c`; lockfile branch: `main`.
-    - Spec: `lua/plugins/terminal.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **tokyonight.nvim**
     - Baseline: `cdc07ac78467a233fd62c493de29a17e0cf2b2b6`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
@@ -656,3 +608,69 @@ Retain baseline revisions and validation evidence when moving accepted entries h
     - Upstream: 2 commits. The `treesitter` provider was dropped from the default provider list and `has_parser` was replaced with `parsers[lang]` for the
       nvim-treesitter `main` branch. The local config already sets `providers = { "lsp", "regex" }`, so behavior is unchanged. No adaptation needed.
     - Validation: `make check` passed.
+
+- [x] **nvim-dap**
+    - Baseline: `9e848e09a697ee95302a3ef2dd43fd6eb709e570`; lockfile branch: `master`.
+    - Spec: `lua/plugins/dap.lua`, `lua/plugins/intellij-lsp.lua`, `lua/plugins/neotest.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `cfa2d58f4537aca6ca83e2de1a0d9f1491121264`.
+    - Upstream: 3 commits: `winfixbuf` windows are handled when `switchbuf` contains `uselast`, child sessions are searched when opening source buffers, and
+      LSP-style types were added for `setVariable`/`setExpression`. Fixes only, no API change.
+    - Validation: `make check` passed (DAP UI, config, session, conflict-marker, LazyGit checks included). Interactive use not exercised.
+
+- [x] **nvim-dap-ui**
+    - Baseline: `1a66cabaa4a4da0be107d5eda6d57242f0fe7e49`; lockfile branch: `master`.
+    - Spec: `lua/plugins/dap.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `cc9dd33aade7f20bae414d0cba163bc60d4d4b43`.
+    - Upstream: 3 commits: fixes to the hover prompt fill (redundant `>` removed, fill set at buffer start) and a styling chore. No API change.
+    - Validation: `make check` passed (DAP UI, config, session, conflict-marker, LazyGit checks included). Interactive use not exercised.
+
+- [x] **nvim-autopairs**
+    - Baseline: `7b9923abad60b903ece7c52940e1321d39eccc79`; lockfile branch: `master`.
+    - Spec: `lua/plugins/coding.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `3172f40c16563db871a58f20d205c710ad782311`.
+    - Upstream: 5 commits. New feature: endwise rule for Lua `do`-terminated blocks (`for`/`while ... do` now gets `end`). Fixes: pairing after entering insert
+      via an action with a count, triple-character handling. No API change; the endwise rule works automatically.
+    - Validation: `make check` passed (DAP UI, config, session, conflict-marker, LazyGit checks included). Interactive use not exercised.
+
+- [x] **auto-save.nvim**
+    - Baseline: `9aabcb8396224dcbf8d51c0c1d620d88a46e89d7`; lockfile branch: `main`.
+    - Spec: `lua/plugins/auto-save.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `141e5b4cb5df51e659fc039e25d227360f4dffcd`.
+    - Upstream: 6 commits. Fix: the save `condition` is re-checked immediately before the debounced write, so a buffer whose condition turned false during
+      `debounce_delay` is no longer written. Plus integration tests and docs. The local `condition` is cheap and side-effect free, so repeated calls are fine.
+      No local patch existed to remove; no adaptation needed.
+    - Validation: `make check` passed (DAP UI, config, session, conflict-marker, LazyGit checks included). Interactive use not exercised.
+
+- [x] **nvim-cmp**
+    - Baseline: `a1d504892f2bc56c2e79b65c6faded2fd21f3eca`; lockfile branch: `main`.
+    - Spec: `lua/plugins/coding.lua`, `lua/plugins/completion.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `fe29aba4117227a6df637bc41e4b4fb4e98864a0`.
+    - Upstream: 6 commits. Performance: lazy entry cache, `view.open` filters each source once, faster string/char lookups. Fixes: `TextChanged` updates
+      completion only when text is added, `docs_view` variable, arduino-language-server response check. No API change. The local cmp-buffer indexing patch is a
+      separate plugin and is untouched.
+    - Validation: `make check` passed (DAP UI, config, session, conflict-marker, LazyGit checks included). Interactive use not exercised. Completion popup not
+      exercised interactively.
+
+- [x] **evergarden**
+    - Baseline: `c2fd38fadc0e3c2b294328ce27c815d18ec3ebc4`; lockfile branch: `main`.
+
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `c8e5e7e67a36694e5d917b7065b26b59b8cb489f`.
+    - Upstream: 6 commits: pmenu selection and multi-cursor highlights, deprecated-function alias, utility cleanups. A theme refresh with no API change.
+    - Validation: `make check` passed. Colors not inspected visually.
+
+- [x] **toggleterm.nvim**
+    - Baseline: `50ea089fc548917cc3cc16b46a8211833b9e3c7c`; lockfile branch: `main`.
+    - Spec: `lua/plugins/terminal.lua`.
+    - Result: retained (tag-pinned). Date: 2026-11-27. Accepted revision: `50ea089fc548917cc3cc16b46a8211833b9e3c7c`.
+    - Upstream: `lua/plugins/terminal.lua` sets `version = "*"`, so lazy stays on the latest release tag (v2.13.1). The 3 upstream commits after it are
+      unreleased, including a new `:TermNew` command that opens a terminal at the next free count. Retained; revisit when a release ships.
+    - Validation: No change to revision; registry revision unchanged.
+
+- [x] **git-conflict.nvim**
+    - Baseline: `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4`; lockfile branch: `main`.
+    - Spec: `lua/plugins/git.lua`.
+    - Result: retained (tag-pinned). Date: 2026-11-27. Accepted revision: `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4`.
+    - Upstream: `lua/plugins/git.lua` sets `version = "*"`, so lazy stays on release tag v2.1.0. The 4 newer commits are unreleased: a
+      `<Plug>(git-conflict-base)` mapping, commands now route through `<Plug>` mappings, and type fixes. Upstream still calls the removed
+      `vim.diagnostic.disable()` API, so the local diagnostic patch stays. Retained.
+    - Validation: No change to revision; registry revision unchanged.
