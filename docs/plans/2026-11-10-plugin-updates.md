@@ -128,12 +128,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **friendly-snippets**
-    - Baseline: `6cd7280adead7f586db6fccbd15d2cac7e2188b9`; lockfile branch: `main`.
-    - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **gitsigns.nvim**
     - Baseline: `eb60cc7b94c46005237fd34170d76f3a089a90aa`; lockfile branch: `main`.
     - Spec: `lua/plugins/git.lua`.
@@ -160,12 +154,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Spec: `lua/plugins/intellij-lsp.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
     - Caution: Explicit commit pin; read `docs/java/java-workflow.md` and review the server bundle before changing it.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **jb.nvim**
-    - Baseline: `1cd3e9aeb81cd4b60b7b094a7900e6fc39d7dd79`; lockfile branch: `main`.
-    - Spec: `lua/plugins/colorschemes.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -741,3 +729,22 @@ Retain baseline revisions and validation evidence when moving accepted entries h
       others). You enable servers through `vim.lsp.config`/`vim.lsp.enable`, so nothing changes for servers you do not use. No API change.
     - Validation: `make check` passed; headless `Neotree reveal` opens a tree window with no messages; `require("lsp-file-operations")` `setup()`/
       `default_capabilities()` load. Real file rename/create/delete with an LSP not exercised.
+
+- [x] **friendly-snippets**
+    - Baseline: `6cd7280adead7f586db6fccbd15d2cac7e2188b9`; lockfile branch: `main`.
+    - Spec: `lua/plugins/completion.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `7a1c9f7897a4eb078b157a04c7af81e5869215b1`.
+    - Upstream: Baseline was the old lock value, not in the installed history; the installed revision was the true starting point, and 37 commits followed it.
+      New: Liquid/Shopify snippets (tags, filters, schema settings), HTML snippet revisions with class/id/style attributes, Elixir function snippets. Fix: the
+      Javadoc scaffold snippet now triggers inside Java code instead of only inside an existing Javadoc block, which helps Java work. Snippets only; no API
+      change.
+    - Validation: `make check` passed.
+
+- [x] **jb.nvim**
+    - Baseline: `1cd3e9aeb81cd4b60b7b094a7900e6fc39d7dd79`; lockfile branch: `main`.
+    - Spec: `lua/plugins/colorschemes.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `84e585cbd1fc5c9ed448eacfe7955c6a1c2e7bdc`.
+    - Upstream: 70 commits. New: integrations and styling for fff.nvim, ghostty, kitty, nvim-scrollbar, Cursor/multicursor and caret styles, status bar and
+      tabs; many PHP, Vue, TypeScript, Lua and Perl highlight improvements; `LspInlayHintReverse` group; a typed config. Fixes: code lens and spellcheck/grammar
+      icon colors, mergediff colors, fff list border. A theme refresh; no API change.
+    - Validation: `make check` passed. Colors not inspected visually.
