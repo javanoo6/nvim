@@ -331,7 +331,7 @@ inside its popup input loop; retain the native layout option.
 - **Dependency:** Gitsigns public display-toggle APIs and
   `gitsigns.actions._get_cmd_func(name)` returning a CLI callback accepting parsed
   positional arguments. Verified with locked revision
-  `eb60cc7b94c46005237fd34170d76f3a089a90aa`.
+  `166c03131e6a3528f692dd89f37668d991f17baa`.
 - **Reason:** Gitsigns captures its toggle functions in a separate command table.
   Replacing public APIs alone leaves `:Gitsigns toggle_*` outside persistence.
   The local bridge intercepts four owned display commands and delegates all

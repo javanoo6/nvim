@@ -128,13 +128,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **gitsigns.nvim**
-    - Baseline: `eb60cc7b94c46005237fd34170d76f3a089a90aa`; lockfile branch: `main`.
-    - Spec: `lua/plugins/git.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **glance.nvim**
     - Baseline: `e813e1230d7aba362df19e7d292f6f6766277af1`; lockfile branch: `fix/fs-read-nil-glance-list`.
     - Spec: `lua/plugins/glance.lua`.
@@ -242,12 +235,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-lint**
-    - Baseline: `a219b2c9e5b4765e5c845aba119dad55806fcaf1`; lockfile branch: `master`.
-    - Spec: `lua/plugins/linting.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **nvim-notify**
     - Baseline: `8701bece920b38ea289b457f902e2ad184131a5d`; lockfile branch: `master`.
     - Spec: `lua/plugins/noice.lua`, `lua/plugins/ui.lua`.
@@ -257,12 +244,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **nvim-treehopper**
     - Baseline: `e3861c0231631c6af317d6746bb78fdb428a58f3`; lockfile branch: `master`.
     - Spec: `lua/plugins/motion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **nvim-treesitter**
-    - Baseline: `4916d6592ede8c07973490d9322f187e07dfefac`; lockfile branch: `main`.
-    - Spec: `lua/plugins/go-extras.lua`, `lua/plugins/aerial.lua`, `lua/plugins/treesitter.lua`, `lua/plugins/motion.lua`, `lua/plugins/neotest.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -748,3 +729,32 @@ Retain baseline revisions and validation evidence when moving accepted entries h
       tabs; many PHP, Vue, TypeScript, Lua and Perl highlight improvements; `LspInlayHintReverse` group; a typed config. Fixes: code lens and spellcheck/grammar
       icon colors, mergediff colors, fff list border. A theme refresh; no API change.
     - Validation: `make check` passed. Colors not inspected visually.
+
+- [x] **gitsigns.nvim**
+    - Baseline: `eb60cc7b94c46005237fd34170d76f3a089a90aa`; lockfile branch: `main`.
+    - Spec: `lua/plugins/git.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `166c03131e6a3528f692dd89f37668d991f17baa`.
+    - Upstream: Baseline was the old lock value, not in the installed history; the installed revision was the true starting point, and 27 commits followed it.
+      BREAKING for manual use: `:Gitsigns show` now shows a commit (message and patch) like `git show`, so `show HEAD` becomes `show HEAD:%`, `show` becomes
+      `show :%`, and `show_commit HEAD` becomes `diff --commit HEAD`. The local config only binds `gs.diffthis` and the display toggles, so no code needed
+      changing. Also new: unified/split layouts and `--open` for commit views. Fixes: worktrees inside bare repos and linked worktrees, git-dir watcher
+      stability, CRLF handling in diffs, blame with historical filenames and encodings. The registry revision for the persistent-command bridge was updated.
+    - Validation: `make check` passed (includes the persistent Gitsigns command checks against the real plugin).
+
+- [x] **nvim-treesitter**
+    - Baseline: `4916d6592ede8c07973490d9322f187e07dfefac`; lockfile branch: `main`.
+    - Spec: `lua/plugins/go-extras.lua`, `lua/plugins/aerial.lua`, `lua/plugins/treesitter.lua`, `lua/plugins/motion.lua`, `lua/plugins/neotest.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b`.
+    - Upstream: Baseline was the old lock value, not in the installed history; the installed revision was the true starting point, and 24 commits followed it.
+      Mostly parser revision bumps plus query changes: C moved to a self-maintained fork, C#, Jinja and Hurl parsers/queries updated (marked breaking upstream),
+      Cylc support dropped, zsh updated, new Ruby brace-block folding. Parsers were refreshed with `nvim-treesitter` `update()`, and
+      `:checkhealth nvim-treesitter` shows no errors or warnings. No config change needed.
+    - Validation: `make check` passed (includes the persistent Gitsigns command checks against the real plugin).
+
+- [x] **nvim-lint**
+    - Baseline: `a219b2c9e5b4765e5c845aba119dad55806fcaf1`; lockfile branch: `master`.
+    - Spec: `lua/plugins/linting.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `6bf29b9dbdad60b38b489b23309c22ba6d4c915a`.
+    - Upstream: Baseline was the old lock value, not in the installed history; the installed revision was the true starting point, and 3 commits followed it.
+      New linters (`jactionlint`, `bloc`) and missing-location handling in SARIF results. No API change.
+    - Validation: `make check` passed (includes the persistent Gitsigns command checks against the real plugin).

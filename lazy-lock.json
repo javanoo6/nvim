@@ -93,7 +93,7 @@
   },
   "gitsigns.nvim": {
     "branch": "main",
-    "commit": "851a051e2bd2caba97e23314c68d69f1b1cf5d19"
+    "commit": "166c03131e6a3528f692dd89f37668d991f17baa"
   },
   "glance.nvim": {
     "branch": "fix/fs-read-nil-glance-list",
@@ -237,7 +237,7 @@
   },
   "nvim-lint": {
     "branch": "master",
-    "commit": "f6230a5c06ba59e6059c14637f1dbe29a7978b9b"
+    "commit": "6bf29b9dbdad60b38b489b23309c22ba6d4c915a"
   },
   "nvim-lsp-file-operations": {
     "branch": "master",
@@ -265,7 +265,7 @@
   },
   "nvim-treesitter": {
     "branch": "main",
-    "commit": "1a4f47b03dfe92d28de7d5654c67327ef008c9e6"
+    "commit": "52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b"
   },
   "nvim-treesitter-textobjects": {
     "branch": "main",
