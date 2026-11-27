@@ -19,7 +19,7 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `neotest`           | `27bf921498043f7ecd821d6db68d05de244bbd02` |
 | `neotest-python`    | `1b56ca4ba51c6014f986d6548ee629bdc95589d1` |
 | `neotest-golang`    | `328186b65409afc85412295e7583537d75003ece` |
-| `neotest-java`      | `78d236da986cca4dd95cb10b1250c4c6e1508240` |
+| `neotest-java`      | `30cbbd23e6dca0309500632052bc3fe2ba4c3d6d` |
 | `intellij-lsp.nvim` | `77dc3e118a381e59f0d0b3e368e4b3a088280ab7` |
 | `bufferline.nvim`   | `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3` |
 | `glance.nvim`       | `e813e1230d7aba362df19e7d292f6f6766277af1` |
@@ -27,7 +27,12 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
 | `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
 
-Re-reviewed on 2026-11-27: `neotest` (client `_start` stat/directory guard,
+Re-reviewed on 2026-11-27: `neotest-java` (plenary removed in favor of `vim.system`/`vim.uv`;
+`spec_builder` now resolves the project root through `deps.root_finder.find_root`, which the local
+`root_finder` shadow still provides; the JUnit command is built as an argv array; upstream
+`result_builder` gained its own single-test ID matching, so the local result override is a
+removal candidate, to be tested with the original parameterized-case reproduction before any removal;
+Windows path/`Path:to_unix_string` additions); `neotest` (client `_start` stat/directory guard,
 `match_limit` parse option, subprocess root-resolution loop fix; the `client` upvalue and
 public client methods are unchanged) and `neotest-golang` (adapter now disables itself without `go` on PATH,
 `is_test_file` checks the suffix first and still calls `lib.goenv.should_skip(path, cwd)`;

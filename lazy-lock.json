@@ -189,7 +189,7 @@
   },
   "neotest-java": {
     "branch": "main",
-    "commit": "78d236da986cca4dd95cb10b1250c4c6e1508240"
+    "commit": "30cbbd23e6dca0309500632052bc3fe2ba4c3d6d"
   },
   "neotest-python": {
     "branch": "master",

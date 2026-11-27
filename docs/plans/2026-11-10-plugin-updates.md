@@ -238,13 +238,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **neotest-java**
-    - Baseline: `78d236da986cca4dd95cb10b1250c4c6e1508240`; lockfile branch: `main`.
-    - Spec: `lua/plugins/neotest.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **noice.nvim**
     - Baseline: `7bfd942445fb63089b59f97ca487d605e715f155`; lockfile branch: `main`.
     - Spec: `lua/plugins/noice.lua`.
@@ -707,3 +700,17 @@ Retain baseline revisions and validation evidence when moving accepted entries h
       local wrapper uses, are intact. No adaptation needed.
     - Validation: `make check` and registry checks passed; registry revision updated. Real test runs (nearest/file/failed rerun/sequential) not exercised
       interactively.
+
+- [x] **neotest-java**
+    - Baseline: `78d236da986cca4dd95cb10b1250c4c6e1508240`; lockfile branch: `main`.
+    - Spec: `lua/plugins/neotest.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `30cbbd23e6dca0309500632052bc3fe2ba4c3d6d`.
+    - Upstream: 23 commits, mostly refactors. Plenary replaced by native `vim.system`/`vim.uv`; the JUnit command is now an argv array; the spec builder finds
+      the root through an injectable `root_finder`; compile errors no longer abort spec building; positions discovery no longer fails in fast events; method-ID
+      resolution falls back to `name()`; `Path` handles Windows drive roots; the installer can check for updates. Upstream `result_builder` now matches
+      single-test results to discovered IDs, the same bug your local `result_builder` shadow works around. Your three shadow modules (`file_checker`,
+      `root_finder`, `result_builder`) still load and pass their checks. No code adaptation was required, but they still shadow upstream, so the upstream fixes
+      in those three files are not active.
+    - Validation: `make check-compatibility` (Java virtual-buffer, shadow module and parameterized-result checks) and `make check` passed; registry revision
+      updated. NOT verified: a real Maven/Gradle test run, parameterized cases, and the Neotest DAP flow. Run the manual smoke from
+      `docs/java/java-test-workflow.md` before relying on it.
