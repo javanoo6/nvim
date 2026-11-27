@@ -66,13 +66,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **auto-session**
-    - Baseline: `6cde3874a9283c2db55627acca5f28e4fa402320`; lockfile branch: `main`.
-    - Spec: `lua/plugins/sessions.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **better-escape.nvim**
     - Baseline: `3f4bc0b326606264ff75967f59091b5ddada0554`; lockfile branch: `master`.
     - Spec: `lua/plugins/editor.lua`.
@@ -714,3 +707,17 @@ Retain baseline revisions and validation evidence when moving accepted entries h
     - Validation: `make check-compatibility` (Java virtual-buffer, shadow module and parameterized-result checks) and `make check` passed; registry revision
       updated. NOT verified: a real Maven/Gradle test run, parameterized cases, and the Neotest DAP flow. Run the manual smoke from
       `docs/java/java-test-workflow.md` before relying on it.
+
+- [x] **auto-session**
+    - Baseline: `6cde3874a9283c2db55627acca5f28e4fa402320`; lockfile branch: `main`.
+    - Spec: `lua/plugins/sessions.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `02a5588f677970a9bc784115c62bef9e5855499b`.
+    - Upstream: 49 commits. New: optional per-session ShaDa save/restore (`save_and_restore_shada`, off by default, needs Neovim 0.11+),
+      `close_unsupported_windows` can now keep chosen filetypes/buftypes (`preserve_filetypes`/`preserve_buftypes`), closing snacks terminals on save,
+      `args_allow_single_directory = false` skips auto-restore whenever any argument is passed. Fixes: `#` and other special characters in session paths (
+      `fnameescape`), argv restore suppression for the last session, deprecated command names. Breaking for the local code: the Git watcher now resolves the
+      HEAD path itself and requires a relative `.git/HEAD`; the local `util/session_branch.lua` passed an absolute path, so the fresh-start watcher silently
+      stopped seeing branch changes (`tests/session_workspace.lua` failed). Adapted: it now passes `.git/HEAD`. Possible improvement: try
+      `save_and_restore_shada = true` so each session keeps its own search/command history and registers.
+    - Validation: `make check` passed after the adaptation (session scrub 25, workspace 32, and the rest); registry revision updated. Interactive branch switch
+      not exercised.

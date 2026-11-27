@@ -23,11 +23,15 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `intellij-lsp.nvim` | `77dc3e118a381e59f0d0b3e368e4b3a088280ab7` |
 | `bufferline.nvim`   | `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3` |
 | `glance.nvim`       | `e813e1230d7aba362df19e7d292f6f6766277af1` |
-| `auto-session`      | `6cde3874a9283c2db55627acca5f28e4fa402320` |
+| `auto-session`      | `02a5588f677970a9bc784115c62bef9e5855499b` |
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
 | `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
 
-Re-reviewed on 2026-11-27: `neotest-java` (plenary removed in favor of `vim.system`/`vim.uv`;
+Re-reviewed on 2026-11-27: `auto-session` (upstream now resolves the watched HEAD through
+`git rev-parse --git-path`, covering nested directories and worktrees, but only from a relative
+`.git/HEAD` argument; `util/session_branch.lua` now passes that instead of an absolute path, which would otherwise
+break the watcher. The watcher still starts only after a restore upstream, so the local fresh-start
+wrapper remains. The `#`-escaping change uses `fnameescape` and the session checks pass); `neotest-java` (plenary removed in favor of `vim.system`/`vim.uv`;
 `spec_builder` now resolves the project root through `deps.root_finder.find_root`, which the local
 `root_finder` shadow still provides; the JUnit command is built as an argv array; upstream
 `result_builder` gained its own single-test ID matching, so the local result override is a

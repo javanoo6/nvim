@@ -25,7 +25,7 @@
   },
   "auto-session": {
     "branch": "main",
-    "commit": "6cde3874a9283c2db55627acca5f28e4fa402320"
+    "commit": "02a5588f677970a9bc784115c62bef9e5855499b"
   },
   "better-escape.nvim": {
     "branch": "master",
