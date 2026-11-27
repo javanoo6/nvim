@@ -156,12 +156,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **gopher.nvim**
-    - Baseline: `27ba078f14dd39fcd5e8a57d7009cdd77450ebbb`; lockfile branch: `main`.
-    - Spec: `lua/plugins/go-extras.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **harpoon**
     - Baseline: `1bc17e3e42ea3c46b33c0bbad6a880792692a1b3`; lockfile branch: `master`.
     - Spec: `lua/plugins/editor.lua`.
@@ -219,12 +213,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **mason-lspconfig.nvim**
-    - Baseline: `47059d71b42d74b0a1e9f61c1d99d301039c3b5b`; lockfile branch: `main`.
-    - Spec: `lua/plugins/lsp.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **mason-tool-installer.nvim**
     - Baseline: `443f1ef8b5e6bf47045cb2217b6f748a223cf7dc`; lockfile branch: `main`.
     - Spec: `lua/plugins/mason.lua`.
@@ -241,18 +229,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Baseline: `39c731abe5bf4cfa69c754968a7228299dcbdc69`; lockfile branch: `main`.
     - Spec: `lua/plugins/markdown.lua`.
     - Caution: Review `lua/util/markdown_images.lua`; check command-line overlays and synchronized scrolling.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **mini.ai**
-    - Baseline: `2f763720771e192bdf9d2e25bfae339930ba4231`; lockfile branch: `main`.
-    - Spec: `lua/plugins/coding.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **mini.surround**
-    - Baseline: `19b44c1bbe4eecaf191896b8bec657d5fdd549e4`; lockfile branch: `main`.
-    - Spec: `lua/plugins/coding.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -407,12 +383,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **quicker.nvim**
     - Baseline: `4a6883cb13fe097a20a046eb55f6dffd239276e3`; lockfile branch: `master`.
     - Spec: `lua/plugins/quicker.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **rainbow-delimiters.nvim**
-    - Baseline: `a798325b7f36acc62741d1029930a7b96d4dd4bf`; lockfile branch: `master`.
-    - Spec: `lua/plugins/treesitter.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -689,3 +659,44 @@ Retain baseline revisions and validation evidence when moving accepted entries h
     - Upstream: 8 commits: blink.cmp support and fixes (unused here, since you use nvim-cmp), no more hotpot.nvim dependency, luarocks/rocks.nvim packaging. No
       API change.
     - Validation: `make check` passed.
+
+- [x] **mini.ai**
+    - Baseline: `2f763720771e192bdf9d2e25bfae339930ba4231`; lockfile branch: `main`.
+    - Spec: `lua/plugins/coding.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `813d10a43d5d4eda4816e6a27eb6bf6250f75ea8`.
+    - Upstream: 15 commits. Breaking-marked change: `find_textobject` now defaults its reference region from the current mode (the active Visual selection),
+      which matters for multicursor; the local config only calls it with explicit regions and its checks pass. Also: `use_nvim_treesitter` is deprecated and now
+      warns when set (this config does not set it), Neovim 0.13 multicursor support, `tag` objects allow whitespace before `>`, `custom_textobjects` defaults to
+      `{}`. No adaptation needed.
+    - Validation: `make check` passed (includes the mini.ai next/previous text-object checks and the Russian input checks). Interactive editing not exercised.
+
+- [x] **mini.surround**
+    - Baseline: `19b44c1bbe4eecaf191896b8bec657d5fdd549e4`; lockfile branch: `main`.
+    - Spec: `lua/plugins/coding.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `77f376bdebb3440ad13bc40b48062b29bccb7577`.
+    - Upstream: 12 commits. `use_nvim_treesitter` deprecation prep, Neovim 0.13 multicursor support, `find()` now updates the jumplist, and a more careful
+      surrounding computation. No API change affecting this config.
+    - Validation: `make check` passed (includes the mini.ai next/previous text-object checks and the Russian input checks). Interactive editing not exercised.
+
+- [x] **gopher.nvim**
+    - Baseline: `27ba078f14dd39fcd5e8a57d7009cdd77450ebbb`; lockfile branch: `main`.
+    - Spec: `lua/plugins/go-extras.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `f397bed1c35f29f4f85d60a210650e677a8c5cb4`.
+    - Upstream: 11 commits. New: `:GoNew` generates constructors for structs. Faster startup (delayed requires, no startup-config logging), a `table.insert`
+      fix. Possible improvement: use `:GoNew` in Go work. No API change.
+    - Validation: `make check` passed (includes the mini.ai next/previous text-object checks and the Russian input checks). Interactive editing not exercised.
+
+- [x] **rainbow-delimiters.nvim**
+    - Baseline: `a798325b7f36acc62741d1029930a7b96d4dd4bf`; lockfile branch: `master`.
+    - Spec: `lua/plugins/treesitter.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `65734f76783705255d9ede8a6e4692e1572801a5`.
+    - Upstream: 28 commits. New language queries: Jinja (`htmljinja`), Angular HTML patterns, OCaml grammar fixes, PHP interpolated strings; a local-strategy
+      log fix; license/REUSE housekeeping. No API change.
+    - Validation: `make check` passed (includes the mini.ai next/previous text-object checks and the Russian input checks). Interactive editing not exercised.
+
+- [x] **mason-lspconfig.nvim**
+    - Baseline: `47059d71b42d74b0a1e9f61c1d99d301039c3b5b`; lockfile branch: `main`.
+    - Spec: `lua/plugins/lsp.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `761d376b5fbe6b21f659432ffadc1205c660176c`.
+    - Upstream: 26 commits, all auto-generated server-mapping updates. No API change.
+    - Validation: `make check` passed (includes the mini.ai next/previous text-object checks and the Russian input checks). Interactive editing not exercised.

@@ -101,7 +101,7 @@
   },
   "gopher.nvim": {
     "branch": "main",
-    "commit": "27ba078f14dd39fcd5e8a57d7009cdd77450ebbb"
+    "commit": "f397bed1c35f29f4f85d60a210650e677a8c5cb4"
   },
   "grug-far.nvim": {
     "branch": "main",
@@ -153,7 +153,7 @@
   },
   "mason-lspconfig.nvim": {
     "branch": "main",
-    "commit": "47059d71b42d74b0a1e9f61c1d99d301039c3b5b"
+    "commit": "761d376b5fbe6b21f659432ffadc1205c660176c"
   },
   "mason-tool-installer.nvim": {
     "branch": "main",
@@ -169,11 +169,11 @@
   },
   "mini.ai": {
     "branch": "main",
-    "commit": "2f763720771e192bdf9d2e25bfae339930ba4231"
+    "commit": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8"
   },
   "mini.surround": {
     "branch": "main",
-    "commit": "19b44c1bbe4eecaf191896b8bec657d5fdd549e4"
+    "commit": "77f376bdebb3440ad13bc40b48062b29bccb7577"
   },
   "neo-tree.nvim": {
     "branch": "v3.x",
@@ -321,7 +321,7 @@
   },
   "rainbow-delimiters.nvim": {
     "branch": "master",
-    "commit": "a798325b7f36acc62741d1029930a7b96d4dd4bf"
+    "commit": "65734f76783705255d9ede8a6e4692e1572801a5"
   },
   "scratch.nvim": {
     "branch": "main",
