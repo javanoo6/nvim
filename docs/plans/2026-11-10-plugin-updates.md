@@ -218,13 +218,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **md-render.nvim**
-    - Baseline: `39c731abe5bf4cfa69c754968a7228299dcbdc69`; lockfile branch: `main`.
-    - Spec: `lua/plugins/markdown.lua`.
-    - Caution: Review `lua/util/markdown_images.lua`; check command-line overlays and synchronized scrolling.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **neo-tree.nvim**
     - Baseline: `ebd66767191714e008ce73b769518a763ff31bdc`; lockfile branch: `v3.x`.
     - Spec: `lua/plugins/editor.lua`.
@@ -318,12 +311,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **nvim-window-picker**
     - Baseline: `6382540b2ae5de6c793d4aa2e3fe6dbb518505ec`; lockfile branch: `main`.
     - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **obsidian.nvim**
-    - Baseline: `ae1f76a75c7ce36866e1d9342a8f6f5b9c2caf9b`; lockfile branch: `main`.
-    - Spec: `lua/plugins/obsidian.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -721,3 +708,23 @@ Retain baseline revisions and validation evidence when moving accepted entries h
       `save_and_restore_shada = true` so each session keeps its own search/command history and registers.
     - Validation: `make check` passed after the adaptation (session scrub 25, workspace 32, and the rest); registry revision updated. Interactive branch switch
       not exercised.
+
+- [x] **md-render.nvim**
+    - Baseline: `39c731abe5bf4cfa69c754968a7228299dcbdc69`; lockfile branch: `main`.
+    - Spec: `lua/plugins/markdown.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `fc7b492343868b85dea8569310ee892cb098ebf1`.
+    - Upstream: 16 commits. New: press `<CR>` or click to enlarge an image, video or diagram; hints on how to enlarge in place; GitHub-style callout colors (
+      note/tip/important/warning/caution); pipe tables render inside blockquotes and callouts; every image on a line is shown in order; failed web images say
+      why on their placeholder; Mermaid waits for `npx` to install mermaid-cli and reports why a render failed. Fixes: scrolling with wrapped lines, thematic
+      breaks, blank line after indented code, pager keys (`<CR>`, `za`, hover hints). The local image-guard and Mermaid-sizing wrappers still pass their checks,
+      so no adaptation was needed. Worth trying: the new image zoom.
+    - Validation: `make check` passed, including `tests/markdown_images.lua` (8) and `tests/markdown_mermaid.lua` (16), which exercise the local wrappers around
+      `setup_images`/`put_image` and `build_content`. Interactive preview (Kitty images, zoom, scrolling) not exercised.
+
+- [x] **obsidian.nvim**
+    - Baseline: `ae1f76a75c7ce36866e1d9342a8f6f5b9c2caf9b`; lockfile branch: `main`.
+    - Spec: `lua/plugins/obsidian.lua`.
+    - Result: retained (tag-pinned). Date: 2026-11-27. Accepted revision: `ae1f76a75c7ce36866e1d9342a8f6f5b9c2caf9b`.
+    - Upstream: 18 commits, all unreleased on `main` (including 2024 doc fixes and a missing-vault guard). `lua/plugins/obsidian.lua` sets `version = "*"`, so
+      lazy stays on release tag v3.9.0. Retained; nothing to adapt.
+    - Validation: No change to revision.
