@@ -218,12 +218,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **neo-tree.nvim**
-    - Baseline: `ebd66767191714e008ce73b769518a763ff31bdc`; lockfile branch: `v3.x`.
-    - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **noice.nvim**
     - Baseline: `7bfd942445fb63089b59f97ca487d605e715f155`; lockfile branch: `main`.
     - Spec: `lua/plugins/noice.lua`.
@@ -263,18 +257,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **nvim-lint**
     - Baseline: `a219b2c9e5b4765e5c845aba119dad55806fcaf1`; lockfile branch: `master`.
     - Spec: `lua/plugins/linting.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **nvim-lsp-file-operations**
-    - Baseline: `b9c795d3973e8eec22706af14959bc60c579e771`; lockfile branch: `master`.
-    - Spec: `lua/plugins/editor.lua`, `lua/plugins/intellij-lsp.lua`, `lua/plugins/lsp.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **nvim-lspconfig**
-    - Baseline: `d224a1920728ba129880efc700d4a0180ac4ecbb`; lockfile branch: `master`.
-    - Spec: `lua/plugins/lsp.lua`, `lua/plugins/python-venv.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -728,3 +710,34 @@ Retain baseline revisions and validation evidence when moving accepted entries h
     - Upstream: 18 commits, all unreleased on `main` (including 2024 doc fixes and a missing-vault guard). `lua/plugins/obsidian.lua` sets `version = "*"`, so
       lazy stays on release tag v3.9.0. Retained; nothing to adapt.
     - Validation: No change to revision.
+
+- [x] **nvim-lsp-file-operations**
+    - Baseline: `b9c795d3973e8eec22706af14959bc60c579e771`; lockfile branch: `master`.
+    - Spec: `lua/plugins/editor.lua`, `lua/plugins/intellij-lsp.lua`, `lua/plugins/lsp.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `a7ac3f9c828c12ec022551a757217759c0d7f97c`.
+    - Upstream: 108 commits; effectively a rewrite. Plenary dropped, integrations enabled per-autocmd (faster load), new public `create()`/`rename()`/`delete()`
+      functions (arguments changed, flagged breaking), new `:LFO` command with `create`, `delete`, `rename` and `log` subcommands, an `auto_save` option, extra
+      neo-tree events, and Neovim 0.13 `vim.uri` support. Local use is only `setup()` and `default_capabilities()` (in `lsp.lua`, `editor.lua`,
+      `java_intellij.lua`), both still present, so no adaptation was needed. Possible improvement: `:LFO rename` and the public functions let you trigger
+      LSP-aware file renames from outside neo-tree.
+    - Validation: `make check` passed; headless `Neotree reveal` opens a tree window with no messages; `require("lsp-file-operations")` `setup()`/
+      `default_capabilities()` load. Real file rename/create/delete with an LSP not exercised.
+
+- [x] **neo-tree.nvim**
+    - Baseline: `ebd66767191714e008ce73b769518a763ff31bdc`; lockfile branch: `v3.x`.
+    - Spec: `lua/plugins/editor.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `1a14083046d96e88e361d1da00761c40d45012f3`.
+    - Upstream: 38 commits on `v3.x`. New commands: trash with undo/restore, `select` and `invert_selection` (with persistence and undo), quick jump,
+      `git pull`, and `document_symbols.ignore_symbols` to filter the symbol tree. Fixes (22) for the explorer. None of the new commands are mapped here yet.
+      The local cwd/root handling and preview patches keep working. Worth trying: add mappings for trash-with-undo and quick jump.
+    - Validation: `make check` passed; headless `Neotree reveal` opens a tree window with no messages; `require("lsp-file-operations")` `setup()`/
+      `default_capabilities()` load. Real file rename/create/delete with an LSP not exercised.
+
+- [x] **nvim-lspconfig**
+    - Baseline: `d224a1920728ba129880efc700d4a0180ac4ecbb`; lockfile branch: `master`.
+    - Spec: `lua/plugins/lsp.lua`, `lua/plugins/python-venv.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `76f4cafc49677a34dc8ad8142b773d78ab4a041e`.
+    - Upstream: 68 commits, almost all new or updated server definitions (dbt, kconfig, perl_lsp, djlint, roslyn_ls, biome Markdown/YAML, oxfmt for Astro,
+      others). You enable servers through `vim.lsp.config`/`vim.lsp.enable`, so nothing changes for servers you do not use. No API change.
+    - Validation: `make check` passed; headless `Neotree reveal` opens a tree window with no messages; `require("lsp-file-operations")` `setup()`/
+      `default_capabilities()` load. Real file rename/create/delete with an LSP not exercised.
