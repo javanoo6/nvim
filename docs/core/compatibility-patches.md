@@ -16,9 +16,9 @@ Revision drift fails with the plugin name and a reminder to review this registry
 |---------------------|--------------------------------------------|
 | `cmp-buffer`        | `b74fab3656eea9de20a9b8116afa3cfc4ec09657` |
 | `which-key.nvim`    | `3aab2147e74890957785941f0c1ad87d0a44c15a` |
-| `neotest`           | `fb84d87285698f7055f618083c351984449119b8` |
+| `neotest`           | `27bf921498043f7ecd821d6db68d05de244bbd02` |
 | `neotest-python`    | `1b56ca4ba51c6014f986d6548ee629bdc95589d1` |
-| `neotest-golang`    | `542cbaf37f1233a2723ccd64ce8ed7e3acbd192b` |
+| `neotest-golang`    | `328186b65409afc85412295e7583537d75003ece` |
 | `neotest-java`      | `78d236da986cca4dd95cb10b1250c4c6e1508240` |
 | `intellij-lsp.nvim` | `77dc3e118a381e59f0d0b3e368e4b3a088280ab7` |
 | `bufferline.nvim`   | `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3` |
@@ -27,7 +27,11 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
 | `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
 
-Re-reviewed on 2026-11-27: `neotest-python` (README-only change) and `nvim-nio`
+Re-reviewed on 2026-11-27: `neotest` (client `_start` stat/directory guard,
+`match_limit` parse option, subprocess root-resolution loop fix; the `client` upvalue and
+public client methods are unchanged) and `neotest-golang` (adapter now disables itself without `go` on PATH,
+`is_test_file` checks the suffix first and still calls `lib.goenv.should_skip(path, cwd)`;
+file I/O moved to `lib.file`); `neotest-python` (README-only change) and `nvim-nio`
 (`nio.lsp` now calls `client:request/notify/supports_method` with colon syntax;
 no local code uses `nio.lsp`, and the checks below passed).
 

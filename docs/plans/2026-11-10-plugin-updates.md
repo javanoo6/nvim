@@ -238,20 +238,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **neotest**
-    - Baseline: `fb84d87285698f7055f618083c351984449119b8`; lockfile branch: `master`.
-    - Spec: `lua/plugins/neotest.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **neotest-golang**
-    - Baseline: `542cbaf37f1233a2723ccd64ce8ed7e3acbd192b`; lockfile branch: `main`.
-    - Spec: `lua/plugins/neotest.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **neotest-java**
     - Baseline: `78d236da986cca4dd95cb10b1250c4c6e1508240`; lockfile branch: `main`.
     - Spec: `lua/plugins/neotest.lua`.
@@ -700,3 +686,24 @@ Retain baseline revisions and validation evidence when moving accepted entries h
     - Result: accepted. Date: 2026-11-27. Accepted revision: `761d376b5fbe6b21f659432ffadc1205c660176c`.
     - Upstream: 26 commits, all auto-generated server-mapping updates. No API change.
     - Validation: `make check` passed (includes the mini.ai next/previous text-object checks and the Russian input checks). Interactive editing not exercised.
+
+- [x] **neotest**
+    - Baseline: `fb84d87285698f7055f618083c351984449119b8`; lockfile branch: `master`.
+    - Spec: `lua/plugins/neotest.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `27bf921498043f7ecd821d6db68d05de244bbd02`.
+    - Upstream: 9 commits. New: `match_limit` parse option so large table-driven test files no longer silently lose positions (available to adapters, not used
+      here). Fixes: nil/directory buffers in the client `_start`, an infinite loop in `resolve_plugin_root`, and the subprocess no longer loads nvim-treesitter.
+      The private `client` upvalue and methods used by the local scope/failed/sequential helpers are unchanged. No adaptation needed.
+    - Validation: `make check` and registry checks passed; registry revision updated. Real test runs (nearest/file/failed rerun/sequential) not exercised
+      interactively.
+
+- [x] **neotest-golang**
+    - Baseline: `542cbaf37f1233a2723ccd64ce8ed7e3acbd192b`; lockfile branch: `main`.
+    - Spec: `lua/plugins/neotest.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `328186b65409afc85412295e7583537d75003ece`.
+    - Upstream: 14 commits (release 2.10.0). New: the adapter disables itself when `go` is not on PATH, and `:checkhealth` reports a configured but missing
+      gotestsum runner. Fixes: undeterminable `go env`, trailing separator in the discovered root, `~` expansion. Perf: the test-file suffix is checked before
+      the `go env` lookup. File I/O moved to a `lib.file` helper with `vim.uv`. `Adapter.root`, `is_test_file` and `lib.goenv.should_skip(path, cwd)`, which the
+      local wrapper uses, are intact. No adaptation needed.
+    - Validation: `make check` and registry checks passed; registry revision updated. Real test runs (nearest/file/failed rerun/sequential) not exercised
+      interactively.
