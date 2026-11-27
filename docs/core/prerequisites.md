@@ -140,8 +140,8 @@ Installation failures appear as Lazy build errors; retry with
 `:Lazy build neotest-golang` after fixing the cause.
 
 Gopher's build hook runs `:GoInstallDeps`; run that command again if its helper
-executables are missing. Java tests need the JUnit Console jar installed with
-`:NeotestJava setup`. No manual version-specific jar download is configured.
+executables are missing. Java tests need no extra runner jar: the IntelliJ
+server supplies its own test runner.
 
 ## LazyGit and personal integrations
 

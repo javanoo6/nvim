@@ -37,6 +37,6 @@ Launching a Spring main class uses a plain JVM, rather than `bootRun`,
 `spring-boot:run`, or saved IDE run configurations. Launch selection uses the
 class at the cursor and has no main-class picker. Remote attach is unavailable.
 
-Java test debugging uses the same adapter and panel through
+Java test debugging uses the same adapter (and IntelliJ's own test runner) through
 [Neotest](java-test-workflow.md). See [Java workflow](java-workflow.md) for
 workspace health, restart, and project setup.

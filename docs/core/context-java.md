@@ -8,9 +8,9 @@ Part of [session context](session-context.md). IntelliJ LSP, Java scratch, neote
   plugin spec have been removed. `spring-boot.nvim` is not configured.
   Neotest uses `util.neotest_intellij` with
   neotest-java's discovery/XML result readers; no JDTLS execution path or backend selector.
-- Plugin revision: `77dc3e118a381e59f0d0b3e368e4b3a088280ab7`; server bundle:
-  `263.7084.0`, updated on 2026-10-30 after the previous EAP bundle
-  `263.6379.0` expired. The new bundle has a different agreement, so acceptance
+- Plugin revision: `4e0ec7eda088dbf3e183107867d78cb4a4e31d1b`; server bundle:
+  `271.2085.0` (updated 2026-11-27; `263.7084.0` and the expired EAP bundle
+  `263.6379.0` are superseded). The new bundle has a different agreement, so acceptance
   of the old EAP agreement (2026-10-10) is no longer forced in config. Upstream
   asks for region, agreement acceptance, and data-sharing preferences and stores
   the answers. `:IntellijLspLicense setup` repeats setup; `:IntellijLspLicense`
@@ -57,16 +57,18 @@ Part of [session context](session-context.md). IntelliJ LSP, Java scratch, neote
 - `:JavaInfo` reports the IntelliJ client/root, JDK, bundle and EULA state.
 - `<leader>jr/jd/jc/jl` run/debug/stop/toggle output through
   [lua/util/java_launch.lua](../../lua/util/java_launch.lua).
-  Launch resolution and adapter startup use the source workspace's client ID;
-  no upstream first-global-client selection. Source is saved before building;
-  Maven/Gradle builds stream into IntelliJ output and failures block launch.
-  Remote attach is unavailable.
-- Java tests use IntelliJ's test compile command, JDK, and classpath with JUnit
-  Console execution and XML results. Existing nearest/file/package/debug,
+  The server (bundle 271) builds and runs the program itself over one DAP
+  launch; `java_launch` saves the source first, checks workspace readiness,
+  uses the source workspace's client, and keeps the output-panel policy
+  (ordinary runs open it; debug and Neotest sessions do not). Maven/Gradle
+  build output streams into the same panel. Remote attach is unavailable.
+- Java tests run on IntelliJ's own test runner: `util.neotest_intellij` asks the
+  server for the launch (`intellij.jvm.resolveTestLaunch`), starts it through the
+  `intellij_jvm` DAP adapter (`tool = "java"`), and parses the runner's TeamCity
+  service messages into Neotest results. Existing nearest/file/package/debug,
   failed-rerun, and sequential mappings remain. Parameterized invocations aggregate
-  into their method node. JPMS, overloaded test methods, and nonstandard source
-  layouts remain limitations of this bridge. Run `:NeotestJava setup` if the console
-  jar is missing; it does not install or start JDTLS.
+  into their method node. Overloaded test methods and nonstandard source
+  layouts remain limitations of this bridge. No JUnit Console jar is needed.
 - `<leader>ci/cI` use freshly pulled IntelliJ diagnostic `Import class` fixes;
   ambiguity uses the plugin picker. Bulk imports wait for edits between fixes and
   pause after a cancelled/unanswered picker. Field-usage counters and JDTLS lens glue
@@ -84,7 +86,7 @@ Part of [session context](session-context.md). IntelliJ LSP, Java scratch, neote
   detect HEAD changes and reload; BufEnter/SessionLoadPost/LspAttach ensure a loaded
   Java buffer reattaches without a duplicate client. Scratch storage remains
   project-local, preferring test sources; dependency completion and run/debug are
-  checked. `spring-boot.nvim` relies on unsupported `sts.java.*` commands and stays off.
+  checked. `spring-boot.nvim` relied on unsupported `sts.java.*` commands and is not installed.
 - `JavaProjectUpdate` / `<leader>ju` reloads only the workspace owning the current
   buffer, including build-file buffers. Mixed Maven/Gradle roots explicitly use
   Maven on initial import and reload; other roots keep auto-detection.
@@ -162,11 +164,11 @@ Part of [session context](session-context.md). IntelliJ LSP, Java scratch, neote
   it opens as a right-side vertical split sized to one third of the screen by
   default, or one quarter when the current tab already has two or more vertical
   file-buffer columns.
-- `<leader>tt` for Java starts one `neotest-java` JUnit Console command for the
+- `<leader>tt` for Java starts one IntelliJ test-runner launch for the
   current file/class target, not one Neovim-spawned process per test method.
   Method execution order is controlled by JUnit/project settings, but Neotest
-  summary results are populated only after `neotest-java` reads the completed
-  JUnit XML reports, so `<leader>ts` may update at class/file completion rather
+  summary results are populated only after the run ends and its service-message
+  output is parsed, so `<leader>ts` may update at class/file completion rather
   than after each method.
 - `<leader>tq` uses [lua/util/neotest_sequential.lua](../../lua/util/neotest_sequential.lua)
   to collect discovered `test` nodes under the current file and run them one by

@@ -1,4 +1,26 @@
+-- Neotest adapter for Java tests, executed through the IntelliJ language server.
+--
+-- Discovery, test-file detection and project roots come from neotest-java.
+-- Execution follows IntelliJ's own test runner (server bundle 271 and later):
+--   1. `intellij.jvm.resolveTestLaunch` turns test ids into the runner's main class,
+--      arguments and jars.
+--   2. A DAP launch through the plugin's `intellij_jvm` adapter (`tool = "java"`) lets the
+--      server build the module, then run the runner on the plain JVM.
+--   3. The runner prints TeamCity service messages; the plugin's own parser turns them
+--      into per-test results, which are mapped onto Neotest positions here.
+-- Bundles up to 263 offered `resolveLaunch`/`resolveBuildCommand` instead; 271 removed both.
 local M = {}
+
+-- One DAP session at a time: nvim-dap has a single active session.
+local semaphore
+
+local SESSION_PREFIX = "neotest: "
+M.SESSION_PREFIX = SESSION_PREFIX
+
+function M.is_neotest_session(session)
+  local name = session and session.config and session.config.name
+  return type(name) == "string" and vim.startswith(name, SESSION_PREFIX)
+end
 
 local function request(client, name, args, bufnr)
   local nio = require("nio")
@@ -38,31 +60,88 @@ local function context(path)
   return client, bufnr
 end
 
-local function method_signature(classname, method, paths)
-  local nio = require("nio")
-  local future = nio.control.future()
-  vim.schedule(function()
-    vim.system(
-      { vim.fs.dirname(paths.javaExec) .. "/javap", "-classpath", table.concat(paths.classpath, ":"), classname },
-      { text = true },
-      function(result)
-        future.set(result)
-      end
-    )
-  end)
-  local result = future.wait()
-  assert(result.code == 0, "Cannot resolve compiled test method: " .. result.stderr)
-  for name, params in result.stdout:gmatch("([%w_]+)%(([^)]*)%)") do
-    if name == method then
-      return name .. "(" .. params .. ")"
+--- "pkg.Class#method()" -> "pkg.Class", "method"
+local function class_and_method(id)
+  return id:match("^(.-)#([^%(]+)")
+end
+
+--- The server's runner ids: classes for namespace/file/dir runs, methods for single tests.
+local function runner_ids(tree, group_tests)
+  local root = tree:data()
+  local seen, ids = {}, {}
+  local function add(id)
+    if not seen[id] then
+      seen[id] = true
+      ids[#ids + 1] = id
     end
   end
-  error("Compiled test method not found: " .. method)
+  if root.type == "test" then
+    for _, pos in ipairs(group_tests) do
+      local class, method = class_and_method(pos.id)
+      assert(class and method, "Unsupported Java test node: " .. pos.id)
+      add(class .. "#" .. method)
+    end
+  else
+    for _, pos in ipairs(group_tests) do
+      local class = class_and_method(pos.id)
+      assert(class, "Unsupported Java test node: " .. pos.id)
+      add(class)
+    end
+  end
+  return ids
+end
+
+local function write_file(path, lines)
+  local file = io.open(path, "w")
+  if file then
+    file:write(table.concat(lines, "\n"), "\n")
+    file:close()
+  end
+end
+
+local function read_file(path)
+  if not path then
+    return ""
+  end
+  local file = io.open(path, "r")
+  if not file then
+    return ""
+  end
+  local content = file:read("*a")
+  file:close()
+  return content
+end
+
+--- Strategy: serialize launches, then reuse Neotest's DAP strategy.
+local function dap_strategy(config)
+  return function(spec, strategy_context)
+    local nio = require("nio")
+    semaphore = semaphore or nio.control.semaphore(1)
+    semaphore.acquire()
+    local ok, process = pcall(function()
+      local launch_spec = vim.tbl_extend("force", spec, { strategy = vim.deepcopy(config) })
+      return require("neotest.client.strategies.dap")(launch_spec, strategy_context)
+    end)
+    if not ok or not process then
+      semaphore.release()
+      error(ok and "Could not start the IntelliJ test launch" or process, 0)
+    end
+    local released = false
+    local original_result = process.result
+    process.result = function()
+      local code = original_result()
+      if not released then
+        released = true
+        semaphore.release()
+      end
+      return code
+    end
+    return process
+  end
 end
 
 function M.create()
   local nio = require("nio")
-  local Path = require("neotest-java.model.path")
   local adapter = require("neotest-java")({ disable_update_notifications = true }, {
     method_id_resolver = {
       resolve_complete_method_id = function(_, method)
@@ -71,6 +150,7 @@ function M.create()
     },
   })
   adapter.name = "neotest-intellij-java"
+
   adapter.build_spec = function(args)
     local groups = {}
     for _, pos in args.tree:iter() do
@@ -92,65 +172,132 @@ function M.create()
           vim.cmd("silent update")
         end)
       end
-      local uri = vim.uri_from_fname(group.path)
-      local build = request(client, "intellij.java.resolveBuildCommand", { { uri = uri } }, bufnr)
-      assert(build and build.supported and build.command and #build.command > 0, "No supported Java test compiler")
-      local future = nio.control.future()
-      vim.schedule(function()
-        vim.system(build.command, { cwd = build.cwd, text = true }, function(result)
-          future.set(result)
-        end)
-      end)
-      local compiled = future.wait()
-      assert(compiled.code == 0, "Test compilation failed:\n" .. compiled.stdout .. compiled.stderr)
-      local paths = request(client, "intellij.java.resolveLaunch", { { uri = uri } }, bufnr)
-      assert(paths and paths.javaExec and paths.classpath, "No IntelliJ test launch paths")
-      assert(not paths.modulePath or #paths.modulePath == 0, "JPMS test modules are not supported by this console bridge")
-      local jar = adapter.config.junit_jar:to_string()
-      assert(vim.fn.filereadable(jar) == 1, "JUnit Console jar missing; run :NeotestJava setup")
-      local reports = nio.fn.tempname()
-      vim.fn.mkdir(reports, "p")
-      local cli = {
-        "execute",
-        "--classpath=" .. table.concat(paths.classpath, ":"),
-        "--reports-dir=" .. reports,
-        "--fail-if-no-tests",
-        "--disable-banner",
-        "--details=tree",
-      }
-      for _, pos in ipairs(group.tests) do
-        local classname, method = pos.id:match("^(.-)#(.-)%(")
-        assert(classname and method, "Unsupported Java test node: " .. pos.id)
-        cli[#cli + 1] = "--select-method=" .. classname .. "#" .. method_signature(classname, method, paths)
-      end
-      local spec = { cwd = paths.workingDirectory, context = { reports_dir = Path(reports) } }
-      if args.strategy == "dap" then
-        spec.strategy = {
+      local ids = runner_ids(args.tree, group.tests)
+      local launches = request(client, "intellij.jvm.resolveTestLaunch", { { testIds = ids } }, bufnr)
+      assert(type(launches) == "table" and #launches > 0, "The server found no test runner for " .. table.concat(ids, ", "))
+      local debug_run = args.strategy == "dap"
+      for _, launch in ipairs(launches) do
+        assert(launch.mainClass, "The server returned a test launch without a main class")
+        local config = {
           type = "intellij_jvm",
           request = "launch",
-          name = "JUnit tests",
-          mainClass = "org.junit.platform.console.ConsoleLauncher",
-          classPaths = { jar },
-          javaExec = paths.javaExec,
-          vmArgs = paths.vmArgs or {},
-          args = cli,
-          cwd = paths.workingDirectory,
+          name = SESSION_PREFIX .. (debug_run and "debug " or "") .. ids[1] .. (#ids > 1 and (" +" .. (#ids - 1)) or ""),
+          mainClass = launch.mainClass,
+          args = launch.args or {},
+          file = vim.uri_to_fname(launch.file or vim.uri_from_fname(group.path)),
+          additionalClassPaths = launch.runtimeClasspath or {},
+          additionalModulePaths = launch.runtimeModulePath or {},
+          tool = "java",
+          noDebug = not debug_run,
           console = "internalConsole",
-          noDebug = false,
-          intellij_client_id = client.id,
-          intellij_root = client.config.root_dir,
+          intellijClientId = client.id,
         }
-      else
-        spec.command = { paths.javaExec }
-        vim.list_extend(spec.command, paths.vmArgs or {})
-        vim.list_extend(spec.command, { "-jar", jar })
-        vim.list_extend(spec.command, cli)
+        specs[#specs + 1] = { strategy = dap_strategy(config), context = { ids = ids, group = group.path } }
       end
-      specs[#specs + 1] = spec
     end
     assert(#specs > 0, "No runnable Java tests selected")
     return #specs == 1 and specs[1] or specs
   end
+
+  adapter.results = function(_, result, tree)
+    local test_module = require("intellij-lsp.test")
+    local report = test_module._report(function() end)
+    report:feed("stdout", read_file(result.output))
+    local summary = report:finish(result.code)
+
+    -- Records by class + method (parameterized invocations share a method).
+    local records = {}
+    for _, key in ipairs(report.order) do
+      local record = report.tests[key]
+      local class, method = (record.location or ""):match("^java:test://(.-)/(.+)$")
+      if class and method then
+        local id = class .. "#" .. method:gsub("[%(%[].*$", "")
+        records[id] = records[id] or {}
+        table.insert(records[id], record)
+      end
+    end
+
+    local results = {}
+    local function detail_line(record, path)
+      local name = vim.fs.basename(path)
+      for line_number in (record.details or ""):gmatch(name:gsub("%p", "%%%0") .. ":(%d+)") do
+        return tonumber(line_number) - 1
+      end
+    end
+
+    for _, pos in tree:iter() do
+      if pos.type == "test" then
+        local class, method = class_and_method(pos.id)
+        local list = class and records[class .. "#" .. method]
+        if list then
+          local status = "passed"
+          local lines, errors = {}, {}
+          local all_skipped = true
+          for _, record in ipairs(list) do
+            if record.status ~= "skipped" then
+              all_skipped = false
+            end
+            if record.status == "failed" or record.status == "interrupted" then
+              status = "failed"
+              local message = test_module._failure_text(record)
+              errors[#errors + 1] = { message = message ~= "" and message or "Test failed", line = detail_line(record, pos.path) }
+              lines[#lines + 1] = "✗ " .. record.name
+              if message ~= "" then
+                lines[#lines + 1] = "    " .. message:gsub("\n", "\n    ")
+              end
+              if record.details and record.details ~= "" then
+                lines[#lines + 1] = record.details
+              end
+            elseif record.status == "skipped" then
+              lines[#lines + 1] = "○ " .. record.name
+            else
+              lines[#lines + 1] = "✓ " .. record.name
+            end
+          end
+          if status ~= "failed" and all_skipped then
+            status = "skipped"
+          end
+          local output = nio.fn.tempname()
+          write_file(output, lines)
+          results[pos.id] = {
+            status = status,
+            short = status == "failed" and errors[1].message or nil,
+            errors = #errors > 0 and errors or nil,
+            output = output,
+          }
+        end
+      end
+    end
+
+    -- Parents (and the run root) take the worst child status; with no child
+    -- results the whole run failed before any test ran (build error, crash).
+    local order = { failed = 3, skipped = 2, passed = 1 }
+    local function summarize(node)
+      local worst
+      for _, child in ipairs(node:children()) do
+        local data = child:data()
+        local status = results[data.id] and results[data.id].status
+        if data.type ~= "test" then
+          status = summarize(child) or status
+        end
+        if status and (not worst or order[status] > order[worst]) then
+          worst = status
+        end
+      end
+      local data = node:data()
+      if data.type ~= "test" and worst then
+        results[data.id] = results[data.id] or { status = worst, output = result.output }
+      end
+      return worst
+    end
+    summarize(tree)
+    local root = tree:data()
+    if not results[root.id] then
+      results[root.id] = { status = "failed", short = summary.text, output = result.output }
+    end
+    return results
+  end
+
   return adapter
 end
 

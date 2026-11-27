@@ -1,6 +1,6 @@
 return {
   "JetBrains/intellij-lsp.nvim",
-  commit = "77dc3e118a381e59f0d0b3e368e4b3a088280ab7",
+  commit = "4e0ec7eda088dbf3e183107867d78cb4a4e31d1b",
   lazy = false,
   dependencies = { "hrsh7th/cmp-nvim-lsp", "antosha417/nvim-lsp-file-operations", "mfussenegger/nvim-dap" },
   opts = function()

@@ -142,16 +142,26 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `1bc17e3e42ea3c46b33c0bbad6a880792692a1b3`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **intellij-lsp.nvim**
+- [x] **intellij-lsp.nvim**
     - Baseline: `77dc3e118a381e59f0d0b3e368e4b3a088280ab7`; lockfile branch: `main`.
     - Spec: `lua/plugins/intellij-lsp.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
     - Caution: Explicit commit pin; read `docs/java/java-workflow.md` and review the server bundle before changing it.
-    - Result: deferred (2026-11-27). Explicit commit pin kept at the baseline.
-    - Upstream (10 commits behind): moves the bundled server to 271.2085.0, adds built-in run/debug of tests (913-line `test.lua`, rewritten `run.lua`), shares
-      one server between Neovim instances on a project, configurable/disableable keymaps (`keymaps = false`), stack-frame preview in the debug panel. These
-      overlap the local `util/java_intellij`, `neotest_intellij` and DAP bridges.
-    - Blockers: needs a decision on server version and an interactive Java edit/run/debug smoke check (not possible headless).
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `4e0ec7eda088dbf3e183107867d78cb4a4e31d1b` (pin updated in `lua/plugins/intellij-lsp.lua`; server
+      bundle 271.2085.0).
+    - Upstream: 10 commits. The bundle moved from 263.7084.0 to 271.2085.0, which removed `intellij.java.resolveLaunch` and
+      `intellij.java.resolveBuildCommand` (verified "Unknown command" on a real server), so the old `java_launch` and `neotest_intellij` could no longer build
+      or run anything. New upstream: server-side build and run over one DAP launch, built-in test runner with lenses (`<leader>rt`/`<leader>dt`; not enabled
+      here), one shared server per project through `lsp-router`, movable or disabled keymaps (`keymaps = false` is already set), stack-frame preview in the
+      debug panel.
+    - Adapted: `util/java_launch.lua` now saves the source and delegates to the plugin's launch (the server builds first; "skip build" is gone);
+      `util/neotest_intellij.lua` was rewritten to use `intellij.jvm.resolveTestLaunch`, the `intellij_jvm` DAP adapter and the plugin's TeamCity parser, with
+      results mapped onto Neotest positions. neotest-java stays for discovery only. The plugin's own test runner has no Neotest integration (no discovery tree,
+      summary, failed rerun or scoped runs), so it does not replace neotest-java.
+    - Validation: `make check` (new `tests/neotest_intellij.lua` included). Against a real 271.2085.0 server and a scratch Maven/JUnit 5 project: main-class
+      run, file/dir/nearest Neotest runs, failing test with message and source line, parameterized aggregation, debug-strategy test run, and a compile error all
+      behaved correctly. Not exercised: Gradle, breakpoints under the debug panel, TestNG/JUnit 4, multi-module projects, and two Neovims sharing a server.
+    - Blockers: none known.
 
 - [x] **kanagawa.nvim**
     - Baseline: `bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3`; lockfile branch: `master`.

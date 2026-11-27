@@ -55,7 +55,6 @@ See the formatter README for daemon and one-shot usage.
 ## Checks and personal integrations
 
 - `:checkhealth`, `:JavaInfo`, and `:FormatterInfo` show integration status.
-- Run `:NeotestJava setup` once to install the JUnit runner.
 - Obsidian resolves `~/Obsidian` from your current home; create that vault or
   change the workspace in `lua/plugins/obsidian.lua`.
 - Ruby integration still expects RVM Ruby 3.2.5 and the gems described in

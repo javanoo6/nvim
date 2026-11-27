@@ -2,10 +2,10 @@
 
 IntelliJ LSP owns Java editing, project import, navigation, and launch metadata.
 The active spec is `lua/plugins/intellij-lsp.lua`, pinned to
-`77dc3e118a381e59f0d0b3e368e4b3a088280ab7`. The configured server bundle is
-`263.7084.0`; upstream consent screens record agreement acceptance. JDTLS and nvim-java
-are not used. neotest-java supplies discovery and XML result reading through the
-local IntelliJ bridge.
+`4e0ec7eda088dbf3e183107867d78cb4a4e31d1b`. The configured server bundle is
+`271.2085.0`; upstream consent screens record agreement acceptance. JDTLS and nvim-java
+are not used. neotest-java supplies test discovery only; execution and results come from
+IntelliJ's own test runner through the local bridge (see [Java tests](java-test-workflow.md)).
 
 ## Setup and health
 
@@ -15,7 +15,10 @@ readiness. `:checkhealth intellij-lsp` checks the installed server.
 server uses its bundled JBR. See [prerequisites](../core/prerequisites.md) and
 [macOS setup](../core/macos-setup.md) for platform setup.
 
-The 2026-10-30 update replaced expired EAP bundle `263.6379.0`. The newer bundle
+The 2026-11-27 update moved the plugin and bundle to `271.2085.0`, which removed the
+`intellij.java.resolveLaunch` and `intellij.java.resolveBuildCommand` commands: the server
+now builds and runs programs and tests itself, and shares one server between Neovim
+instances on a project through `lsp-router`. The 2026-10-30 update replaced expired EAP bundle `263.6379.0`. The newer bundle
 has a different agreement, so the previous `accept_eula = true` override is
 removed. On first Java startup, choose region, review/accept the agreement, and
 choose data sharing in the plugin's screens. Answers are saved by upstream.
@@ -94,7 +97,7 @@ See [Java debugging](java-debugging.md), [Java tests](java-test-workflow.md),
 and [LeetCode harnesses](java-leetcode-debugging.md).
 
 Remote JVM attach is unavailable. Spring applications use ordinary JVM
-launching; Spring-specific tooling is not configured. Field-usage counters are
+launching; Spring-specific tooling (spring-boot.nvim) is not installed or configured. Field-usage counters are
 not available; use references instead. Binary navigation can return an API stub
 without method bodies when attached dependency sources are absent.
 

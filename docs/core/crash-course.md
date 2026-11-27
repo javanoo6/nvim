@@ -1016,7 +1016,7 @@ launch paths, starts its JVM debug adapter, and nvim-dap connects to it.
 | `<leader>jd` | Debug main class/Spring Boot app |
 
 Main launch uses `util.java_launch`; tests use `util.neotest_intellij` with
-IntelliJ compilation/classpaths and the JUnit Console launcher.
+IntelliJ's own test runner (the server builds first) and parse its results into Neotest.
 
 #### Workflow Example
 

@@ -423,7 +423,7 @@ Go test, gl debug last Go test
 ```
 neotest.lua
   neotest
-    ├── neotest-java    ── discovery/XML readers; util/neotest_intellij owns compile/classpath/run/DAP
+    ├── neotest-java    ── discovery only; util/neotest_intellij runs IntelliJ's test runner over DAP
     ├── neotest-golang  ── Go test runner; gotestsum v1.13.0 pinned by checked build hook
     └── neotest-python  ── Python test runner
   util/neotest_scope.lua ── scoped discovery + file/package targets; preserves editor cwd
@@ -442,8 +442,8 @@ summary, to output, tO output panel, tc clear output panel, tS stop
 - `lua/plugins/intellij-lsp.lua` loads the pinned JetBrains plugin at startup.
 - `lua/util/java_intellij.lua` merges cmp/file-operation capabilities, suppresses
   built-in completion, disables JDTLS, and registers `JavaInfo`.
-- The obsolete `nvim-java` spec is removed. `neotest-java` supplies discovery/XML results;
-  `util/neotest_intellij.lua` owns test compile, classpaths, run, and debug.
+- The obsolete `nvim-java` spec is removed. `neotest-java` supplies discovery;
+  `util/neotest_intellij.lua` owns test launch, run, debug, and result parsing.
 - `gt` opens type hierarchy subtypes in IntelliJ-attached Java buffers.
 - New empty Java files offer IntelliJ templates; `:IntellijLspFileTemplate`
   opens the picker manually for an empty attached buffer.
@@ -454,7 +454,7 @@ summary, to output, tO output panel, tc clear output panel, tS stop
   is unavailable.
 - Smart imports use diagnostic fixes; `util/java_workspace.lua` owns scoped
   restart/index clearing, branch refresh, and reattachment. Field counters and
-  JDTLS code-lens glue are retired; spring-boot.nvim remains disabled.
+  JDTLS code-lens glue are retired; spring-boot.nvim is not installed.
 - `JavaProjectUpdate` / `<leader>ju` reloads the current IntelliJ workspace;
   build-file buffers resolve their owning client, and mixed roots prefer Maven.
 - Completion suggestion/rename extensions use the repo's cmp and IntelliJ client.

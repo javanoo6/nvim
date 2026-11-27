@@ -397,6 +397,15 @@ local function run()
   callable(require("intellij-lsp.status").is_idle, "IntelliJ idle status")
   callable(require("intellij-lsp.templates").prompt, "IntelliJ template prompt")
   callable(require("intellij-lsp.debug").setup, "IntelliJ debug setup")
+  -- Bundle 271 launch/test contracts used by util.java_launch and util.neotest_intellij.
+  local intellij_run = require("intellij-lsp.run")
+  for _, name in ipairs({ "setup", "launch", "stop", "owns", "_dap_run", "_enclosing_class" }) do
+    callable(intellij_run[name], "IntelliJ run." .. name)
+  end
+  local intellij_test = require("intellij-lsp.test")
+  for _, name in ipairs({ "_report", "_failure_text" }) do
+    callable(intellij_test[name], "IntelliJ test." .. name)
+  end
   local extensions = require("intellij-lsp.extensions")
   equal(type(extensions.EDITOR_COMMANDS), "table", "IntelliJ editor command registry")
   local plugin = require("intellij-lsp")

@@ -6,7 +6,7 @@ local scope = require("util.neotest_scope")
 return {
   {
     "rcasia/neotest-java",
-    -- Discovery and XML results retained; util.neotest_intellij owns execution.
+    -- Discovery only; util.neotest_intellij runs IntelliJ's test runner and maps its results.
     ft = "java",
     cmd = { "NeotestJava" },
     dependencies = {

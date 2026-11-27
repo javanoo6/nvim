@@ -20,14 +20,16 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `neotest-python`    | `1b56ca4ba51c6014f986d6548ee629bdc95589d1` |
 | `neotest-golang`    | `328186b65409afc85412295e7583537d75003ece` |
 | `neotest-java`      | `30cbbd23e6dca0309500632052bc3fe2ba4c3d6d` |
-| `intellij-lsp.nvim` | `77dc3e118a381e59f0d0b3e368e4b3a088280ab7` |
+| `intellij-lsp.nvim` | `4e0ec7eda088dbf3e183107867d78cb4a4e31d1b` |
 | `bufferline.nvim`   | `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3` |
 | `glance.nvim`       | `e813e1230d7aba362df19e7d292f6f6766277af1` |
 | `auto-session`      | `02a5588f677970a9bc784115c62bef9e5855499b` |
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
 | `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
 
-Re-reviewed on 2026-11-27: `auto-session` (upstream now resolves the watched HEAD through
+Re-reviewed on 2026-11-27: `intellij-lsp.nvim` (bundle `271.2085.0` and plugin `4e0ec7e`: the server now builds and runs
+programs and tests, so `java_launch` delegates to the plugin's launch and `neotest_intellij` uses
+`resolveTestLaunch`; the old bridge could not run on 271); `auto-session` (upstream now resolves the watched HEAD through
 `git rev-parse --git-path`, covering nested directories and worktrees, but only from a relative
 `.git/HEAD` argument; `util/session_branch.lua` now passes that instead of an absolute path, which would otherwise
 break the watcher. The watcher still starts only after a restore upstream, so the local fresh-start
@@ -45,10 +47,10 @@ file I/O moved to `lib.file`); `neotest-python` (README-only change) and `nvim-n
 no local code uses `nio.lsp`, and the checks below passed).
 
 The IntelliJ plugin remains explicitly pinned in `lua/plugins/intellij-lsp.lua`;
-its bundled server baseline is `263.7084.0`. Plugin revision checks do not prove
+its bundled server baseline is `271.2085.0`. Plugin revision checks do not prove
 compatibility with a different downloaded server or JDK.
 IntelliJ alone was re-reviewed on 2026-10-30 at
-`77dc3e118a381e59f0d0b3e368e4b3a088280ab7`: consent/licensing, function-valued
+`4e0ec7eda088dbf3e183107867d78cb4a4e31d1b`: consent/licensing, function-valued
 launch command, virtual-buffer guards, and restart lifecycle changes were read
 against the local wrappers. The client factory now receives settled consent as
 its third argument; the local wrapper forwards it. Download checksum and
@@ -225,16 +227,22 @@ inside its popup input loop; retain the native layout option.
 
 - **Owners:** `lua/util/neotest_intellij.lua`, `java_launch.lua`, `debug_ui.lua`,
   `java_workspace.lua`, and `java_file_templates.lua`.
-- **Dependencies:** adapter configuration/JUnit jar/results contracts; IntelliJ
-  factory lookup, progress/templates/debug modules and JVM execute-command
-  payloads; nvim-dap adapters/listener/panel contracts and cache-slot ownership.
+- **Dependencies:** neotest-java discovery; IntelliJ factory lookup,
+  progress/templates/debug modules, `intellij-lsp.run` (`launch`, `setup`, `stop`, `owns`,
+  `_enclosing_class`) and `intellij-lsp.test` (`_report`, `_failure_text`) internals, the
+  `intellij.jvm.resolveTestLaunch` command (bundle 271; `resolveLaunch` and `resolveBuildCommand`
+  were removed); Neotest's DAP strategy; nvim-dap adapters/listener/panel contracts and
+  cache-slot ownership.
 - **Reason:** replace the retired JDTLS launch path while preserving existing
   Neotest discovery/results, scoped reload/restart/cache operations, and the
   shared IntelliJ debug panel.
 - **Check:** compatibility suite constructs the actual Java adapter without
   launching a server, verifies adapter methods, and checks the installed helper
-  APIs used by these bridges. This is structural coverage, not a compiler,
-  launch-payload, cache deletion, or debugger acceptance test.
+  APIs used by these bridges; `tests/neotest_intellij.lua` maps fixture TeamCity output
+  onto Neotest positions. This is structural coverage, not a compiler, cache deletion, or
+  debugger acceptance test. Verified once against a real 271.2085.0 server on 2026-11-27 with a
+  Maven/JUnit 5 project: main-class run, file/dir/nearest test runs, a failing test with its source
+  line, parameterized aggregation, a debug-strategy test run, and a compile error.
 - **Manual smoke:** Maven and Gradle tests, JUnit selection, build failure,
   breakpoints/continue/results, two simultaneous workspaces, scoped restart/cache
   clearing, and remote-independent app debugging. Workflow limits are in
