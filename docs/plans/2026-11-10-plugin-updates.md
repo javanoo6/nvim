@@ -36,110 +36,110 @@ Alphabetical order is for lookup, not a prescribed update sequence. Source refer
 identify specs mentioning a plugin when found; transitive dependencies may lack one.
 Move accepted entries to Completed at the bottom, retaining their evidence.
 
-- [ ] **Comment.nvim**
+- [x] **Comment.nvim**
     - Baseline: `e30b7f2008e52442154b66f7c519bfd2f1e32acb`; lockfile branch: `master`.
     - Spec: `lua/plugins/coding.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `e30b7f2008e52442154b66f7c519bfd2f1e32acb`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **FixCursorHold.nvim**
+- [x] **FixCursorHold.nvim**
     - Baseline: `1900f89dc17c603eec29960f57c00bd9ae696495`; lockfile branch: `master`.
     - Spec: `lua/plugins/neotest.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `1900f89dc17c603eec29960f57c00bd9ae696495`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **LuaSnip**
+- [x] **LuaSnip**
     - Baseline: `0abc8f390b278c3b4aabc4c004ac8a088b65cf24`; lockfile branch: `master`.
     - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `0abc8f390b278c3b4aabc4c004ac8a088b65cf24`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **actions-preview.nvim**
+- [x] **actions-preview.nvim**
     - Baseline: `0ac9c2aa3cfc8c885321c0862b50b6b1c3392405`; lockfile branch: `master`.
     - Spec: `lua/plugins/lsp.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `0ac9c2aa3cfc8c885321c0862b50b6b1c3392405`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **aerial.nvim**
+- [x] **aerial.nvim**
     - Baseline: `28fe6e822ae344544c379d60fcb13c9519a1f08a`; lockfile branch: `master`.
     - Spec: `lua/plugins/aerial.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `28fe6e822ae344544c379d60fcb13c9519a1f08a`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **better-escape.nvim**
+- [x] **better-escape.nvim**
     - Baseline: `3f4bc0b326606264ff75967f59091b5ddada0554`; lockfile branch: `master`.
     - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `3f4bc0b326606264ff75967f59091b5ddada0554`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **bufferline.nvim**
+- [x] **bufferline.nvim**
     - Baseline: `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3`; lockfile branch: `main`.
     - Spec: `lua/plugins/ui.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **cmp-buffer**
+- [x] **cmp-buffer**
     - Baseline: `b74fab3656eea9de20a9b8116afa3cfc4ec09657`; lockfile branch: `main`.
     - Spec: `lua/plugins/completion.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `b74fab3656eea9de20a9b8116afa3cfc4ec09657`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **cmp-cmdline**
+- [x] **cmp-cmdline**
     - Baseline: `d126061b624e0af6c3a556428712dd4d4194ec6d`; lockfile branch: `main`.
     - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `d126061b624e0af6c3a556428712dd4d4194ec6d`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **cmp-nvim-lsp-signature-help**
+- [x] **cmp-nvim-lsp-signature-help**
     - Baseline: `fd3e882e56956675c620898bf1ffcf4fcbe7ec84`; lockfile branch: `main`.
     - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `fd3e882e56956675c620898bf1ffcf4fcbe7ec84`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **cmp-path**
+- [x] **cmp-path**
     - Baseline: `c642487086dbd9a93160e1679a1327be111cbc25`; lockfile branch: `main`.
     - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `c642487086dbd9a93160e1679a1327be111cbc25`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **cmp_luasnip**
+- [x] **cmp_luasnip**
     - Baseline: `98d9cb5c2c38532bd9bdb481067b20fea8f32e90`; lockfile branch: `master`.
     - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `98d9cb5c2c38532bd9bdb481067b20fea8f32e90`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **conform.nvim**
+- [x] **conform.nvim**
     - Baseline: `619363c30309d29ffa631e67c8183f2a72caa373`; lockfile branch: `master`.
     - Spec: `lua/plugins/formatting.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `016802de402556da54c36bd7359b441266b01cdd`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **diffview.nvim**
+- [x] **diffview.nvim**
     - Baseline: `4516612fe98ff56ae0415a259ff6361a89419b0a`; lockfile branch: `main`.
     - Spec: `lua/plugins/git.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `4516612fe98ff56ae0415a259ff6361a89419b0a`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **dressing.nvim**
+- [x] **dressing.nvim**
     - Baseline: `2d7c2db2507fa3c4956142ee607431ddb2828639`; lockfile branch: `master`.
     - Spec: `lua/plugins/ui.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `2d7c2db2507fa3c4956142ee607431ddb2828639`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **glance.nvim**
+- [x] **glance.nvim**
     - Baseline: `e813e1230d7aba362df19e7d292f6f6766277af1`; lockfile branch: `fix/fs-read-nil-glance-list`.
     - Spec: `lua/plugins/glance.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
     - Caution: Preserve configured fork branch `fix/fs-read-nil-glance-list` and its unreadable-file fix.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `e813e1230d7aba362df19e7d292f6f6766277af1`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **harpoon**
+- [x] **harpoon**
     - Baseline: `1bc17e3e42ea3c46b33c0bbad6a880792692a1b3`; lockfile branch: `master`.
     - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `1bc17e3e42ea3c46b33c0bbad6a880792692a1b3`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
 - [ ] **intellij-lsp.nvim**
@@ -150,156 +150,156 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **kanagawa.nvim**
+- [x] **kanagawa.nvim**
     - Baseline: `bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3`; lockfile branch: `master`.
     - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **lazy.nvim**
+- [x] **lazy.nvim**
     - Baseline: `306a05526ada86a7b30af95c5cc81ffba93fef97`; lockfile branch: `main`.
     - Spec: `lua/config/lazy.lua`.
     - Caution: Custom event registration in `lua/config/lazy.lua` uses manager internals.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `306a05526ada86a7b30af95c5cc81ffba93fef97`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **leetcode.nvim**
+- [x] **leetcode.nvim**
     - Baseline: `4e8b3683940a8377379ce9398e7f329e3560b42c`; lockfile branch: `master`.
     - Spec: `lua/plugins/leetcode.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `4e8b3683940a8377379ce9398e7f329e3560b42c`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **lspkind.nvim**
+- [x] **lspkind.nvim**
     - Baseline: `c7274c48137396526b59d86232eabcdc7fed8a32`; lockfile branch: `master`.
     - Spec: `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `c7274c48137396526b59d86232eabcdc7fed8a32`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **lualine.nvim**
+- [x] **lualine.nvim**
     - Baseline: `221ce6b2d999187044529f49da6554a92f740a96`; lockfile branch: `master`.
     - Spec: `lua/plugins/ui.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `221ce6b2d999187044529f49da6554a92f740a96`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **marks.nvim**
+- [x] **marks.nvim**
     - Baseline: `f353e8c08c50f39e99a9ed474172df7eddd89b72`; lockfile branch: `master`.
     - Spec: `lua/plugins/marks.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `f353e8c08c50f39e99a9ed474172df7eddd89b72`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **mason-tool-installer.nvim**
+- [x] **mason-tool-installer.nvim**
     - Baseline: `443f1ef8b5e6bf47045cb2217b6f748a223cf7dc`; lockfile branch: `main`.
     - Spec: `lua/plugins/mason.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `443f1ef8b5e6bf47045cb2217b6f748a223cf7dc`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **mason.nvim**
+- [x] **mason.nvim**
     - Baseline: `2a6940af80375532e5e9e7c1f2fc6319a1b7a69d`; lockfile branch: `main`.
     - Spec: `lua/plugins/mason.lua`, `lua/plugins/lsp.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `2a6940af80375532e5e9e7c1f2fc6319a1b7a69d`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **noice.nvim**
+- [x] **noice.nvim**
     - Baseline: `7bfd942445fb63089b59f97ca487d605e715f155`; lockfile branch: `main`.
     - Spec: `lua/plugins/noice.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `7bfd942445fb63089b59f97ca487d605e715f155`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nordic.nvim**
+- [x] **nordic.nvim**
     - Baseline: `9fb62116b891184049c50ca6ffb0d3bc100a1a6e`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `9fb62116b891184049c50ca6ffb0d3bc100a1a6e`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nui.nvim**
+- [x] **nui.nvim**
     - Baseline: `de740991c12411b663994b2860f1a4fd0937c130`; lockfile branch: `main`.
     - Spec: `lua/plugins/editor.lua`, `lua/plugins/noice.lua`, `lua/plugins/leetcode.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `10fc361835c856ba4233ef5ea135b919bf3dce97`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-dap-go**
+- [x] **nvim-dap-go**
     - Baseline: `b4421153ead5d726603b02743ea40cf26a51ed5f`; lockfile branch: `main`.
     - Spec: `lua/plugins/dap.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `b4421153ead5d726603b02743ea40cf26a51ed5f`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-dap-python**
+- [x] **nvim-dap-python**
     - Baseline: `1808458eba2b18f178f990e01376941a42c7f93b`; lockfile branch: `master`.
     - Spec: `lua/plugins/dap.lua`, `lua/plugins/python-venv.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `1808458eba2b18f178f990e01376941a42c7f93b`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-dap-virtual-text**
+- [x] **nvim-dap-virtual-text**
     - Baseline: `fbdb48c2ed45f4a8293d0d483f7730d24467ccb6`; lockfile branch: `master`.
     - Spec: `lua/plugins/dap.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `fbdb48c2ed45f4a8293d0d483f7730d24467ccb6`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-notify**
+- [x] **nvim-notify**
     - Baseline: `8701bece920b38ea289b457f902e2ad184131a5d`; lockfile branch: `master`.
     - Spec: `lua/plugins/noice.lua`, `lua/plugins/ui.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `8701bece920b38ea289b457f902e2ad184131a5d`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-treehopper**
+- [x] **nvim-treehopper**
     - Baseline: `e3861c0231631c6af317d6746bb78fdb428a58f3`; lockfile branch: `master`.
     - Spec: `lua/plugins/motion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `e3861c0231631c6af317d6746bb78fdb428a58f3`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-treesitter-textobjects**
+- [x] **nvim-treesitter-textobjects**
     - Baseline: `851e865342e5a4cb1ae23d31caf6e991e1c99f1e`; lockfile branch: `main`.
     - Spec: `lua/plugins/treesitter.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `5c7b0263797dfd1bd6202f2b219f3b53a80b2187`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-ts-context-commentstring**
+- [x] **nvim-ts-context-commentstring**
     - Baseline: `6141a40173c6efa98242dc951ed4b6f892c97027`; lockfile branch: `main`.
     - Spec: `lua/plugins/coding.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `6141a40173c6efa98242dc951ed4b6f892c97027`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-window-picker**
+- [x] **nvim-window-picker**
     - Baseline: `6382540b2ae5de6c793d4aa2e3fe6dbb518505ec`; lockfile branch: `main`.
     - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `6382540b2ae5de6c793d4aa2e3fe6dbb518505ec`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **onenord.nvim**
+- [x] **onenord.nvim**
     - Baseline: `5240bfb79bcab7e03508626c5283cfc417b79169`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `5240bfb79bcab7e03508626c5283cfc417b79169`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **plenary.nvim**
+- [x] **plenary.nvim**
     - Baseline: `74b06c6c75e4eeb3108ec01852001636d85a932b`; lockfile branch: `master`.
     - Spec: `lua/plugins/editor.lua`, `lua/plugins/go-extras.lua`, `lua/plugins/todo-comments.lua`, `lua/plugins/obsidian.lua`, `lua/plugins/leetcode.lua`,
       `lua/plugins/python-venv.lua`, `lua/plugins/neotest.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `74b06c6c75e4eeb3108ec01852001636d85a932b`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **poimandres.nvim**
+- [x] **poimandres.nvim**
     - Baseline: `a488957d803943a4201ac3b774913fcafa9e6b3a`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `a488957d803943a4201ac3b774913fcafa9e6b3a`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **project.nvim**
+- [x] **project.nvim**
     - Baseline: `8c6bad7d22eef1b71144b401c9f74ed01526a4fb`; lockfile branch: `main`.
     - Spec: `lua/plugins/projects.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `8c6bad7d22eef1b71144b401c9f74ed01526a4fb`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **quicker.nvim**
+- [x] **quicker.nvim**
     - Baseline: `4a6883cb13fe097a20a046eb55f6dffd239276e3`; lockfile branch: `master`.
     - Spec: `lua/plugins/quicker.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `4a6883cb13fe097a20a046eb55f6dffd239276e3`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **scratch.nvim**
+- [x] **scratch.nvim**
     - Baseline: `01e4fa9347941f5fe6bd0ec2581ffc12d3234d66`; lockfile branch: `main`.
     - Spec: `lua/plugins/scratch.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `01e4fa9347941f5fe6bd0ec2581ffc12d3234d66`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
 - [ ] **spring-boot.nvim**
@@ -307,53 +307,53 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **telescope-fzf-native.nvim**
+- [x] **telescope-fzf-native.nvim**
     - Baseline: `b25b749b9db64d375d782094e2b9dce53ad53a40`; lockfile branch: `main`.
     - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `b25b749b9db64d375d782094e2b9dce53ad53a40`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **themery.nvim**
+- [x] **themery.nvim**
     - Baseline: `bfa58f4b279d21cb515b28023e1b68ec908584b2`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `bfa58f4b279d21cb515b28023e1b68ec908584b2`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **todo-comments.nvim**
+- [x] **todo-comments.nvim**
     - Baseline: `31e3c38ce9b29781e4422fc0322eb0a21f4e8668`; lockfile branch: `main`.
     - Spec: `lua/plugins/todo-comments.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `31e3c38ce9b29781e4422fc0322eb0a21f4e8668`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **tokyonight.nvim**
+- [x] **tokyonight.nvim**
     - Baseline: `cdc07ac78467a233fd62c493de29a17e0cf2b2b6`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `cdc07ac78467a233fd62c493de29a17e0cf2b2b6`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **trouble.nvim**
+- [x] **trouble.nvim**
     - Baseline: `bd67efe408d4816e25e8491cc5ad4088e708a69a`; lockfile branch: `main`.
     - Spec: `lua/plugins/trouble.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `bd67efe408d4816e25e8491cc5ad4088e708a69a`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **undotree**
+- [x] **undotree**
     - Baseline: `6fa6b57cda8459e1e4b2ca34df702f55242f4e4d`; lockfile branch: `master`.
     - Spec: `lua/plugins/undotree.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `6fa6b57cda8459e1e4b2ca34df702f55242f4e4d`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **venv-selector.nvim**
+- [x] **venv-selector.nvim**
     - Baseline: `cc4bb3975de8835291f9bb45889e96c6b2795fc4`; lockfile branch: `main`.
     - Spec: `lua/plugins/python-venv.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `cc4bb3975de8835291f9bb45889e96c6b2795fc4`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **which-key.nvim**
+- [x] **which-key.nvim**
     - Baseline: `3aab2147e74890957785941f0c1ad87d0a44c15a`; lockfile branch: `main`.
     - Spec: `lua/plugins/ui.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
+    - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `3aab2147e74890957785941f0c1ad87d0a44c15a`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
 ## Completed
