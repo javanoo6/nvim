@@ -325,13 +325,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **neotest-python**
-    - Baseline: `51c453d57f8d5156671b42ea57fafa2e1c9fb641`; lockfile branch: `master`.
-    - Spec: `lua/plugins/neotest.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **noice.nvim**
     - Baseline: `7bfd942445fb63089b59f97ca487d605e715f155`; lockfile branch: `main`.
     - Spec: `lua/plugins/noice.lua`.
@@ -410,22 +403,9 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-nio**
-    - Baseline: `21f5324bfac14e22ba26553caf69ec76ae8a7662`; lockfile branch: `master`.
-    - Spec: `lua/plugins/dap.lua`, `lua/plugins/neotest.lua`.
-    - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **nvim-notify**
     - Baseline: `8701bece920b38ea289b457f902e2ad184131a5d`; lockfile branch: `master`.
     - Spec: `lua/plugins/noice.lua`, `lua/plugins/ui.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **nvim-spider**
-    - Baseline: `7f021426d4a615ea8f11cabed434b1f20376abae`; lockfile branch: `main`.
-    - Spec: `lua/plugins/motion.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -471,12 +451,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **oil.nvim**
-    - Baseline: `b73018b75affd13fa38e2fc94ef753b465f770d7`; lockfile branch: `master`.
-    - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **onenord.nvim**
     - Baseline: `5240bfb79bcab7e03508626c5283cfc417b79169`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
@@ -486,12 +460,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **oxocarbon.nvim**
     - Baseline: `cf49e389c22dab56224e43ae16422ddcd5b61b28`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **persist-toggle.nvim**
-    - Baseline: `06ac63f8bda494d52fd002d3ae4cd14ab5d152eb`; lockfile branch: `main`.
-    - Spec: `lua/plugins/persist-toggle.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -641,3 +609,40 @@ Retain baseline revisions and validation evidence when moving accepted entries h
     - Upstream: 1 code commit. Adds Neovim 0.13 support (FFI search-state struct, gated on `has("nvim-0.13")`) and a small treesitter-mode tweak; rest is vimdoc
       regeneration. No new user features, no API change, nothing to adapt on Neovim 0.12.6.
     - Validation: `make check-compatibility` passed; headless `require("flash").setup({})` loads. Interactive jump not exercised.
+
+- [x] **oil.nvim**
+    - Baseline: `b73018b75affd13fa38e2fc94ef753b465f770d7`; lockfile branch: `master`.
+    - Spec: `lua/plugins/editor.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `d3733d933833a0e59b813ecec99341527adf0c28`.
+    - Upstream: 1 commit, bug fix: `recursive_delete`/`recursive_copy` callback now fires once on error (no more double callback). No new features, no API
+      change.
+    - Validation: `make check-compatibility` passed. Interactive oil delete/copy not exercised.
+
+- [x] **nvim-spider**
+    - Baseline: `7f021426d4a615ea8f11cabed434b1f20376abae`; lockfile branch: `main`.
+    - Spec: `lua/plugins/motion.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `38f74f733734566bec3b23a9dcf968a5a5559cd6`.
+    - Upstream: 1 commit, CI-only (`actions/stale` bump). No code change.
+    - Validation: `make check-compatibility` passed.
+
+- [x] **persist-toggle.nvim**
+    - Baseline: `06ac63f8bda494d52fd002d3ae4cd14ab5d152eb`; lockfile branch: `main`.
+    - Spec: `lua/plugins/persist-toggle.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `70369015438c84c1de52f73e994d68e2fb38a2d3`.
+    - Upstream: 1 commit, README/TODO section only. No code change.
+    - Validation: `make check-compatibility` passed (persist preference checks included).
+
+- [x] **nvim-nio**
+    - Baseline: `21f5324bfac14e22ba26553caf69ec76ae8a7662`; lockfile branch: `master`.
+    - Spec: `lua/plugins/dap.lua`, `lua/plugins/neotest.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `edcc181a875301dd21840189aa2f2f9ad69fc172`.
+    - Upstream: 1 commit, deprecation fix: `nio.lsp` used dot-calls on `vim.lsp.Client` methods that warn via `vim.deprecate` since Neovim 0.11; now uses colon
+      calls. Registry-tracked dependency of neotest. No local code uses `nio.lsp`; no adaptation needed.
+    - Validation: `make check-compatibility` passed; registry revision updated. Interactive neotest run not exercised.
+
+- [x] **neotest-python**
+    - Baseline: `51c453d57f8d5156671b42ea57fafa2e1c9fb641`; lockfile branch: `master`.
+    - Spec: `lua/plugins/neotest.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `1b56ca4ba51c6014f986d6548ee629bdc95589d1`.
+    - Upstream: 1 commit, README-only (removes nvim-treesitter reference). No code change.
+    - Validation: `make check-compatibility` passed; registry revision updated.

@@ -17,7 +17,7 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `cmp-buffer`        | `b74fab3656eea9de20a9b8116afa3cfc4ec09657` |
 | `which-key.nvim`    | `3aab2147e74890957785941f0c1ad87d0a44c15a` |
 | `neotest`           | `fb84d87285698f7055f618083c351984449119b8` |
-| `neotest-python`    | `51c453d57f8d5156671b42ea57fafa2e1c9fb641` |
+| `neotest-python`    | `1b56ca4ba51c6014f986d6548ee629bdc95589d1` |
 | `neotest-golang`    | `542cbaf37f1233a2723ccd64ce8ed7e3acbd192b` |
 | `neotest-java`      | `78d236da986cca4dd95cb10b1250c4c6e1508240` |
 | `intellij-lsp.nvim` | `77dc3e118a381e59f0d0b3e368e4b3a088280ab7` |
@@ -25,7 +25,11 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `glance.nvim`       | `e813e1230d7aba362df19e7d292f6f6766277af1` |
 | `auto-session`      | `6cde3874a9283c2db55627acca5f28e4fa402320` |
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
-| `nvim-nio`          | `21f5324bfac14e22ba26553caf69ec76ae8a7662` |
+| `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
+
+Re-reviewed on 2026-11-27: `neotest-python` (README-only change) and `nvim-nio`
+(`nio.lsp` now calls `client:request/notify/supports_method` with colon syntax;
+no local code uses `nio.lsp`, and the checks below passed).
 
 The IntelliJ plugin remains explicitly pinned in `lua/plugins/intellij-lsp.lua`;
 its bundled server baseline is `263.7084.0`. Plugin revision checks do not prove
