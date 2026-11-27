@@ -105,7 +105,7 @@
   },
   "grug-far.nvim": {
     "branch": "main",
-    "commit": "c69859c1d5427ab5fc7ed12380ab521b4e336691"
+    "commit": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e"
   },
   "harpoon": {
     "branch": "master",
@@ -113,7 +113,7 @@
   },
   "indent-blankline.nvim": {
     "branch": "master",
-    "commit": "d28a3f70721c79e3c5f6693057ae929f3d9c0a03"
+    "commit": "fbc6d88222b5f75613cb95a22e89aa2f4e318a81"
   },
   "intellij-lsp.nvim": {
     "branch": "main",
@@ -277,7 +277,7 @@
   },
   "nvim-web-devicons": {
     "branch": "master",
-    "commit": "dad71387de386a946b123079d0e53f23028f3abd"
+    "commit": "0dc0cfb0c6858041174a53c7aa4adaf65e994b3c"
   },
   "nvim-window-picker": {
     "branch": "main",
@@ -297,7 +297,7 @@
   },
   "oxocarbon.nvim": {
     "branch": "main",
-    "commit": "cf49e389c22dab56224e43ae16422ddcd5b61b28"
+    "commit": "cd6523a0836d6e8ee823d343149fd06c7b71fdde"
   },
   "persist-toggle.nvim": {
     "branch": "main",
@@ -345,7 +345,7 @@
   },
   "tiny-inline-diagnostic.nvim": {
     "branch": "main",
-    "commit": "6264451f14119d63a52580e5198d6baf8518b0b2"
+    "commit": "6e8ced487784ddc1e2dabf58a379b3d84b333b16"
   },
   "todo-comments.nvim": {
     "branch": "main",
@@ -369,7 +369,7 @@
   },
   "vague.nvim": {
     "branch": "main",
-    "commit": "49fe06ad33d8847b931ba4279197bda222374cd1"
+    "commit": "73f8aaa866bf3d14dd0b0ab9e48c11794c1cb7ab"
   },
   "venv-selector.nvim": {
     "branch": "main",
@@ -385,6 +385,6 @@
   },
   "yanky.nvim": {
     "branch": "main",
-    "commit": "020c22d0cfa60358569e49d1d7b91630f175aef0"
+    "commit": "edcbe0f6d693b9e7860626094f886a2d79cfe63b"
   }
 }

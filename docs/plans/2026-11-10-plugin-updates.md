@@ -162,21 +162,9 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **grug-far.nvim**
-    - Baseline: `c69859c1d5427ab5fc7ed12380ab521b4e336691`; lockfile branch: `main`.
-    - Spec: `lua/plugins/grug-far.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **harpoon**
     - Baseline: `1bc17e3e42ea3c46b33c0bbad6a880792692a1b3`; lockfile branch: `master`.
     - Spec: `lua/plugins/editor.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **indent-blankline.nvim**
-    - Baseline: `d28a3f70721c79e3c5f6693057ae929f3d9c0a03`; lockfile branch: `master`.
-    - Spec: `lua/plugins/ui.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -379,12 +367,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **nvim-web-devicons**
-    - Baseline: `dad71387de386a946b123079d0e53f23028f3abd`; lockfile branch: `master`.
-    - Spec: `lua/plugins/editor.lua`, `lua/plugins/trouble.lua`, `lua/plugins/aerial.lua`, `lua/plugins/ui.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **nvim-window-picker**
     - Baseline: `6382540b2ae5de6c793d4aa2e3fe6dbb518505ec`; lockfile branch: `main`.
     - Spec: `lua/plugins/editor.lua`.
@@ -399,12 +381,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 
 - [ ] **onenord.nvim**
     - Baseline: `5240bfb79bcab7e03508626c5283cfc417b79169`; lockfile branch: `main`.
-    - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **oxocarbon.nvim**
-    - Baseline: `cf49e389c22dab56224e43ae16422ddcd5b61b28`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
@@ -463,12 +439,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **tiny-inline-diagnostic.nvim**
-    - Baseline: `6264451f14119d63a52580e5198d6baf8518b0b2`; lockfile branch: `main`.
-    - Spec: `lua/plugins/lsp.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **todo-comments.nvim**
     - Baseline: `31e3c38ce9b29781e4422fc0322eb0a21f4e8668`; lockfile branch: `main`.
     - Spec: `lua/plugins/todo-comments.lua`.
@@ -493,12 +463,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **vague.nvim**
-    - Baseline: `49fe06ad33d8847b931ba4279197bda222374cd1`; lockfile branch: `main`.
-    - Spec: `lua/plugins/colorschemes.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **venv-selector.nvim**
     - Baseline: `cc4bb3975de8835291f9bb45889e96c6b2795fc4`; lockfile branch: `main`.
     - Spec: `lua/plugins/python-venv.lua`.
@@ -509,12 +473,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Baseline: `3aab2147e74890957785941f0c1ad87d0a44c15a`; lockfile branch: `main`.
     - Spec: `lua/plugins/ui.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **yanky.nvim**
-    - Baseline: `020c22d0cfa60358569e49d1d7b91630f175aef0`; lockfile branch: `main`.
-    - Spec: `lua/plugins/coding.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -674,3 +632,60 @@ Retain baseline revisions and validation evidence when moving accepted entries h
       `<Plug>(git-conflict-base)` mapping, commands now route through `<Plug>` mappings, and type fixes. Upstream still calls the removed
       `vim.diagnostic.disable()` API, so the local diagnostic patch stays. Retained.
     - Validation: No change to revision; registry revision unchanged.
+
+- [x] **grug-far.nvim**
+    - Baseline: `c69859c1d5427ab5fc7ed12380ab521b4e336691`; lockfile branch: `main`.
+    - Spec: `lua/plugins/grug-far.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `91b7e58b6ffc6ddad5acb7a7c1df21257724449e`.
+    - Upstream: 7 commits. New: `on_after_replace_all` option, a callback after a successful replace-all (not used here, and could drive a quickfix refresh or
+      notification). Fixes: end-of-line detection for buffer ranges, ripgrep result parsing and replace. No API change.
+    - Validation: `make check` passed.
+
+- [x] **indent-blankline.nvim**
+    - Baseline: `d28a3f70721c79e3c5f6693057ae929f3d9c0a03`; lockfile branch: `master`.
+    - Spec: `lua/plugins/ui.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `fbc6d88222b5f75613cb95a22e89aa2f4e318a81`.
+    - Upstream: 8 commits. New: `listchars` `leadtab` support. Perf: skips fold lookup for non-current buffers. Fixes: scope index in space-indented files,
+      fennel scope config, LuaLS warnings on nightly. No API change.
+    - Validation: `make check` passed.
+
+- [x] **nvim-web-devicons**
+    - Baseline: `dad71387de386a946b123079d0e53f23028f3abd`; lockfile branch: `master`.
+    - Spec: `lua/plugins/editor.lua`, `lua/plugins/trouble.lua`, `lua/plugins/aerial.lua`, `lua/plugins/ui.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `0dc0cfb0c6858041174a53c7aa4adaf65e994b3c`.
+    - Upstream: 9 commits, mostly new icons (taskfile, heic, wgsl, LLVM dragon for clang files, updated Elixir and Vite) plus opt-in prefix matching for
+      filenames. Icons appear automatically. No API change.
+    - Validation: `make check` passed.
+
+- [x] **tiny-inline-diagnostic.nvim**
+    - Baseline: `6264451f14119d63a52580e5198d6baf8518b0b2`; lockfile branch: `main`.
+    - Spec: `lua/plugins/lsp.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `6e8ced487784ddc1e2dabf58a379b3d84b333b16`.
+    - Upstream: 9 commits, fixes: no failure on NUL bytes in messages or lines, diagnostics without a string message, `unpack` limit on buffers with more than
+      8000 diagnostics, inlay hints on empty lines. Plus a display-width refactor. No API change.
+    - Validation: `make check` passed.
+
+- [x] **yanky.nvim**
+    - Baseline: `020c22d0cfa60358569e49d1d7b91630f175aef0`; lockfile branch: `main`.
+    - Spec: `lua/plugins/coding.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `edcbe0f6d693b9e7860626094f886a2d79cfe63b`.
+    - Upstream: 10 commits. New: `ring.filter` option, a function that decides which yanks enter the history, for example dropping whitespace-only yanks. Fixes:
+      last put region, visual replace from the snacks picker. No API change; the local `util/yank_history` helper still works (`tests/yank_history.lua` passed,
+      10 checks). Possible improvement: add a `ring.filter` that rejects whitespace-only yanks.
+    - Validation: `make check` passed. `tests/yank_history.lua` passed.
+
+- [x] **vague.nvim**
+    - Baseline: `49fe06ad33d8847b931ba4279197bda222374cd1`; lockfile branch: `main`.
+    - Spec: `lua/plugins/colorschemes.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `73f8aaa866bf3d14dd0b0ab9e48c11794c1cb7ab`.
+    - Upstream: 7 commits: startup perf for the colorscheme, removed redundant highlight groups, `LspReference*` now uses the visual color, `syntax_on` check
+      fix. Theme tweak, no API change.
+    - Validation: `make check` passed. Colors not inspected visually.
+
+- [x] **oxocarbon.nvim**
+    - Baseline: `cf49e389c22dab56224e43ae16422ddcd5b61b28`; lockfile branch: `main`.
+    - Spec: `lua/plugins/colorschemes.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `cd6523a0836d6e8ee823d343149fd06c7b71fdde`.
+    - Upstream: 8 commits: blink.cmp support and fixes (unused here, since you use nvim-cmp), no more hotpot.nvim dependency, luarocks/rocks.nvim packaging. No
+      API change.
+    - Validation: `make check` passed.
