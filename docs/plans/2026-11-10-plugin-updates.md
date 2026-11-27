@@ -146,12 +146,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **fidget.nvim**
-    - Baseline: `6f793b2bcd2d35e201c09520f698bb763220908a`; lockfile branch: `main`.
-    - Spec: `lua/plugins/lsp.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **friendly-snippets**
     - Baseline: `6cd7280adead7f586db6fccbd15d2cac7e2188b9`; lockfile branch: `main`.
     - Spec: `lua/plugins/completion.lua`.
@@ -228,12 +222,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Baseline: `306a05526ada86a7b30af95c5cc81ffba93fef97`; lockfile branch: `main`.
     - Spec: `lua/config/lazy.lua`.
     - Caution: Custom event registration in `lua/config/lazy.lua` uses manager internals.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **lazygit.nvim**
-    - Baseline: `a04ad0dbc725134edbee3a5eea29290976695357`; lockfile branch: `main`.
-    - Spec: `lua/plugins/editor.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -511,12 +499,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **telescope.nvim**
-    - Baseline: `427b576c16792edad01a92b89721d923c19ad60f`; lockfile branch: `master`.
-    - Spec: `lua/plugins/editor.lua`, `lua/plugins/scratch.lua`, `lua/plugins/leetcode.lua`, `lua/plugins/projects.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **themery.nvim**
     - Baseline: `bfa58f4b279d21cb515b28023e1b68ec908584b2`; lockfile branch: `main`.
     - Spec: `lua/plugins/colorschemes.lua`.
@@ -568,12 +550,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **venv-selector.nvim**
     - Baseline: `cc4bb3975de8835291f9bb45889e96c6b2795fc4`; lockfile branch: `main`.
     - Spec: `lua/plugins/python-venv.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **vim-illuminate**
-    - Baseline: `8629e6b2dfa8c66677b9d489eb02480cbcfa9599`; lockfile branch: `master`.
-    - Spec: `lua/plugins/ui.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -646,3 +622,37 @@ Retain baseline revisions and validation evidence when moving accepted entries h
     - Result: accepted. Date: 2026-11-27. Accepted revision: `1b56ca4ba51c6014f986d6548ee629bdc95589d1`.
     - Upstream: 1 commit, README-only (removes nvim-treesitter reference). No code change.
     - Validation: `make check-compatibility` passed; registry revision updated.
+
+- [x] **fidget.nvim**
+    - Baseline: `6f793b2bcd2d35e201c09520f698bb763220908a`; lockfile branch: `main`.
+    - Spec: `lua/plugins/lsp.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `9e0201673e08e997e7cf52afca5565c70bd117f3`.
+    - Upstream: 2 commits (1 doc regen). Bug fix: namespace id now created inside `set_namespace_hl()` (fixes `ns_id` error). No new features, no API change.
+    - Validation: `make check` passed.
+
+- [x] **telescope.nvim**
+    - Baseline: `427b576c16792edad01a92b89721d923c19ad60f`; lockfile branch: `master`.
+    - Spec: `lua/plugins/editor.lua`, `lua/plugins/scratch.lua`, `lua/plugins/leetcode.lua`, `lua/plugins/projects.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `1e1bab730218eaf97fce743be3f56e51075928ac`.
+    - Upstream: 2 commits, both fixes. (1) The previewer MIME check ran `file` through a shell with the file name, so names containing `$(...)`, backticks or
+      `"` executed code or broke; it now uses `vim.system` without a shell (a real security fix for previewing hostile file names). (2) The async oneshot finder
+      replay loop yielded on every entry (`index % n` was always truthy); now yields every `await_count` entries, so partly re-scored results no longer flicker
+      on prompt changes. No API change.
+    - Validation: `make check` passed. Interactive picker not exercised.
+
+- [x] **lazygit.nvim**
+    - Baseline: `a04ad0dbc725134edbee3a5eea29290976695357`; lockfile branch: `main`.
+    - Spec: `lua/plugins/editor.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `8557434b285217fd0e284da252638567cebb3240`.
+    - Upstream: 2 commits. New feature: optional worktree-aware sync after exiting lazygit (`g:lazygit_worktree_switch`, default off) that updates the cwd and
+      remaps open buffers by relative path; the other commit is README only. Not enabled here; it could help if you use git worktrees, but it may interact with
+      the local root/session helpers, so enable it only after a deliberate check. No API change.
+    - Validation: `make check` passed. `tests/lazygit_layout.lua` passed. Interactive LazyGit not exercised.
+
+- [x] **vim-illuminate**
+    - Baseline: `8629e6b2dfa8c66677b9d489eb02480cbcfa9599`; lockfile branch: `master`.
+    - Spec: `lua/plugins/ui.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `1cc33d347c574c3bd21a4852fc9ffed677c1c58c`.
+    - Upstream: 2 commits. The `treesitter` provider was dropped from the default provider list and `has_parser` was replaced with `parsers[lang]` for the
+      nvim-treesitter `main` branch. The local config already sets `providers = { "lsp", "regex" }`, so behavior is unchanged. No adaptation needed.
+    - Validation: `make check` passed.
