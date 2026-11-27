@@ -2,7 +2,11 @@
 
 Baseline: 2026-11-10. Includes all 97 plugins in `lazy-lock.json`, including shared
 and transitive dependencies. Baseline revisions describe the lockfile, not a
-verification of installed checkouts. No plugins have been updated for this tracker.
+verification of installed checkouts. Updates are recorded under Completed.
+
+Lockfile resync (2026-11-27): the lock commits of `conform.nvim`, `friendly-snippets`, `gitsigns.nvim`, `nui.nvim`, `nvim-lint`, `nvim-treesitter` and
+`nvim-treesitter-textobjects` were absent from the installed checkouts' history. Lazy rewrote the lock to the installed revisions. Their baselines below are the
+old, unverified lock values; treat the installed revision as the true baseline.
 
 ## Update workflow
 
@@ -101,12 +105,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **cmp-nvim-lsp**
-    - Baseline: `cbc7b02bb99fae35cb42f514762b89b5126651ef`; lockfile branch: `main`.
-    - Spec: `lua/plugins/intellij-lsp.lua`, `lua/plugins/lsp.lua`, `lua/plugins/completion.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
 - [ ] **cmp-nvim-lsp-signature-help**
     - Baseline: `fd3e882e56956675c620898bf1ffcf4fcbe7ec84`; lockfile branch: `main`.
     - Spec: `lua/plugins/completion.lua`.
@@ -151,12 +149,6 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 - [ ] **fidget.nvim**
     - Baseline: `6f793b2bcd2d35e201c09520f698bb763220908a`; lockfile branch: `main`.
     - Spec: `lua/plugins/lsp.lua`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
-
-- [ ] **flash.nvim**
-    - Baseline: `fcea7ff883235d9024dc41e638f164a450c14ca2`; lockfile branch: `main`.
-    - Spec: `lua/plugins/motion.lua`.
     - Result: pending. Date: —. Accepted revision: —.
     - Validation / interactive checks / audit IDs / blockers: —.
 
@@ -632,5 +624,20 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
 
 ## Completed
 
-No plugin updates reviewed yet. Retain baseline revisions and validation evidence
-when moving accepted entries here.
+Retain baseline revisions and validation evidence when moving accepted entries here.
+
+- [x] **cmp-nvim-lsp**
+    - Baseline: `cbc7b02bb99fae35cb42f514762b89b5126651ef`; lockfile branch: `main`.
+    - Spec: `lua/plugins/intellij-lsp.lua`, `lua/plugins/lsp.lua`, `lua/plugins/completion.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `cd4ee08a988deb47ac3726f418fb27fe1a95729d`.
+    - Upstream: 1 commit, a bug fix (`default_capabilities` read `override.snippetSupport` for `contextSupport`; now reads `override.contextSupport`). No new
+      features, no API change. Local callers pass no override, so behavior is unchanged; no adaptation needed.
+    - Validation: `make check-compatibility` passed. No interactive check needed.
+
+- [x] **flash.nvim**
+    - Baseline: `fcea7ff883235d9024dc41e638f164a450c14ca2`; lockfile branch: `main`.
+    - Spec: `lua/plugins/motion.lua`.
+    - Result: accepted. Date: 2026-11-27. Accepted revision: `5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a`.
+    - Upstream: 1 code commit. Adds Neovim 0.13 support (FFI search-state struct, gated on `has("nvim-0.13")`) and a small treesitter-mode tweak; rest is vimdoc
+      regeneration. No new user features, no API change, nothing to adapt on Neovim 0.12.6.
+    - Validation: `make check-compatibility` passed; headless `require("flash").setup({})` loads. Interactive jump not exercised.

@@ -45,7 +45,7 @@
   },
   "cmp-nvim-lsp": {
     "branch": "main",
-    "commit": "cbc7b02bb99fae35cb42f514762b89b5126651ef"
+    "commit": "cd4ee08a988deb47ac3726f418fb27fe1a95729d"
   },
   "cmp-nvim-lsp-signature-help": {
     "branch": "main",
@@ -61,7 +61,7 @@
   },
   "conform.nvim": {
     "branch": "master",
-    "commit": "619363c30309d29ffa631e67c8183f2a72caa373"
+    "commit": "016802de402556da54c36bd7359b441266b01cdd"
   },
   "diffview.nvim": {
     "branch": "main",
@@ -81,11 +81,11 @@
   },
   "flash.nvim": {
     "branch": "main",
-    "commit": "fcea7ff883235d9024dc41e638f164a450c14ca2"
+    "commit": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a"
   },
   "friendly-snippets": {
     "branch": "main",
-    "commit": "6cd7280adead7f586db6fccbd15d2cac7e2188b9"
+    "commit": "b4d01b0fdf3c9a549961c2f9ffe8dc09be166219"
   },
   "git-conflict.nvim": {
     "branch": "main",
@@ -93,7 +93,7 @@
   },
   "gitsigns.nvim": {
     "branch": "main",
-    "commit": "eb60cc7b94c46005237fd34170d76f3a089a90aa"
+    "commit": "851a051e2bd2caba97e23314c68d69f1b1cf5d19"
   },
   "glance.nvim": {
     "branch": "fix/fs-read-nil-glance-list",
@@ -205,7 +205,7 @@
   },
   "nui.nvim": {
     "branch": "main",
-    "commit": "de740991c12411b663994b2860f1a4fd0937c130"
+    "commit": "10fc361835c856ba4233ef5ea135b919bf3dce97"
   },
   "nvim-autopairs": {
     "branch": "master",
@@ -237,7 +237,7 @@
   },
   "nvim-lint": {
     "branch": "master",
-    "commit": "a219b2c9e5b4765e5c845aba119dad55806fcaf1"
+    "commit": "f6230a5c06ba59e6059c14637f1dbe29a7978b9b"
   },
   "nvim-lsp-file-operations": {
     "branch": "master",
@@ -265,11 +265,11 @@
   },
   "nvim-treesitter": {
     "branch": "main",
-    "commit": "4916d6592ede8c07973490d9322f187e07dfefac"
+    "commit": "1a4f47b03dfe92d28de7d5654c67327ef008c9e6"
   },
   "nvim-treesitter-textobjects": {
     "branch": "main",
-    "commit": "851e865342e5a4cb1ae23d31caf6e991e1c99f1e"
+    "commit": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
   },
   "nvim-ts-context-commentstring": {
     "branch": "main",
