@@ -147,8 +147,11 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Spec: `lua/plugins/intellij-lsp.lua`.
     - Review: compatibility registry records this revision; inspect its contracts before accepting an update.
     - Caution: Explicit commit pin; read `docs/java/java-workflow.md` and review the server bundle before changing it.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
+    - Result: deferred (2026-11-27). Explicit commit pin kept at the baseline.
+    - Upstream (10 commits behind): moves the bundled server to 271.2085.0, adds built-in run/debug of tests (913-line `test.lua`, rewritten `run.lua`), shares
+      one server between Neovim instances on a project, configurable/disableable keymaps (`keymaps = false`), stack-frame preview in the debug panel. These
+      overlap the local `util/java_intellij`, `neotest_intellij` and DAP bridges.
+    - Blockers: needs a decision on server version and an interactive Java edit/run/debug smoke check (not possible headless).
 
 - [x] **kanagawa.nvim**
     - Baseline: `bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3`; lockfile branch: `master`.
@@ -302,10 +305,9 @@ Move accepted entries to Completed at the bottom, retaining their evidence.
     - Result: current (no newer upstream commits). Date: 2026-11-27. Accepted revision: `01e4fa9347941f5fe6bd0ec2581ffc12d3234d66`.
     - Validation / interactive checks / audit IDs / blockers: —.
 
-- [ ] **spring-boot.nvim**
+- [x] **spring-boot.nvim**
     - Baseline: `218c0c26c14d99feca778e4d13f5ec3e8b1b60f0`; lockfile branch: `main`.
-    - Result: pending. Date: —. Accepted revision: —.
-    - Validation / interactive checks / audit IDs / blockers: —.
+    - Result: not applicable (2026-11-27). Not in `lazy-lock.json`, not installed and not referenced by any spec, so the tracker entry is obsolete.
 
 - [x] **telescope-fzf-native.nvim**
     - Baseline: `b25b749b9db64d375d782094e2b9dce53ad53a40`; lockfile branch: `main`.
