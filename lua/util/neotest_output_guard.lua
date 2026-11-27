@@ -88,9 +88,9 @@ local function guarded_output_consumer()
     local dos_newlines = string.find(output, "\r\n") ~= nil
     nio.api.nvim_chan_send(chan, dos_newlines and output or output:gsub("\n", "\r\n"))
 
-    vim.api.nvim_buf_set_option(buf, "modifiable", true)
+    vim.api.nvim_set_option_value("modifiable", true, { buf = buf })
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, {})
-    vim.api.nvim_buf_set_option(buf, "modifiable", false)
+    vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
 
     nio.sleep(10)
     nio.api.nvim_create_autocmd("TermEnter", {
@@ -145,7 +145,7 @@ local function guarded_output_consumer()
       vim.api.nvim_set_current_win(cur_win)
     end
 
-    vim.api.nvim_buf_set_option(buf, "filetype", "neotest-output")
+    vim.api.nvim_set_option_value("filetype", "neotest-output", { buf = buf })
   end
 
   local neotest = {}
@@ -256,9 +256,9 @@ local function guarded_output_panel_consumer()
 
       if not channel_is_valid(chan) then
         chan = lib.ui.open_term(panel.win:buffer())
-        nio.api.nvim_buf_set_option(panel.win:buffer(), "modifiable", true)
+        nio.api.nvim_set_option_value("modifiable", true, { buf = panel.win:buffer() })
         nio.api.nvim_buf_set_lines(panel.win:buffer(), 0, -1, false, {})
-        nio.api.nvim_buf_set_option(panel.win:buffer(), "modifiable", false)
+        nio.api.nvim_set_option_value("modifiable", false, { buf = panel.win:buffer() })
       end
       local files_to_read = {}
 
@@ -304,9 +304,9 @@ local function guarded_output_panel_consumer()
       chan = lib.ui.open_term(panel.win:buffer())
     end
 
-    nio.api.nvim_buf_set_option(panel.win:buffer(), "modifiable", true)
+    nio.api.nvim_set_option_value("modifiable", true, { buf = panel.win:buffer() })
     nio.api.nvim_buf_set_lines(panel.win:buffer(), 0, -1, false, {})
-    nio.api.nvim_buf_set_option(panel.win:buffer(), "modifiable", false)
+    nio.api.nvim_set_option_value("modifiable", false, { buf = panel.win:buffer() })
   end
 
   function neotest.output_panel.buffer()

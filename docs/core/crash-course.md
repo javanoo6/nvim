@@ -506,7 +506,7 @@ globs such as `*.go` in **Paths** to scope by filetype.
 ## Window Management
 
 Detailed mental model:
-[buffers-windows-tabs.md](/home/konkov/.config/nvim/docs/core/buffers-windows-tabs.md:1)
+[buffers-windows-tabs.md](buffers-windows-tabs.md)
 
 Core distinction:
 

@@ -2,9 +2,9 @@
 
 Start here:
 
-- [core/session-context.md](/home/konkov/.config/nvim/docs/core/session-context.md:1)
-- [core/crash-course.md](/home/konkov/.config/nvim/docs/core/crash-course.md:1)
-- [core/plugin-map.md](/home/konkov/.config/nvim/docs/core/plugin-map.md:1)
+- [core/session-context.md](core/session-context.md) (index; topic files `core/context-*.md`)
+- [core/crash-course.md](core/crash-course.md)
+- [core/plugin-map.md](core/plugin-map.md)
 
 ## Folders
 
@@ -29,7 +29,7 @@ Start here:
 
 ## Git Notes
 
-- [git/fix-empty-git-object-lazygit-crash.md](/home/konkov/.config/nvim/docs/git/fix-empty-git-object-lazygit-crash.md:1):
+- [git/fix-empty-git-object-lazygit-crash.md](git/fix-empty-git-object-lazygit-crash.md):
   recover from LazyGit crashes caused by empty or missing Git object files.
 
 ## Configuration refinement

@@ -3,7 +3,7 @@
 ## Buffer / Window / Tab Model
 
 Detailed reference:
-[buffers-windows-tabs.md](/home/konkov/.config/nvim/docs/core/buffers-windows-tabs.md:1)
+[buffers-windows-tabs.md](buffers-windows-tabs.md)
 
 ```text
 Buffer = loaded text/content

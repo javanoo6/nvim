@@ -13,7 +13,7 @@ Earlier files may already be formatted when a later formatter fails.
 
 Examples:
   ./format.sh lua/plugins/markdown.lua AGENTS.md
-  /home/konkov/.config/nvim/format.sh ./src/main.py
+  ~/.config/nvim/format.sh ./src/main.py
   ./format.sh -- ./file-with-spaces.lua
 
 Exit codes: 0 success, 1 formatting/setup error, 2 invalid arguments.

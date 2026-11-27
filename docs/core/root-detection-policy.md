@@ -64,27 +64,27 @@ The current shared marker list includes:
 
 Edit this list in one place only:
 
-- [lua/util/init.lua](/home/konkov/.config/nvim/lua/util/init.lua:109)
+- [lua/util/init.lua](../../lua/util/init.lua#L109)
 
 ## Plugins Already Using Shared Root Logic
 
 - Neo-tree root open:
-  [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:320)
+  [lua/plugins/editor.lua](../../lua/plugins/editor.lua#L320)
 - picker helper defaults:
-  [lua/util/init.lua](/home/konkov/.config/nvim/lua/util/init.lua:405)
+  [lua/util/init.lua](../../lua/util/init.lua#L405)
 - project-root Telescope file/grep mappings:
-  [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:50)
+  [lua/plugins/editor.lua](../../lua/plugins/editor.lua#L50)
   Cwd-scoped mappings use `get_explorer_cwd()` instead.
 - lualine root display:
-  [lua/plugins/ui.lua](/home/konkov/.config/nvim/lua/plugins/ui.lua:164)
+  [lua/plugins/ui.lua](../../lua/plugins/ui.lua#L164)
   It now renders only the root basename while preserving the same underlying
   root resolution.
 - Trouble project filtering:
-  [lua/plugins/trouble.lua](/home/konkov/.config/nvim/lua/plugins/trouble.lua:56)
+  [lua/plugins/trouble.lua](../../lua/plugins/trouble.lua#L56)
 
 ## project.nvim Uses Its Own Detection Policy
 
-[lua/plugins/projects.lua](/home/konkov/.config/nvim/lua/plugins/projects.lua:11)
+[lua/plugins/projects.lua](../../lua/plugins/projects.lua#L11)
 sets `manual_mode = true`; the shared `patterns` assignment is commented out.
 Opening a buffer therefore does not automatically change cwd. `:ProjectRoot`
 explicitly invokes project.nvim detection, while selecting a directory through
@@ -153,7 +153,7 @@ restore, allowing pending work in another project to finish independently.
 
 Relevant file:
 
-- [lua/plugins/neotest.lua](/home/konkov/.config/nvim/lua/plugins/neotest.lua:43)
+- [lua/plugins/neotest.lua](../../lua/plugins/neotest.lua#L43)
 
 ### Obsidian
 
@@ -161,7 +161,7 @@ Obsidian uses a fixed configured workspace path, not editor project root.
 
 Relevant file:
 
-- [lua/plugins/obsidian.lua](/home/konkov/.config/nvim/lua/plugins/obsidian.lua:9)
+- [lua/plugins/obsidian.lua](../../lua/plugins/obsidian.lua#L9)
 
 ### LeetCode
 
@@ -169,7 +169,7 @@ LeetCode uses its own storage/home directory and is not project-root driven.
 
 Relevant file:
 
-- [lua/plugins/leetcode.lua](/home/konkov/.config/nvim/lua/plugins/leetcode.lua:34)
+- [lua/plugins/leetcode.lua](../../lua/plugins/leetcode.lua#L34)
 
 ### Linting
 
@@ -178,7 +178,7 @@ from this config root, Ruby uses its project/RVM helper, and other linters retai
 their configured or upstream cwd behavior. Delayed lint jobs target the original
 event buffer through `nvim_buf_call()`:
 
-- [lua/plugins/linting.lua](/home/konkov/.config/nvim/lua/plugins/linting.lua:31)
+- [lua/plugins/linting.lua](../../lua/plugins/linting.lua#L31)
 
 That is not automatically wrong. It is a tool-execution choice, not necessarily
 a project-root bug. Revisit it only if linter behavior is inconsistent in real

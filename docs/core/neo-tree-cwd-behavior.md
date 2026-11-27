@@ -35,5 +35,5 @@ that choice separately. Do not infer it only from the latest `getcwd()`.
 
 Relevant files:
 
-- [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:1)
-- [lua/util/init.lua](/home/konkov/.config/nvim/lua/util/init.lua:1)
+- [lua/plugins/editor.lua](../../lua/plugins/editor.lua)
+- [lua/util/init.lua](../../lua/util/init.lua)

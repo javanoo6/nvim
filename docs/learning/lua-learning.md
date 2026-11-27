@@ -39,7 +39,7 @@ Do not begin with abstract Lua study.
 
 Begin with the teaching plugin in this repo:
 
-- [docs/learning/learn-plugin.md](/home/konkov/.config/nvim/docs/learning/learn-plugin.md:1)
+- [docs/learning/learn-plugin.md](learn-plugin.md)
 
 The fastest path is:
 
@@ -217,10 +217,10 @@ Use this repo as the primary reference.
 
 Study:
 
-- [lua/plugins/completion.lua](/home/konkov/.config/nvim/lua/plugins/completion.lua:1)
-- [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:1)
-- [lua/plugins/ui.lua](/home/konkov/.config/nvim/lua/plugins/ui.lua:1)
-- [lua/plugins/scratch.lua](/home/konkov/.config/nvim/lua/plugins/scratch.lua:1)
+- [lua/plugins/completion.lua](../../lua/plugins/completion.lua)
+- [lua/plugins/editor.lua](../../lua/plugins/editor.lua)
+- [lua/plugins/ui.lua](../../lua/plugins/ui.lua)
+- [lua/plugins/scratch.lua](../../lua/plugins/scratch.lua)
 
 ### Common fields in this repo
 
@@ -388,9 +388,9 @@ This means:
 
 Study these files for callbacks:
 
-- [lua/plugins/auto-save.lua](/home/konkov/.config/nvim/lua/plugins/auto-save.lua:1)
-- [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:1)
-- [lua/plugins/scratch.lua](/home/konkov/.config/nvim/lua/plugins/scratch.lua:1)
+- [lua/plugins/auto-save.lua](../../lua/plugins/auto-save.lua)
+- [lua/plugins/editor.lua](../../lua/plugins/editor.lua)
+- [lua/plugins/scratch.lua](../../lua/plugins/scratch.lua)
 
 You need to understand:
 
@@ -478,7 +478,7 @@ For any setting you want to understand, use this workflow:
 ### Example: `scratch_file_dir`
 
 1. find where it is set
-    - [lua/plugins/scratch.lua](/home/konkov/.config/nvim/lua/plugins/scratch.lua:1)
+    - [lua/plugins/scratch.lua](../../lua/plugins/scratch.lua)
 2. find who reads it
     - plugin source under `~/.local/share/nvim/lazy/scratch.nvim`
 3. inspect the code path
@@ -590,7 +590,7 @@ When testing a plugin, inspect these in order:
 
 ### Debugging exercise
 
-Add temporary tracing to [lua/plugins/scratch.lua](/home/konkov/.config/nvim/lua/plugins/scratch.lua:1):
+Add temporary tracing to [lua/plugins/scratch.lua](../../lua/plugins/scratch.lua):
 
 - print current filetype
 - print chosen scratch path
@@ -614,9 +614,9 @@ Do not read everything randomly.
 
 Read:
 
-- [lua/plugins/scratch.lua](/home/konkov/.config/nvim/lua/plugins/scratch.lua:1)
-- [lua/plugins/auto-save.lua](/home/konkov/.config/nvim/lua/plugins/auto-save.lua:1)
-- [lua/plugins/ui.lua](/home/konkov/.config/nvim/lua/plugins/ui.lua:1)
+- [lua/plugins/scratch.lua](../../lua/plugins/scratch.lua)
+- [lua/plugins/auto-save.lua](../../lua/plugins/auto-save.lua)
+- [lua/plugins/ui.lua](../../lua/plugins/ui.lua)
 
 Goal:
 
@@ -628,7 +628,7 @@ Goal:
 
 Read:
 
-- [lua/plugins/completion.lua](/home/konkov/.config/nvim/lua/plugins/completion.lua:1)
+- [lua/plugins/completion.lua](../../lua/plugins/completion.lua)
 
 Goal:
 
@@ -641,8 +641,8 @@ Goal:
 
 Read:
 
-- [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:1)
-- [lua/util/init.lua](/home/konkov/.config/nvim/lua/util/init.lua:1)
+- [lua/plugins/editor.lua](../../lua/plugins/editor.lua)
+- [lua/util/init.lua](../../lua/util/init.lua)
 
 Goal:
 
@@ -654,8 +654,8 @@ Goal:
 
 Read:
 
-- [lua/plugins/lsp.lua](/home/konkov/.config/nvim/lua/plugins/lsp.lua:1)
-- [lua/plugins/intellij-lsp.lua](/home/konkov/.config/nvim/lua/plugins/intellij-lsp.lua:1)
+- [lua/plugins/lsp.lua](../../lua/plugins/lsp.lua)
+- [lua/plugins/intellij-lsp.lua](../../lua/plugins/intellij-lsp.lua)
 
 Goal:
 
@@ -698,17 +698,17 @@ Repo-local plugin support usually has four layers:
 Examples:
 
 - Java runner/debug support:
-  [lua/plugins/lsp.lua](/home/konkov/.config/nvim/lua/plugins/lsp.lua:1),
-  [lua/util/java_launch.lua](/home/konkov/.config/nvim/lua/util/java_launch.lua:1),
-  [lua/util/java_debug.lua](/home/konkov/.config/nvim/lua/util/java_debug.lua:1)
+  [lua/plugins/lsp.lua](../../lua/plugins/lsp.lua),
+  [lua/util/java_launch.lua](../../lua/util/java_launch.lua),
+  [lua/util/java_debug.lua](../../lua/util/java_debug.lua)
 - Python venv support:
-  [lua/plugins/python-venv.lua](/home/konkov/.config/nvim/lua/plugins/python-venv.lua:1),
-  [lua/util/python_venv.lua](/home/konkov/.config/nvim/lua/util/python_venv.lua:1),
-  [docs/python/python-venv-behavior.md](/home/konkov/.config/nvim/docs/python/python-venv-behavior.md:1)
+  [lua/plugins/python-venv.lua](../../lua/plugins/python-venv.lua),
+  [lua/util/python_venv.lua](../../lua/util/python_venv.lua),
+  [docs/python/python-venv-behavior.md](../python/python-venv-behavior.md)
 - Neo-tree cwd support:
-  [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:1),
-  [lua/util/init.lua](/home/konkov/.config/nvim/lua/util/init.lua:1),
-  [docs/core/neo-tree-cwd-behavior.md](/home/konkov/.config/nvim/docs/core/neo-tree-cwd-behavior.md:1)
+  [lua/plugins/editor.lua](../../lua/plugins/editor.lua),
+  [lua/util/init.lua](../../lua/util/init.lua),
+  [docs/core/neo-tree-cwd-behavior.md](../core/neo-tree-cwd-behavior.md)
 
 When adding new support, ask:
 
@@ -990,7 +990,7 @@ Trace `global_scratch_dir` from:
 
 ### Exercise 3
 
-Pick one Telescope option from [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:1) and explain:
+Pick one Telescope option from [lua/plugins/editor.lua](../../lua/plugins/editor.lua) and explain:
 
 - what plugin owns it
 - what shape it has
@@ -1076,14 +1076,14 @@ For plugin config work, those are low-yield early topics.
 
 ## Good Reference Files In This Repo
 
-- [docs/core/plugin-map.md](/home/konkov/.config/nvim/docs/core/plugin-map.md:1)
-- [docs/core/crash-course.md](/home/konkov/.config/nvim/docs/core/crash-course.md:1)
-- [docs/core/root-detection-policy.md](/home/konkov/.config/nvim/docs/core/root-detection-policy.md:1)
-- [lua/util/init.lua](/home/konkov/.config/nvim/lua/util/init.lua:1)
-- [lua/plugins/scratch.lua](/home/konkov/.config/nvim/lua/plugins/scratch.lua:1)
-- [lua/plugins/completion.lua](/home/konkov/.config/nvim/lua/plugins/completion.lua:1)
-- [lua/plugins/editor.lua](/home/konkov/.config/nvim/lua/plugins/editor.lua:1)
-- [lua/plugins/lsp.lua](/home/konkov/.config/nvim/lua/plugins/lsp.lua:1)
+- [docs/core/plugin-map.md](../core/plugin-map.md)
+- [docs/core/crash-course.md](../core/crash-course.md)
+- [docs/core/root-detection-policy.md](../core/root-detection-policy.md)
+- [lua/util/init.lua](../../lua/util/init.lua)
+- [lua/plugins/scratch.lua](../../lua/plugins/scratch.lua)
+- [lua/plugins/completion.lua](../../lua/plugins/completion.lua)
+- [lua/plugins/editor.lua](../../lua/plugins/editor.lua)
+- [lua/plugins/lsp.lua](../../lua/plugins/lsp.lua)
 
 ---
 

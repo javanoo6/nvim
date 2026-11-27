@@ -15,7 +15,7 @@ to rewrite history.
 This Neovim setup keeps LazyGit config here:
 
 ```text
-/home/konkov/.config/nvim/lazygit/config.yml
+~/.config/nvim/lazygit/config.yml
 ```
 
 The config may define extra LazyGit commands, but restoring a deleted file can

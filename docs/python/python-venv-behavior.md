@@ -96,5 +96,5 @@ replacement aside and move `original` back to `<name>` before retrying.
 
 Relevant files:
 
-- [lua/plugins/python-venv.lua](/home/konkov/.config/nvim/lua/plugins/python-venv.lua:1)
-- [lua/util/python_venv.lua](/home/konkov/.config/nvim/lua/util/python_venv.lua:1)
+- [lua/plugins/python-venv.lua](../../lua/plugins/python-venv.lua)
+- [lua/util/python_venv.lua](../../lua/util/python_venv.lua)

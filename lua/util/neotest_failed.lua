@@ -2,7 +2,7 @@ local M = {}
 
 local scope = require("util.neotest_scope")
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 local path_sep = package.config:sub(1, 1)
 local warned_internal_client = false
 

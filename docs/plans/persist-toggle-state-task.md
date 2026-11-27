@@ -6,7 +6,7 @@ Status: implemented with `javanoo6/persist-toggle.nvim`. The original proposal f
 The registry integration and all 24 defaults live in `lua/util/preferences.lua`.
 The installed plugin supplies JSON persistence, reset commands, and reporting.
 Use `PersistToggle*` commands; see [the preference inventory](../core/preferences.md)
-and [session context](../core/session-context.md#persistent-preferences).
+and [session context](../core/context-editing.md#persistent-preferences).
 
 Plugin setup respects saved preferences. Editing options, diagnostics, hints,
 reference style, Neo-tree reveal, formatting, auto-save, session preferences,
