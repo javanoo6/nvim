@@ -18,6 +18,9 @@ return {
     -- Runtime auto-save/restore preferences are supplied during setup.
     args_allow_files_auto_save = true,
     auto_restore_last_session = false, -- Don't restore last session automatically when starting nvim without args
+    -- Each session keeps its own search/command history, registers and global marks.
+    -- Needs Neovim 0.11+; auto-session then disables the global ShaDa file.
+    save_and_restore_shada = true,
     git_use_branch_name = true,
     git_auto_restore_on_branch_change = true,
 
