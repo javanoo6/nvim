@@ -159,6 +159,9 @@ Part of [session context](session-context.md). IntelliJ LSP, Java scratch, neote
   resolve the nearest test from that original
   buffer/line instead of relying on Neotest's no-argument `run.run()`, because
   the summary split becomes current before the run starts.
+- Regular IntelliJ test runs use DAP with `noDebug = true`. The debugger's
+  initialization listener leaves the summary open for these runs, so the
+  `test_summary_on_run` preference controls whether it opens.
 - The Neotest summary window uses the repo-local opener in
   [lua/util/neotest_summary.lua](../../lua/util/neotest_summary.lua):
   it opens as a right-side vertical split sized to one third of the screen by

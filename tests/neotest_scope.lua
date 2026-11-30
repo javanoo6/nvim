@@ -233,8 +233,13 @@ local function run()
   package.loaded.dap = fake_dap
   package.loaded.dapui = { setup = function() end }
   require("util.debug_ui").setup()
-  fake_dap.listeners.before.event_initialized.close_test_summary()
-  equal(closed, 6, "DAP initialization closes summary for non-test debug entry points")
+  local close_on_debug = fake_dap.listeners.before.event_initialized.close_test_summary
+  close_on_debug({ config = { type = "intellij_jvm", noDebug = true } })
+  equal(closed, 5, "IntelliJ run-only DAP initialization keeps the summary open")
+  close_on_debug({ config = { type = "intellij_jvm", noDebug = false } })
+  equal(closed, 6, "IntelliJ debug DAP initialization closes the summary")
+  close_on_debug({ config = {} })
+  equal(closed, 7, "DAP initialization closes summary when noDebug is omitted")
   package.loaded.dap = dap_before
   package.loaded.dapui = debug_before
   package.loaded.neotest = nil

@@ -143,7 +143,10 @@ function M.setup()
   dap.listeners.after.event_stopped["default_debug_panel"] = function()
     vim.schedule(M.open)
   end
-  dap.listeners.before.event_initialized["close_test_summary"] = function()
+  dap.listeners.before.event_initialized["close_test_summary"] = function(session)
+    if session.config.noDebug == true then
+      return
+    end
     local neotest = package.loaded.neotest
     if neotest then
       neotest.summary.close()
