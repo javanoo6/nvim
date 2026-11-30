@@ -51,7 +51,7 @@ return {
         "-XX:HeapDumpPath=" .. vim.fn.expand("~/java_error_in_idea.hprof"),
         "--add-opens=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
         "--add-opens=java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED",
-        "-javaagent:/home/konkov/Downloads/jetbra/jetbra/ja-netfilter.jar=jetbrains",
+        "-javaagent:" .. vim.fn.stdpath("config") .. "/ja-netfilter/ja-netfilter.jar=jetbrains",
       },
     }
   end,
