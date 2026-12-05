@@ -19,7 +19,7 @@ Use an environment containing the dependency in `requirements.txt`, for example:
 ```sh
 uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py
 uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py --suite smoke
-uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py --suite core --suite navigation
+uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py --suite core --suite navigation --suite plugins
 uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py --case core-lint
 uv run --with-requirements tests/e2e/requirements.txt python tests/e2e/run.py --all --output /tmp/nvim-audit-new
 ```

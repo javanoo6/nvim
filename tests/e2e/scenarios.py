@@ -6,6 +6,7 @@ import os
 
 from navigation import CASES as NAVIGATION_CASES
 from languages import CASES as LANGUAGE_CASES
+from plugins_audit import CASES as PLUGINS_AUDIT_CASES
 
 
 def equal(actual, expected, label):
@@ -206,4 +207,5 @@ CASES = {
         "layout": {"comment": comment, "surround": surround, "marks": marks, "visual-word": visual_word},
         "navigation": NAVIGATION_CASES,
         "languages": LANGUAGE_CASES,
+        "plugins": PLUGINS_AUDIT_CASES,
 }
