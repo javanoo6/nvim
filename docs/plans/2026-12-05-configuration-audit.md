@@ -15,7 +15,8 @@ Baseline: Neovim `v0.12.6`, 96 locked plugins in `lazy-lock.json`, 28 plugins lo
   Compose, Kubernetes, etc.).
 - [x] **`nvim-treesitter/nvim-treesitter-context`** — Keeps the enclosing class/function/block header pinned at the top of the window; high value with
   `foldenable = false` (`lua/config/options.lua:81`). (`<leader>uc` toggle, `[C` jump.)
-- [ ] **`Wansmer/treesj`** — One-key Treesitter split/join for argument lists, arrays, structs, and blocks across Java, Go, Python, TS, and JSON.
+- [x] **`Wansmer/treesj`** — One-key Treesitter split/join for argument lists, arrays, structs, and blocks across Java, Go, Python, TS, and JSON. (`<leader>cj`
+  toggle, `<leader>cJ` recursive.)
 - [x] **`windwp/nvim-ts-autotag`** — Auto-closes and auto-renames HTML, JSX, TSX, Astro, and XML tags (parsers and `nvim-autopairs` are already present).
 - [x] **`brenoprata10/nvim-highlight-colors`** — Inline color previews for CSS, Astro, TSX, and hex colors in `lua/plugins/ui.lua`.
 - [x] **`stevearc/overseer.nvim`** *(optional)* — Async build and task runner for Maven, Gradle, Go, and Make with Trouble/quickfix integration. (`<leader>T*`

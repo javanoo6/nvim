@@ -503,7 +503,8 @@ coding.lua
   ├── yanky.nvim      ── yank history ring (p/P yanky-aware, <C-p>/<C-n> cycle)
                           <C-CR>/<leader>Hy open Telescope yank history
                           <C-A-CR> opens built-in ring history
-  └── nvim-ts-autotag ── auto-close & auto-rename HTML/JSX/TSX/Astro/XML tags
+  ├── nvim-ts-autotag ── auto-close & auto-rename HTML/JSX/TSX/Astro/XML tags
+  └── treesj          ── Treesitter split/join (<leader>cj toggle, <leader>cJ recursive)
 
 editor.lua
   └── better-escape.nvim  ── smarter <Esc> handling in insert mode

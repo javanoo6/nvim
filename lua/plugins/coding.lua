@@ -151,4 +151,30 @@ return {
     event = "InsertEnter",
     opts = {},
   },
+
+  -- One-key Treesitter split/join for blocks, argument lists, arrays, and structs
+  {
+    "Wansmer/treesj",
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    keys = {
+      {
+        "<leader>cj",
+        function()
+          require("treesj").toggle()
+        end,
+        desc = "Toggle split/join",
+      },
+      {
+        "<leader>cJ",
+        function()
+          require("treesj").toggle({ split = { recursive = true } })
+        end,
+        desc = "Toggle split/join (recursive)",
+      },
+    },
+    opts = {
+      use_default_keymaps = false,
+      max_join_length = 240,
+    },
+  },
 }

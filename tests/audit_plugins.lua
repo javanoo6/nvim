@@ -12,6 +12,7 @@ for _, name in ipairs({
   "nvim-treesitter",
   "nvim-treesitter-context",
   "overseer.nvim",
+  "treesj",
 }) do
   vim.opt.rtp:append(lazy_root .. name)
 end
@@ -91,6 +92,8 @@ local ok, err = xpcall(function()
   local coding_specs = require("plugins.coding")
   local autotag_spec = find_spec(coding_specs, "windwp/nvim-ts-autotag")
   check(autotag_spec and autotag_spec.event == "InsertEnter", "nvim-ts-autotag defers to InsertEnter")
+  local treesj_spec = find_spec(coding_specs, "Wansmer/treesj")
+  check(treesj_spec and treesj_spec.opts.use_default_keymaps == false and #treesj_spec.keys >= 2, "treesj lazy-loads on custom keys")
 
   local ts_specs = require("plugins.treesitter")
   local ts_to_spec = find_spec(ts_specs, "nvim-treesitter/nvim-treesitter-textobjects")
@@ -205,6 +208,22 @@ local ok, err = xpcall(function()
   check(vim.fn.maparg("<A-c>", "t", false, true).desc == "Hide terminal", "snacks terminal maps English <A-c>")
   check(vim.fn.maparg("<A-с>", "t", false, true).rhs == "<A-c>", "snacks terminal maps Russian <A-с>")
   term:close()
+
+  -- 9. treesj split/join runtime check (EN + RU).
+  local treesj = require("treesj")
+  treesj.setup(treesj_spec.opts)
+  for _, key in ipairs(treesj_spec.keys) do
+    vim.keymap.set("n", key[1], key[2], { desc = key.desc })
+  end
+  vim.cmd("enew!")
+  vim.bo.filetype = "lua"
+  vim.treesitter.start(0, "lua")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "local t = { a = 1, b = 2 }" })
+  vim.api.nvim_win_set_cursor(0, { 1, 13 })
+  press(" cj")
+  check(vim.api.nvim_buf_line_count(0) > 1, "English <leader>cj splits Lua table")
+  press(" со")
+  check(vim.api.nvim_buf_line_count(0) == 1, "Russian <leader>со joins Lua table")
 end, debug.traceback)
 
 if not ok then
