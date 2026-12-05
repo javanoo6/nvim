@@ -67,17 +67,9 @@
     "branch": "main",
     "commit": "4516612fe98ff56ae0415a259ff6361a89419b0a"
   },
-  "dressing.nvim": {
-    "branch": "master",
-    "commit": "2d7c2db2507fa3c4956142ee607431ddb2828639"
-  },
   "evergarden": {
     "branch": "main",
     "commit": "c8e5e7e67a36694e5d917b7065b26b59b8cb489f"
-  },
-  "fidget.nvim": {
-    "branch": "main",
-    "commit": "9e0201673e08e997e7cf52afca5565c70bd117f3"
   },
   "flash.nvim": {
     "branch": "main",

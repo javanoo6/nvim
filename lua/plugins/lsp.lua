@@ -16,11 +16,6 @@ return {
     dependencies = {
       "williamboman/mason.nvim",
       "williamboman/mason-lspconfig.nvim",
-      { "j-hui/fidget.nvim", opts = {
-        progress = {
-          poll_rate = false,
-        },
-      } },
       "hrsh7th/cmp-nvim-lsp",
       "antosha417/nvim-lsp-file-operations",
     },

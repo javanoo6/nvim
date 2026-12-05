@@ -279,7 +279,7 @@ return {
       "nvim-lua/plenary.nvim",
       "nvim-tree/nvim-web-devicons",
       "MunifTanjim/nui.nvim",
-      { "folke/snacks.nvim", opts = {} },
+      "folke/snacks.nvim",
       -- Window picker for choosing which window to open files in
       {
         "s1n7ax/nvim-window-picker",

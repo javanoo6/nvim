@@ -51,7 +51,6 @@ nvim-lspconfig  ─────────────────────�
   ├── cmp-nvim-lsp            ── exposes LSP completions to cmp
   ├── nvim-lsp-file-operations ── rename file → updates LSP imports
   │     └── neo-tree.nvim     ── (tree triggers file ops)
-  ├── fidget.nvim             ── LSP progress support (polling disabled locally)
   ├── Glance (glance.lua)     ── preview pane for gd / gR / gy / gI
   ├── actions-preview.nvim    ── code action picker; shows diff previews for edit-backed actions (<leader>ca, <A-CR>)
   ├── aerial.nvim             ── temporary left code outline (<leader>co)
@@ -266,7 +265,7 @@ ui.lua
   │                        <S-h>/<S-l> cycle buffers, <leader>b* manage buffers
   ├── indent-blankline.nvim  ── │ indent guides
   ├── nvim-notify       ── notification popups (replaces vim.notify)
-  ├── dressing.nvim     ── better vim.ui.select / vim.ui.input
+  ├── snacks.nvim       ── better vim.ui.select / vim.ui.input (and Neo-tree image preview)
   ├── which-key.nvim    ── key-binding popup (groups defined here)
   │                        Diffview close refreshes triggers through util/which_key_refresh.lua
   └── vim-illuminate    ── highlights references for symbol under cursor
@@ -674,7 +673,6 @@ lazy.nvim
 │   │   ├── mason-lspconfig.nvim
 │   │   └── mason-tool-installer.nvim
 │   ├── nvim-lspconfig
-│   │   ├── fidget.nvim
 │   │   └── nvim-lsp-file-operations → neo-tree
 │   ├── glance.nvim
 │   ├── actions-preview.nvim
@@ -701,7 +699,7 @@ lazy.nvim
 │   ├── bufferline.nvim
 │   ├── indent-blankline.nvim
 │   ├── nvim-notify ←── also used by noice
-│   ├── dressing.nvim
+│   ├── snacks.nvim (ui.input + picker.ui_select)
 │   ├── which-key.nvim
 │   ├── vim-illuminate
 │   └── noice.nvim → nui.nvim + nvim-notify

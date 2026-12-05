@@ -344,38 +344,40 @@ return {
     },
   },
 
-  -- Better UI
+  -- Better UI (vim.ui.input + vim.ui.select via snacks.nvim)
   {
-    "stevearc/dressing.nvim",
+    "folke/snacks.nvim",
     lazy = true,
     opts = {
-      select = {
-        get_config = function(opts)
-          if opts.prompt == "Ring history> " then
-            return {
-              telescope = {
-                layout_strategy = "horizontal",
-                layout_config = {
-                  width = 0.8,
-                  height = 0.7,
-                  preview_width = 0,
-                },
-                sorting_strategy = "ascending",
-              },
-            }
-          end
-        end,
+      input = { enabled = true },
+      picker = {
+        enabled = true,
+        ui_select = true,
+        win = {
+          input = {
+            keys = {
+              ["<c-о>"] = { "list_down", mode = { "i", "n" } },
+              ["<c-л>"] = { "list_up", mode = { "i", "n" } },
+            },
+          },
+          list = {
+            keys = {
+              ["<c-о>"] = "list_down",
+              ["<c-л>"] = "list_up",
+            },
+          },
+        },
       },
     },
     init = function()
       ---@diagnostic disable-next-line: duplicate-set-field
       vim.ui.select = function(...)
-        require("lazy").load({ plugins = { "dressing.nvim" } })
+        require("lazy").load({ plugins = { "snacks.nvim" } })
         return vim.ui.select(...)
       end
       ---@diagnostic disable-next-line: duplicate-set-field
       vim.ui.input = function(...)
-        require("lazy").load({ plugins = { "dressing.nvim" } })
+        require("lazy").load({ plugins = { "snacks.nvim" } })
         return vim.ui.input(...)
       end
     end,

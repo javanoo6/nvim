@@ -32,15 +32,15 @@ Baseline: Neovim `v0.12.6`, 96 locked plugins in `lazy-lock.json`, 28 plugins lo
 
 ## Archived or Redundant Plugins
 
-- [ ] Replace archived `stevearc/dressing.nvim` (`lua/plugins/ui.lua:349`) with `folke/snacks.nvim` (`snacks.input` / `snacks.picker`), which is already
+- [x] Replace archived `stevearc/dressing.nvim` (`lua/plugins/ui.lua:349`) with `folke/snacks.nvim` (`snacks.input` / `snacks.picker`), which is already
   installed in `lua/plugins/editor.lua:282`; optionally evaluate consolidating `nvim-notify`, `indent-blankline.nvim`, `lazygit.nvim`, and `toggleterm.nvim`
-  onto `snacks.nvim`.
+  onto `snacks.nvim`. (Replaced with `snacks.input` + `snacks.picker.ui_select` in `lua/plugins/ui.lua`.)
 - [ ] Replace unmaintained `ahmedkhalf/project.nvim` (`lua/plugins/projects.lua:6`) or consolidate it with the repo's custom `lua/util/frequent_roots.lua`.
-- [ ] Evaluate replacing `numToStr/Comment.nvim` (`lua/plugins/coding.lua:18`) with native Neovim `gc`/`gcc` + `folke/ts-comments.nvim` (keep `Comment.nvim`
-  only if `gb`/`gbc` block comments are actively used).
+- [x] Evaluate replacing `numToStr/Comment.nvim` (`lua/plugins/coding.lua:18`) with native Neovim `gc`/`gcc` + `folke/ts-comments.nvim` (keep `Comment.nvim`
+  only if `gb`/`gbc` block comments are actively used). (Kept `Comment.nvim`: block comments are needed.)
 - [ ] Evaluate Neovim 0.12's built-in `nvim.undotree` (`:packadd nvim.undotree`) against `mbbill/undotree` (`lua/plugins/undotree.lua:5`).
-- [ ] Check whether `j-hui/fidget.nvim` (`lua/plugins/lsp.lua:19-23`) is still needed since `progress.poll_rate = false` and `noice.nvim` also disables LSP
-  progress.
+- [x] Check whether `j-hui/fidget.nvim` (`lua/plugins/lsp.lua:19-23`) is still needed since `progress.poll_rate = false` and `noice.nvim` also disables LSP
+  progress. (Removed from `lua/plugins/lsp.lua`.)
 
 ## Runtime & Maintenance Improvements
 
