@@ -105,7 +105,6 @@ local function refresh_ui_styles()
       local u = require("util")
       u.apply_reference_style()
       u.apply_diagnostic_style()
-      u.apply_notify_style()
     end)
   )
 end

@@ -48,15 +48,6 @@ local function get_hl_attr(name, attr)
   end
 end
 
-local function first_hl_attr(groups, attr)
-  for _, group in ipairs(groups) do
-    local value = get_hl_attr(group, attr)
-    if value ~= nil then
-      return value
-    end
-  end
-end
-
 function M.apply_reference_style()
   local state = M.reference_style_state
   local bg = state.background and get_reference_background_color() or nil
@@ -76,16 +67,6 @@ function M.apply_diagnostic_style()
   vim.api.nvim_set_hl(0, "DiagnosticUnnecessary", {
     fg = comment_fg,
     strikethrough = true,
-  })
-end
-
-function M.apply_notify_style()
-  local bg = first_hl_attr({ "NormalFloat", "FloatBorder", "Normal" }, "bg")
-  local fg = first_hl_attr({ "NormalFloat", "Normal" }, "fg")
-
-  vim.api.nvim_set_hl(0, "NotifyBackground", {
-    bg = bg,
-    fg = fg,
   })
 end
 

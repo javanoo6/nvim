@@ -645,17 +645,11 @@ return {
         callback = function(event)
           focus.select(event.buf)
 
-          local function open_toggleterm()
-            local ok = pcall(vim.cmd, "ToggleTerm")
-            if ok then
-              return
-            end
-
-            require("lazy").load({ plugins = { "toggleterm.nvim" } })
-            vim.cmd("ToggleTerm")
+          local function open_terminal()
+            require("snacks").terminal.toggle()
           end
 
-          local function quit_lazygit_then_toggleterm()
+          local function quit_lazygit_then_terminal()
             local bufnr = vim.api.nvim_get_current_buf()
             local job_id = vim.b[bufnr].terminal_job_id
             local opened = false
@@ -666,7 +660,7 @@ return {
                 return
               end
               opened = true
-              vim.schedule(open_toggleterm)
+              vim.schedule(open_terminal)
             end
 
             if type(job_id) == "number" then
@@ -694,7 +688,7 @@ return {
           vim.keymap.set("t", "<esc>", "<esc>", { buffer = true, remap = false })
           -- Use <C-q> to exit terminal mode instead
           vim.keymap.set("t", "<C-q>", "<C-\\><C-n>", { buffer = true, desc = "Exit terminal mode" })
-          vim.keymap.set("t", "<A-a>", quit_lazygit_then_toggleterm, { buffer = true, desc = "Quit LazyGit, toggle terminal" })
+          vim.keymap.set("t", "<A-a>", quit_lazygit_then_terminal, { buffer = true, desc = "Quit LazyGit, toggle terminal" })
           vim.keymap.set("t", "<A-m>", function()
             vim.schedule(function()
               require("util.lazygit_open").open_diffview()

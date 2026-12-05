@@ -71,10 +71,19 @@ local ok, err = xpcall(function()
 
   local ui_specs = require("plugins.ui")
   check(find_spec(ui_specs, "stevearc/dressing.nvim") == nil, "dressing.nvim stays removed")
+  check(find_spec(ui_specs, "lukas-reineke/indent-blankline.nvim") == nil, "indent-blankline.nvim stays removed")
+  check(find_spec(ui_specs, "rcarriga/nvim-notify") == nil, "nvim-notify stays removed")
+  check(vim.uv.fs_stat(root .. "/lua/plugins/terminal.lua") == nil, "toggleterm.nvim spec stays removed")
   local snacks_spec = find_spec(ui_specs, "folke/snacks.nvim")
   check(
-    snacks_spec and snacks_spec.lazy == true and snacks_spec.opts.input.enabled and snacks_spec.opts.picker.ui_select,
-    "snacks owns ui.input and ui.select lazily"
+    snacks_spec
+      and snacks_spec.lazy == false
+      and snacks_spec.opts.indent.enabled
+      and snacks_spec.opts.notifier.enabled
+      and snacks_spec.opts.terminal.shell == "zsh"
+      and snacks_spec.opts.input.enabled
+      and snacks_spec.opts.picker.ui_select,
+    "snacks owns indent, notifier, terminal, ui.input, and ui.select"
   )
   local hicolors_spec = find_spec(ui_specs, "brenoprata10/nvim-highlight-colors")
   check(hicolors_spec and hicolors_spec.event == "LazyFile", "nvim-highlight-colors defers to LazyFile")
@@ -162,8 +171,11 @@ local ok, err = xpcall(function()
   end)
   check(task_status == "SUCCESS", "Overseer runs shell task to SUCCESS")
 
-  -- 8. snacks.nvim vim.ui.input and vim.ui.select replacement checks.
+  -- 8. snacks.nvim vim.ui.input, vim.ui.select, notifier, and terminal replacement checks.
   require("snacks").setup(snacks_spec.opts)
+  for _, key in ipairs(snacks_spec.keys) do
+    vim.keymap.set(key.mode or "n", key[1], key[2], { desc = key.desc })
+  end
   local input_val
   vim.ui.input({ prompt = "Rename: ", default = "foo" }, function(val)
     input_val = val
@@ -186,6 +198,13 @@ local ok, err = xpcall(function()
   picker:action("confirm")
   vim.wait(120)
   check(selected == "second", "snacks picker selects navigated item")
+
+  local term = require("snacks").terminal.toggle({ "sh", "-c", "sleep 5" })
+  vim.wait(120)
+  check(term and term:valid() and vim.bo[term.buf].filetype == "snacks_terminal", "snacks terminal opens floating terminal")
+  check(vim.fn.maparg("<A-c>", "t", false, true).desc == "Hide terminal", "snacks terminal maps English <A-c>")
+  check(vim.fn.maparg("<A-с>", "t", false, true).rhs == "<A-c>", "snacks terminal maps Russian <A-с>")
+  term:close()
 end, debug.traceback)
 
 if not ok then

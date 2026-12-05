@@ -266,9 +266,8 @@ ui.lua
   ├── lualine.nvim      ── statusline (mode, branch, visible diagnostic/diff labels, root basename, clock)
   ├── bufferline.nvim   ── buffer tabs, LSP diagnostics badges
   │                        <S-h>/<S-l> cycle buffers, <leader>b* manage buffers
-  ├── indent-blankline.nvim  ── │ indent guides
-  ├── nvim-notify       ── notification popups (replaces vim.notify)
-  ├── snacks.nvim       ── better vim.ui.select / vim.ui.input (and Neo-tree image preview)
+  ├── snacks.nvim       ── indent guides, notifications (<leader>uN), floating terminal (<A-a>/<A-c>),
+  │                        vim.ui.select / vim.ui.input, and Neo-tree image preview
   ├── which-key.nvim    ── key-binding popup (groups defined here)
   │                        Diffview close refreshes triggers through util/which_key_refresh.lua
   ├── vim-illuminate    ── highlights references for symbol under cursor
@@ -278,7 +277,7 @@ ui.lua
 
 noice.nvim  (noice.lua)
   ├── nui.nvim          ── UI components
-  └── nvim-notify       ── notification backend
+  └── snacks.nvim       ── notification backend
   Overrides: cmdline UI, messages, LSP markdown rendering
   Note: hover/signature disabled (conflicts with inlay hints)
 ```
@@ -559,8 +558,8 @@ util/frequent_roots.lua
                     legacy project/history JSON fields preserved as opaque data
                     <leader>hm manage manual dirs (add/remove/list)
 
-terminal.lua
-  toggleterm.nvim  ── floating terminal, <A-a> toggle, <A-c> hide
+snacks.nvim (ui.lua)
+  snacks.terminal  ── floating terminal, <A-a> toggle, <A-c> hide
 
 overseer.lua
   overseer.nvim    ── async build/task runner (<leader>Tr run, <leader>Tt toggle, <leader>Ta action, <leader>Ts shell)

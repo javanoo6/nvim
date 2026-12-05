@@ -185,17 +185,22 @@ inside its popup input loop; retain the native layout option.
 
 ## Java discovery and result overrides
 
-- **Owners:** `lua/neotest-java/core/{file_checker,root_finder,result_builder}.lua`.
+- **Owners:** `lua/neotest-java/core/{file_checker,root_finder}.lua`.
   Repo runtimepath must precede the installed neotest-java modules.
+  (`lua/neotest-java/core/result_builder.lua` was pruned on 2026-12-05 after
+  verifying upstream `matching_test_id` passes the single and mixed
+  parameterized invocation, cleanup, and abnormal-exit checks in
+  `tests/compatibility.lua`.)
 - **Dependencies:** neotest-java `Path` and `JunitResult` models,
   injectable report reader/scanner/remover contracts, Neotest Tree IDs/iteration,
   and the DAP termination event in the run context.
 - **Failures:** construction-time cwd rejects legitimate test files; plain Git
-  roots are treated as runnable Java projects; one parameterized invocation
-  fails to map back to the discovered method node.
-- **Check:** compatibility suite verifies local module ownership, valid test/main
-  paths and class patterns, Git-only/Maven/Gradle roots, actual JunitResult
-  objects, single/mixed parameterized outcomes, report cleanup, and abnormal exits.
+  roots are treated as runnable Java projects.
+- **Check:** compatibility suite verifies local module ownership for
+  `file_checker` and `root_finder`, upstream ownership for `result_builder`,
+  valid test/main paths and class patterns, Git-only/Maven/Gradle roots, actual
+  JunitResult objects, single/mixed parameterized outcomes, report cleanup, and
+  abnormal exits.
 - **Manual smoke:** real Maven/Gradle nearest/file/package tests and Neotest DAP,
   with passing/failing parameterized cases. See `docs/java/java-test-workflow.md`.
 - **Remove when:** each upstream module independently passes the same reproduction

@@ -291,65 +291,62 @@ return {
     end,
   },
 
-  -- Indent guides
+  -- Snacks: indent guides, notifications, floating terminal, vim.ui.input / vim.ui.select
   {
-    "lukas-reineke/indent-blankline.nvim",
-    event = "LazyFile",
-    opts = {
-      indent = {
-        char = "│",
-        tab_char = "│",
-      },
-      scope = { enabled = false },
-      exclude = {
-        filetypes = {
-          "help",
-          "lazy",
-          "mason",
-          "notify",
-        },
-      },
-    },
-    config = function(_, opts)
-      local hooks = require("ibl.hooks")
-
-      hooks.register(hooks.type.WHITESPACE, hooks.builtin.hide_first_space_indent_level)
-      hooks.register(hooks.type.WHITESPACE, hooks.builtin.hide_first_tab_indent_level)
-
-      require("ibl").setup(opts)
-    end,
-    main = "ibl",
-  },
-
-  -- Notifications
-  {
-    "rcarriga/nvim-notify",
+    "folke/snacks.nvim",
+    priority = 1000,
+    lazy = false,
     keys = {
       {
         "<leader>uN",
         function()
-          require("notify").dismiss({ silent = true, pending = true })
+          require("snacks").notifier.hide()
         end,
         desc = "Dismiss all notifications",
       },
+      {
+        "<A-a>",
+        function()
+          require("snacks").terminal.toggle()
+        end,
+        desc = "Toggle terminal",
+        mode = { "n", "t" },
+      },
     },
     opts = {
-      timeout = 3000,
-      background_colour = "NotifyBackground",
-      max_height = function()
-        return math.floor(vim.o.lines * 0.75)
-      end,
-      max_width = function()
-        return math.floor(vim.o.columns * 0.75)
-      end,
-    },
-  },
-
-  -- Better UI (vim.ui.input + vim.ui.select via snacks.nvim)
-  {
-    "folke/snacks.nvim",
-    lazy = true,
-    opts = {
+      indent = {
+        enabled = true,
+        indent = {
+          char = "│",
+        },
+        animate = { enabled = false },
+        scope = { enabled = false },
+        filter = function(buf)
+          local excluded = { help = true, lazy = true, mason = true, notify = true, snacks_notif = true }
+          return vim.g.snacks_indent ~= false
+            and vim.b[buf].snacks_indent ~= false
+            and vim.bo[buf].buftype == ""
+            and not excluded[vim.bo[buf].filetype]
+        end,
+      },
+      notifier = {
+        enabled = true,
+        timeout = 3000,
+      },
+      terminal = {
+        shell = "zsh",
+        win = {
+          position = "float",
+          border = "rounded",
+          wo = {
+            number = false,
+            relativenumber = false,
+          },
+          keys = {
+            hide_alt_c = { "<A-c>", "hide", mode = "t", desc = "Hide terminal" },
+          },
+        },
+      },
       input = { enabled = true },
       picker = {
         enabled = true,
@@ -370,18 +367,6 @@ return {
         },
       },
     },
-    init = function()
-      ---@diagnostic disable-next-line: duplicate-set-field
-      vim.ui.select = function(...)
-        require("lazy").load({ plugins = { "snacks.nvim" } })
-        return vim.ui.select(...)
-      end
-      ---@diagnostic disable-next-line: duplicate-set-field
-      vim.ui.input = function(...)
-        require("lazy").load({ plugins = { "snacks.nvim" } })
-        return vim.ui.input(...)
-      end
-    end,
   },
 
   -- Highlight word under cursor and all its occurrences

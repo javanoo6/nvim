@@ -377,7 +377,7 @@ local function run()
   equal(builder.build_results(rspec, { code = 1 }, jt)[method_id].status, "failed", "Mixed parameterized outcomes aggregate failure")
   equal(removed, 2, "Report cleanup retained")
   equal(builder.build_results(rspec, { code = 2, output = large }, jt)[method_id].status, "failed", "Unexpected test exit maps to failure")
-  for _, module in ipairs({ "file_checker", "root_finder", "result_builder" }) do
+  for _, module in ipairs({ "file_checker", "root_finder" }) do
     local value = require("neotest-java.core." .. module)
     local fn = type(value) == "function" and value or value.find_root
     equal(
@@ -386,6 +386,11 @@ local function run()
       "Java override wins module lookup: " .. module
     )
   end
+  equal(
+    debug.getinfo(require("neotest-java.core.result_builder"), "S").source:find(repo .. "/lua/neotest-java/", 1, true),
+    nil,
+    "Upstream neotest-java result_builder owns result mapping"
+  )
 
   -- IntelliJ internal APIs needed by factory, scoped workspace actions, tests,
   -- templates, and DAP integration. This is not a real Java launch/debug run.

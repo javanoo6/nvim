@@ -37,7 +37,8 @@ Baseline: Neovim `v0.12.6`, 96 locked plugins in `lazy-lock.json`, 28 plugins lo
 
 - [x] Replace archived `stevearc/dressing.nvim` (`lua/plugins/ui.lua:349`) with `folke/snacks.nvim` (`snacks.input` / `snacks.picker`), which is already
   installed in `lua/plugins/editor.lua:282`; optionally evaluate consolidating `nvim-notify`, `indent-blankline.nvim`, `lazygit.nvim`, and `toggleterm.nvim`
-  onto `snacks.nvim`. (Replaced with `snacks.input` + `snacks.picker.ui_select` in `lua/plugins/ui.lua`.)
+  onto `snacks.nvim`. (Consolidated `dressing.nvim`, `nvim-notify`, `indent-blankline.nvim`, and `toggleterm.nvim` onto `snacks.nvim`; kept `lazygit.nvim`
+  for custom focus/layout/config helpers.)
 - [x] Replace unmaintained `ahmedkhalf/project.nvim` (`lua/plugins/projects.lua:6`) or consolidate it with the repo's custom `lua/util/frequent_roots.lua`. (
   Kept
   both: `project.nvim` + manual dirs cover non-Git directories too.)
@@ -54,7 +55,7 @@ Baseline: Neovim `v0.12.6`, 96 locked plugins in `lazy-lock.json`, 28 plugins lo
   `ColorScheme`, `VimEnter`, `UIEnter`, `VeryLazy`, and `vim.schedule`.
 - [x] Avoid synchronous `vim.fn.system({ "zsh", "-lc", ... })` in `ruby_rubocop_available` (`lua/plugins/formatting.lua:62`), which can stall the UI on cold RVM
   startup.
-- [ ] Test and prune compatibility patch removal candidates tracked in `docs/core/compatibility-patches.md` (starting with
-  `lua/neotest-java/core/result_builder.lua`).
+- [x] Test and prune compatibility patch removal candidates tracked in `docs/core/compatibility-patches.md` (starting with
+  `lua/neotest-java/core/result_builder.lua`). (Pruned `lua/neotest-java/core/result_builder.lua`; `file_checker.lua` and `root_finder.lua` still needed.)
 - [ ] *(Optional modernization)* Consider migrating from `nvim-cmp` (8 `cmp-*` plugins + `lspkind` + `cmp-buffer` monkey-patch) to `saghen/blink.cmp` if you
   want faster Rust fuzzy matching and less completion glue.
