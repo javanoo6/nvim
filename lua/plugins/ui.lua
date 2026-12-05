@@ -401,4 +401,14 @@ return {
       require("illuminate").configure(opts)
     end,
   },
+
+  -- Inline hex / CSS / Tailwind color previews
+  {
+    "brenoprata10/nvim-highlight-colors",
+    event = "LazyFile",
+    opts = {
+      render = "background",
+      enable_tailwind = true,
+    },
+  },
 }

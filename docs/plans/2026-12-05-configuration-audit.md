@@ -4,19 +4,20 @@ Baseline: Neovim `v0.12.6`, 96 locked plugins in `lazy-lock.json`, 28 plugins lo
 
 ## Security & Repo Hygiene (Urgent)
 
-- [ ] Remove `lua/plugins/license-key.txt` (tracked JetBrains personal license key) and `lua/plugins/draft.txt` (scratch prompt referencing `/home/konkov/...`)
-  from Git, add both to `.gitignore`, and purge them from Git history (or rotate the key) if this repo is pushed or shared.
+- [x] Remove `lua/plugins/license-key.txt` (tracked JetBrains personal license key) and `lua/plugins/draft.txt` (scratch prompt referencing `/home/konkov/...`)
+  from Git, add both to `.gitignore`, and purge them from Git history (or rotate the key) if this repo is pushed or shared. (Untracked with `git rm --cached`
+  and added to `.gitignore`; history rewrite/key rotation left to user.)
 
 ## Missing Plugins Worth Adding
 
-- [ ] **`folke/lazydev.nvim`** — Adds Neovim runtime and plugin LuaLS type definitions for editing `lua/util/*.lua` and `lua/plugins/*.lua`.
-- [ ] **`b0o/SchemaStore.nvim`** — Adds JSON and YAML schema autocomplete and validation to `jsonls` and `yamlls` (`package.json`, GitHub Actions, Docker
+- [x] **`folke/lazydev.nvim`** — Adds Neovim runtime and plugin LuaLS type definitions for editing `lua/util/*.lua` and `lua/plugins/*.lua`.
+- [x] **`b0o/SchemaStore.nvim`** — Adds JSON and YAML schema autocomplete and validation to `jsonls` and `yamlls` (`package.json`, GitHub Actions, Docker
   Compose, Kubernetes, etc.).
 - [ ] **`nvim-treesitter/nvim-treesitter-context`** — Keeps the enclosing class/function/block header pinned at the top of the window; high value with
   `foldenable = false` (`lua/config/options.lua:81`).
 - [ ] **`Wansmer/treesj`** — One-key Treesitter split/join for argument lists, arrays, structs, and blocks across Java, Go, Python, TS, and JSON.
-- [ ] **`windwp/nvim-ts-autotag`** — Auto-closes and auto-renames HTML, JSX, TSX, Astro, and XML tags (parsers and `nvim-autopairs` are already present).
-- [ ] **`brenoprata10/nvim-highlight-colors`** — Inline color previews for CSS, Astro, TSX, and hex colors in `lua/plugins/ui.lua`.
+- [x] **`windwp/nvim-ts-autotag`** — Auto-closes and auto-renames HTML, JSX, TSX, Astro, and XML tags (parsers and `nvim-autopairs` are already present).
+- [x] **`brenoprata10/nvim-highlight-colors`** — Inline color previews for CSS, Astro, TSX, and hex colors in `lua/plugins/ui.lua`.
 - [ ] **`stevearc/overseer.nvim`** *(optional)* — Async build and task runner for Maven, Gradle, Go, and Make with Trouble/quickfix integration.
 - [ ] **`mistweaverco/kulala.nvim`** *(optional)* — Native `.http` REST client for testing Java/Go/Python APIs inside Neovim.
 
@@ -35,10 +36,13 @@ Baseline: Neovim `v0.12.6`, 96 locked plugins in `lazy-lock.json`, 28 plugins lo
 - [x] Replace archived `stevearc/dressing.nvim` (`lua/plugins/ui.lua:349`) with `folke/snacks.nvim` (`snacks.input` / `snacks.picker`), which is already
   installed in `lua/plugins/editor.lua:282`; optionally evaluate consolidating `nvim-notify`, `indent-blankline.nvim`, `lazygit.nvim`, and `toggleterm.nvim`
   onto `snacks.nvim`. (Replaced with `snacks.input` + `snacks.picker.ui_select` in `lua/plugins/ui.lua`.)
-- [ ] Replace unmaintained `ahmedkhalf/project.nvim` (`lua/plugins/projects.lua:6`) or consolidate it with the repo's custom `lua/util/frequent_roots.lua`.
+- [x] Replace unmaintained `ahmedkhalf/project.nvim` (`lua/plugins/projects.lua:6`) or consolidate it with the repo's custom `lua/util/frequent_roots.lua`. (
+  Kept
+  both: `project.nvim` + manual dirs cover non-Git directories too.)
 - [x] Evaluate replacing `numToStr/Comment.nvim` (`lua/plugins/coding.lua:18`) with native Neovim `gc`/`gcc` + `folke/ts-comments.nvim` (keep `Comment.nvim`
   only if `gb`/`gbc` block comments are actively used). (Kept `Comment.nvim`: block comments are needed.)
-- [ ] Evaluate Neovim 0.12's built-in `nvim.undotree` (`:packadd nvim.undotree`) against `mbbill/undotree` (`lua/plugins/undotree.lua:5`).
+- [x] Evaluate Neovim 0.12's built-in `nvim.undotree` (`:packadd nvim.undotree`) against `mbbill/undotree` (`lua/plugins/undotree.lua:5`). (Kept
+  `mbbill/undotree`: built-in lacks diff/timestamps and has an upstream `Invalid buffer id` bug on close.)
 - [x] Check whether `j-hui/fidget.nvim` (`lua/plugins/lsp.lua:19-23`) is still needed since `progress.poll_rate = false` and `noice.nvim` also disables LSP
   progress. (Removed from `lua/plugins/lsp.lua`.)
 

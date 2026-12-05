@@ -1,6 +1,0 @@
- 1. Read /home/konkov/.config/nvim/lua/plugins/intellij-lsp.lua. Identify which IntelliJ language server the plugin launches and how the existing network filter is configured.
-  2. Use the Neovim MCP connection to run :IntellijLspLicence activate in the running instance. If it opens an input prompt, use code from
-     /home/konkov/.config/nvim/lua/plugins/license-key.txt as is.
-  3. Check the activation result in :messages and the language-server log. Use the existing network configuration for connectivity and preserve normal JetBrains license validation.
-  4. Open a Java file in the configured project, confirm that the IntelliJ LSP client attaches, and verify that hover or go-to-definition returns a result.
-  5. If activation or attachment fails, report the exact error and which step failed. Check whether the network filter blocks a required connection before changing configuration. Keep the activation code out of logs and your response.

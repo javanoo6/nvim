@@ -144,4 +144,11 @@ return {
       require("cmp").event:on("confirm_done", cmp_autopairs.on_confirm_done())
     end,
   },
+
+  -- Auto-close and auto-rename HTML/JSX/TSX/Astro/XML tags
+  {
+    "windwp/nvim-ts-autotag",
+    event = "InsertEnter",
+    opts = {},
+  },
 }

@@ -48,6 +48,8 @@ mason.nvim  ──────────────────────�
                                     delve, LSP servers
 
 nvim-lspconfig  ─────────────────────────────────── LSP config (lsp.lua)
+  ├── lazydev.nvim            ── on-demand Neovim/plugin LuaLS types (ft=lua)
+  ├── SchemaStore.nvim        ── JSON/YAML schemas for jsonls and yamlls
   ├── cmp-nvim-lsp            ── exposes LSP completions to cmp
   ├── nvim-lsp-file-operations ── rename file → updates LSP imports
   │     └── neo-tree.nvim     ── (tree triggers file ops)
@@ -268,9 +270,10 @@ ui.lua
   ├── snacks.nvim       ── better vim.ui.select / vim.ui.input (and Neo-tree image preview)
   ├── which-key.nvim    ── key-binding popup (groups defined here)
   │                        Diffview close refreshes triggers through util/which_key_refresh.lua
-  └── vim-illuminate    ── highlights references for symbol under cursor
+  ├── vim-illuminate    ── highlights references for symbol under cursor
                            Reference style is managed in util/init.lua and
                            reapplied from autocmds.lua
+  └── nvim-highlight-colors ── inline hex / CSS / Tailwind color previews
 
 noice.nvim  (noice.lua)
   ├── nui.nvim          ── UI components
@@ -497,9 +500,10 @@ coding.lua
   ├── mini.ai         ── block/tag/quote/bracket objects + next/previous variants
   │                      direct af/if/ac/ic belong to nvim-treesitter-textobjects
   │                      f/c specs retain anf/alf/inf/ilf and class equivalents
-  └── yanky.nvim      ── yank history ring (p/P yanky-aware, <C-p>/<C-n> cycle)
+  ├── yanky.nvim      ── yank history ring (p/P yanky-aware, <C-p>/<C-n> cycle)
                           <C-CR>/<leader>Hy open Telescope yank history
                           <C-A-CR> opens built-in ring history
+  └── nvim-ts-autotag ── auto-close & auto-rename HTML/JSX/TSX/Astro/XML tags
 
 editor.lua
   └── better-escape.nvim  ── smarter <Esc> handling in insert mode

@@ -224,17 +224,10 @@ return {
           client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua or {}, {
             runtime = {
               version = "LuaJIT",
-              path = {
-                "lua/?.lua",
-                "lua/?/init.lua",
-              },
-            },
-            diagnostics = {
-              globals = { "vim" },
             },
             workspace = {
               checkThirdParty = false,
-              library = vim.list_extend({ vim.env.VIMRUNTIME }, vim.api.nvim_get_runtime_file("lua", true)),
+              library = { vim.env.VIMRUNTIME },
             },
             telemetry = {
               enable = false,
@@ -255,6 +248,30 @@ return {
           Lua = {},
         },
       })
+
+      local ok_schemastore, schemastore = pcall(require, "schemastore")
+      if ok_schemastore then
+        vim.lsp.config("jsonls", {
+          settings = {
+            json = {
+              schemas = schemastore.json.schemas(),
+              validate = { enable = true },
+            },
+          },
+        })
+
+        vim.lsp.config("yamlls", {
+          settings = {
+            yaml = {
+              schemaStore = {
+                enable = false,
+                url = "",
+              },
+              schemas = schemastore.yaml.schemas(),
+            },
+          },
+        })
+      end
 
       local servers = {
         "astro",
@@ -470,5 +487,22 @@ return {
       require("util.preferences").apply("inline_diagnostics")
       vim.diagnostic.config({ virtual_text = false })
     end,
+  },
+
+  -- Faster, on-demand Neovim/plugin LuaLS types
+  {
+    "folke/lazydev.nvim",
+    ft = "lua",
+    opts = {
+      library = {
+        { path = "${3rd}/luv/library", words = { "vim%.uv" } },
+      },
+    },
+  },
+
+  -- JSON / YAML schemas for jsonls and yamlls
+  {
+    "b0o/SchemaStore.nvim",
+    lazy = true,
   },
 }
