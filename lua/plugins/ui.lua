@@ -73,6 +73,7 @@ return {
         { "<leader>s", group = "search" },
         { "<leader>S", group = "sessions" },
         { "<leader>t", group = "test" },
+        { "<leader>T", group = "tasks" },
         { "<leader>u", group = "ui" },
         { "<leader>w", group = "windows" },
         { "<leader>x", group = "diagnostics" },

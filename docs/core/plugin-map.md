@@ -155,7 +155,8 @@ nvim-treesitter  (treesitter.lua)  — highlight, indent, incremental selection
   │                                  aa/ia (param), al/il (loop), ai/ii (cond)
   │                                  Keymaps live in config/keymaps.lua
   │                                  Markdown/YAML keep stock indentexpr
-  └── rainbow-delimiters.nvim      — colorized bracket pairs
+  ├── rainbow-delimiters.nvim      — colorized bracket pairs
+  └── nvim-treesitter-context      — sticky enclosing class/function header (<leader>uc toggle, [C jump)
 
 nvim-treehopper  (motion.lua)
   └── nvim-treesitter              — `m` in v/o to pick treesitter node
@@ -560,6 +561,9 @@ util/frequent_roots.lua
 
 terminal.lua
   toggleterm.nvim  ── floating terminal, <A-a> toggle, <A-c> hide
+
+overseer.lua
+  overseer.nvim    ── async build/task runner (<leader>Tr run, <leader>Tt toggle, <leader>Ta action, <leader>Ts shell)
 ```
 
 ---
@@ -795,6 +799,7 @@ lazy.nvim
 | `<leader>s`       | search         | telescope, todo-comments                                                                               |
 | `<leader>S`       | sessions       | auto-session                                                                                           |
 | `<leader>t`       | test/theme     | neotest (theme picker is <leader>ut)                                                                   |
+| `<leader>T`       | tasks          | overseer.nvim                                                                                          |
 | `<leader>u`       | ui             | toggles (spell, wrap, numbers, fold, diagnostics, inlay hints, reference style, live hunks, auto-save) |
 | `<leader>w`       | windows        | splits                                                                                                 |
 | `<leader>x`       | diagnostics    | trouble                                                                                                |

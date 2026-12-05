@@ -129,4 +129,26 @@ return {
     event = "FileType",
     dependencies = "nvim-treesitter/nvim-treesitter",
   },
+
+  -- Sticky enclosing class/function/block context header
+  {
+    "nvim-treesitter/nvim-treesitter-context",
+    event = "LazyFile",
+    dependencies = "nvim-treesitter/nvim-treesitter",
+    opts = {
+      max_lines = 3,
+      multiline_threshold = 1,
+      trim_scope = "outer",
+    },
+    keys = {
+      { "<leader>uc", "<cmd>TSContext toggle<cr>", desc = "Toggle Treesitter context" },
+      {
+        "[C",
+        function()
+          require("treesitter-context").go_to_context(vim.v.count1)
+        end,
+        desc = "Go to enclosing context",
+      },
+    },
+  },
 }
