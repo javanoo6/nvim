@@ -37,6 +37,7 @@ check-config: check-compatibility
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/gotestsum_build.lua
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/markdown_images.lua
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/markdown_mermaid.lua
+	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/audit_plugins.lua
 
 check-compatibility:
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/persist_preferences.lua

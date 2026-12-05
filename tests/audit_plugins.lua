@@ -1,0 +1,197 @@
+-- Regression checks for newly added plugins, snacks UI replacement, and lazy-load contracts.
+local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
+vim.opt.rtp:prepend(root)
+local lazy_root = vim.fn.stdpath("data") .. "/lazy/"
+for _, name in ipairs({
+  "which-key.nvim",
+  "snacks.nvim",
+  "lazydev.nvim",
+  "SchemaStore.nvim",
+  "nvim-ts-autotag",
+  "nvim-highlight-colors",
+  "nvim-treesitter",
+  "nvim-treesitter-context",
+  "overseer.nvim",
+}) do
+  vim.opt.rtp:append(lazy_root .. name)
+end
+
+vim.g.mapleader = " "
+vim.notify = function() end
+require("util.input").setup()
+
+local checks = 0
+local function check(condition, message)
+  assert(condition, message)
+  checks = checks + 1
+end
+
+local function find_spec(specs, repo)
+  for _, spec in ipairs(specs) do
+    if spec[1] == repo then
+      return spec
+    end
+  end
+end
+
+local function press(keys)
+  vim.api.nvim_feedkeys(vim.keycode(keys), "mtx", false)
+  vim.wait(80, function()
+    return false
+  end)
+end
+
+local ok, err = xpcall(function()
+  -- 1. Static spec and lazy-loading regression guards.
+  local intellij_spec = require("plugins.intellij-lsp")
+  check(intellij_spec.dependencies == nil, "intellij-lsp does not eagerly depend on dap or file-operations")
+
+  local editor_specs = require("plugins.editor")
+  local lfo_spec = find_spec(editor_specs, "antosha417/nvim-lsp-file-operations")
+  check(lfo_spec and lfo_spec.lazy == true, "nvim-lsp-file-operations stays lazy")
+  check(not vim.tbl_contains(lfo_spec.dependencies or {}, "nvim-neo-tree/neo-tree.nvim"), "lsp-file-operations does not pull neo-tree")
+
+  local mason_specs = require("plugins.mason")
+  local mti_spec = find_spec(mason_specs, "WhoIsSethDaniel/mason-tool-installer.nvim")
+  check(mti_spec and mti_spec.event == "VeryLazy", "mason-tool-installer defers to VeryLazy")
+
+  local projects_spec = find_spec(require("plugins.projects"), "ahmedkhalf/project.nvim")
+  check(
+    projects_spec and projects_spec.event == "VeryLazy" and projects_spec.dependencies == nil,
+    "project.nvim defers without pulling telescope"
+  )
+
+  local lsp_specs = require("plugins.lsp")
+  check(lsp_specs[1][1] == "neovim/nvim-lspconfig", "nvim-lspconfig stays first spec in plugins.lsp")
+  check(not vim.tbl_contains(lsp_specs[1].dependencies or {}, "j-hui/fidget.nvim"), "fidget.nvim stays removed")
+  local lazydev_spec = find_spec(lsp_specs, "folke/lazydev.nvim")
+  check(lazydev_spec and lazydev_spec.ft == "lua", "lazydev.nvim lazy-loads on lua")
+  local schemastore_spec = find_spec(lsp_specs, "b0o/SchemaStore.nvim")
+  check(schemastore_spec and schemastore_spec.lazy == true, "SchemaStore.nvim stays lazy")
+
+  local ui_specs = require("plugins.ui")
+  check(find_spec(ui_specs, "stevearc/dressing.nvim") == nil, "dressing.nvim stays removed")
+  local snacks_spec = find_spec(ui_specs, "folke/snacks.nvim")
+  check(
+    snacks_spec and snacks_spec.lazy == true and snacks_spec.opts.input.enabled and snacks_spec.opts.picker.ui_select,
+    "snacks owns ui.input and ui.select lazily"
+  )
+  local hicolors_spec = find_spec(ui_specs, "brenoprata10/nvim-highlight-colors")
+  check(hicolors_spec and hicolors_spec.event == "LazyFile", "nvim-highlight-colors defers to LazyFile")
+
+  local coding_specs = require("plugins.coding")
+  local autotag_spec = find_spec(coding_specs, "windwp/nvim-ts-autotag")
+  check(autotag_spec and autotag_spec.event == "InsertEnter", "nvim-ts-autotag defers to InsertEnter")
+
+  local ts_specs = require("plugins.treesitter")
+  local ts_to_spec = find_spec(ts_specs, "nvim-treesitter/nvim-treesitter-textobjects")
+  check(ts_to_spec and ts_to_spec.event == "LazyFile", "nvim-treesitter-textobjects defers to LazyFile")
+  local ts_ctx_spec = find_spec(ts_specs, "nvim-treesitter/nvim-treesitter-context")
+  check(ts_ctx_spec and ts_ctx_spec.event == "LazyFile", "nvim-treesitter-context defers to LazyFile")
+
+  local overseer_spec = require("plugins.overseer")
+  check(overseer_spec[1] == "stevearc/overseer.nvim" and #overseer_spec.keys >= 4, "overseer.nvim spec defines task keymaps")
+
+  -- 2. SchemaStore.nvim runtime check.
+  local schemastore = require("schemastore")
+  check(#schemastore.json.schemas() > 100, "SchemaStore provides JSON schemas")
+  check(vim.tbl_count(schemastore.yaml.schemas()) > 100, "SchemaStore provides YAML schemas")
+
+  -- 3. lazydev.nvim runtime setup check.
+  require("lazydev").setup(lazydev_spec.opts)
+  check(package.loaded.lazydev ~= nil, "lazydev.nvim sets up cleanly")
+
+  -- 4. nvim-highlight-colors runtime highlight check.
+  local hicolors = require("nvim-highlight-colors")
+  hicolors.setup(hicolors_spec.opts)
+  vim.cmd("enew")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'local green = "#98c379"', 'local red = "#e06c75"' })
+  hicolors.turnOn()
+  vim.wait(80)
+  local hc_ns = vim.api.nvim_get_namespaces()["nvim-highlight-colors"]
+  local marks = hc_ns and vim.api.nvim_buf_get_extmarks(0, hc_ns, 0, -1, {}) or {}
+  check(#marks >= 2, "nvim-highlight-colors renders hex swatches")
+
+  -- 5. nvim-ts-autotag runtime auto-close check.
+  require("nvim-ts-autotag").setup(autotag_spec.opts)
+  vim.cmd("enew!")
+  vim.bo.filetype = "html"
+  vim.treesitter.start(0, "html")
+  vim.api.nvim_feedkeys("i<div>" .. vim.keycode("<Esc>"), "tx", false)
+  vim.wait(100)
+  check(vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] == "<div></div>", "nvim-ts-autotag closes HTML tags")
+
+  -- 6. Register which-key + plugin keys to verify English and Russian layout triggers.
+  vim.keymap.set("n", " ", "<Nop>")
+  local wk_spec = find_spec(ui_specs, "folke/which-key.nvim")
+  wk_spec.config(nil, wk_spec.opts)
+
+  vim.cmd("runtime plugin/treesitter-context.lua")
+  local ts_ctx = require("treesitter-context")
+  ts_ctx.setup(ts_ctx_spec.opts)
+  for _, key in ipairs(ts_ctx_spec.keys) do
+    vim.keymap.set("n", key[1], key[2], { desc = key.desc })
+  end
+  local ctx_before = ts_ctx.enabled()
+  press(" uc")
+  check(ts_ctx.enabled() ~= ctx_before, "English <leader>uc toggles treesitter-context")
+  press(" гс")
+  check(ts_ctx.enabled() == ctx_before, "Russian <leader>гс toggles treesitter-context")
+
+  -- 7. overseer.nvim runtime toggle (EN + RU) and task execution check.
+  local overseer = require("overseer")
+  overseer.setup(overseer_spec.opts)
+  for _, key in ipairs(overseer_spec.keys) do
+    vim.keymap.set("n", key[1], key[2], { desc = key.desc })
+  end
+  vim.cmd("enew!")
+  vim.bo.filetype = "lua"
+  press(" Tt")
+  check(vim.bo.filetype == "OverseerList", "English <leader>Tt opens OverseerList")
+  press(" Ее")
+  check(vim.bo.filetype == "lua", "Russian <leader>Ее closes OverseerList")
+
+  local task_status
+  local task = overseer.new_task({ cmd = { "sh", "-c", "echo audit_ok" } })
+  task:subscribe("on_complete", function(_, status)
+    task_status = status
+  end)
+  task:start()
+  vim.wait(3000, function()
+    return task_status ~= nil
+  end)
+  check(task_status == "SUCCESS", "Overseer runs shell task to SUCCESS")
+
+  -- 8. snacks.nvim vim.ui.input and vim.ui.select replacement checks.
+  require("snacks").setup(snacks_spec.opts)
+  local input_val
+  vim.ui.input({ prompt = "Rename: ", default = "foo" }, function(val)
+    input_val = val
+  end)
+  vim.wait(120)
+  check(vim.bo.filetype == "snacks_input", "vim.ui.input uses snacks_input")
+  vim.api.nvim_feedkeys(vim.keycode("<CR>"), "tx", false)
+  vim.wait(120)
+  check(input_val == "foo", "snacks_input returns entered text")
+
+  local selected
+  vim.ui.select({ "first", "second", "third" }, { prompt = "Ring history> " }, function(item)
+    selected = item
+  end)
+  vim.wait(200)
+  check(vim.bo.filetype == "snacks_picker_input", "vim.ui.select uses snacks_picker")
+  local picker = require("snacks").picker.get()[1]
+  check(picker ~= nil, "snacks picker instance is active")
+  picker:action("list_down")
+  picker:action("confirm")
+  vim.wait(120)
+  check(selected == "second", "snacks picker selects navigated item")
+end, debug.traceback)
+
+if not ok then
+  vim.api.nvim_err_writeln(err)
+  vim.cmd("cquit 1")
+end
+
+print("PASS: " .. checks .. " audit plugin regression checks")
+vim.cmd("qa!")
