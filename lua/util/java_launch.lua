@@ -6,6 +6,8 @@
 -- entry points, and output-panel policy (ordinary runs open it; debug and Neotest sessions do not).
 local M = {}
 local output = require("intellij-lsp.output")
+local initialized = false
+local commands_registered = false
 
 local function fail(message)
   output.append("--- " .. message .. " ---", "DiagnosticError")
@@ -14,6 +16,7 @@ local function fail(message)
 end
 
 function M.launch(main_class, uri, no_debug, opts)
+  M.setup()
   opts = opts or {}
   local bufnr = vim.uri_to_bufnr(uri)
   local client = opts.client or require("intellij-lsp.client").find_ancestor_client(vim.uri_to_fname(uri))
@@ -68,6 +71,7 @@ function M.at_cursor(no_debug, opts)
 end
 
 function M.stop()
+  M.setup()
   local run = require("intellij-lsp.run")
   local dap = require("dap")
   for _, session in pairs(dap.sessions()) do
@@ -79,7 +83,32 @@ function M.stop()
   vim.notify("No IntelliJ Java session to stop", vim.log.levels.INFO)
 end
 
+function M.register_commands()
+  if commands_registered then
+    return
+  end
+  commands_registered = true
+  -- Upstream's lens handler calls its own launch; route it through ours to save the buffer first.
+  vim.lsp.commands["intellij.jvm.runMain"] = function(cmd, ctx)
+    local args = (cmd.arguments or {})[1] or {}
+    if args.mainClass then
+      M.launch(args.mainClass, args.uri or vim.uri_from_bufnr(0), args.noDebug ~= false, {
+        client = ctx and ctx.client_id and vim.lsp.get_client_by_id(ctx.client_id) or nil,
+        tool = args.tool,
+      })
+    end
+  end
+  vim.api.nvim_create_user_command("IntellijLspDebug", function()
+    M.at_cursor(false)
+  end, { desc = "Debug Java class at cursor" })
+  vim.api.nvim_create_user_command("IntellijLspDebugStop", M.stop, { desc = "Stop Java build/program" })
+end
+
 function M.setup()
+  if initialized then
+    return
+  end
+  initialized = true
   local run = require("intellij-lsp.run")
   -- Registers the intellij_jvm adapter, the lens command, :IntellijLspRun/:IntellijLspRunStop and
   -- the panel's stop key.
@@ -106,20 +135,9 @@ function M.setup()
     end
   end
   run.run_at_cursor = M.at_cursor
-  -- Upstream's lens handler calls its own launch; route it through ours to save the buffer first.
-  vim.lsp.commands["intellij.jvm.runMain"] = function(cmd, ctx)
-    local args = (cmd.arguments or {})[1] or {}
-    if args.mainClass then
-      M.launch(args.mainClass, args.uri or vim.uri_from_bufnr(0), args.noDebug ~= false, {
-        client = ctx and ctx.client_id and vim.lsp.get_client_by_id(ctx.client_id) or nil,
-        tool = args.tool,
-      })
-    end
-  end
-  vim.api.nvim_create_user_command("IntellijLspDebug", function()
-    M.at_cursor(false)
-  end, { desc = "Debug Java class at cursor" })
-  vim.api.nvim_create_user_command("IntellijLspDebugStop", M.stop, { desc = "Stop Java build/program" })
+  -- Re-apply our runMain override because run.setup() registers upstream's handler.
+  commands_registered = false
+  M.register_commands()
 end
 
 return M

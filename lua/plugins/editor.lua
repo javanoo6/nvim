@@ -5,13 +5,10 @@ return {
   -- LSP-aware file operations (rename file → update imports)
   {
     "antosha417/nvim-lsp-file-operations",
+    lazy = true,
     dependencies = {
       "nvim-lua/plenary.nvim",
-      "nvim-neo-tree/neo-tree.nvim",
     },
-    config = function()
-      require("lsp-file-operations").setup()
-    end,
   },
 
   -- Telescope
@@ -267,6 +264,9 @@ return {
     config = function(_, opts)
       require("telescope").setup(opts)
       require("util").picker = require("telescope.builtin")
+      if package.loaded.project_nvim then
+        pcall(require("telescope").load_extension, "projects")
+      end
     end,
   },
 
@@ -553,6 +553,10 @@ return {
         },
       },
     },
+    config = function(_, opts)
+      require("neo-tree").setup(opts)
+      require("lsp-file-operations").setup()
+    end,
   },
 
   -- Oil: buffer-based file manager (rename/move/copy by editing text)

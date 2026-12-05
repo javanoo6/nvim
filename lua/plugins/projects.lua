@@ -4,7 +4,7 @@ return {
   -- project.nvim is now configured close to its stock behavior.
   {
     "ahmedkhalf/project.nvim",
-    event = "VimEnter",
+    event = "VeryLazy",
     opts = function()
       return {
         -- Root changes are explicit in this repo. Do not auto-cd on BufEnter.
@@ -20,11 +20,11 @@ return {
     end,
     config = function(_, opts)
       require("project_nvim").setup(opts)
-      -- Load the Telescope extension
-      require("telescope").load_extension("projects")
+      -- Load the Telescope extension only when Telescope is already loaded;
+      -- otherwise Telescope loads it on startup in lua/plugins/editor.lua.
+      if package.loaded.telescope then
+        pcall(require("telescope").load_extension, "projects")
+      end
     end,
-    dependencies = {
-      "nvim-telescope/telescope.nvim",
-    },
   },
 }

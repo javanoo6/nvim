@@ -89,57 +89,44 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
-local function refresh_reference_style()
-  vim.defer_fn(function()
-    require("util").apply_reference_style()
-  end, 20)
-end
+local ui_style_timer = nil
 
-local function refresh_diagnostic_style()
-  vim.defer_fn(function()
-    require("util").apply_diagnostic_style()
-  end, 20)
-end
+local function refresh_ui_styles()
+  if ui_style_timer then
+    ui_style_timer:stop()
+  else
+    ui_style_timer = vim.uv.new_timer()
+  end
 
-local function refresh_notify_style()
-  vim.defer_fn(function()
-    require("util").apply_notify_style()
-  end, 20)
+  ui_style_timer:start(
+    20,
+    0,
+    vim.schedule_wrap(function()
+      local u = require("util")
+      u.apply_reference_style()
+      u.apply_diagnostic_style()
+      u.apply_notify_style()
+    end)
+  )
 end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
   group = augroup("illuminate_colors"),
-  callback = function()
-    refresh_reference_style()
-    refresh_diagnostic_style()
-    refresh_notify_style()
-  end,
+  callback = refresh_ui_styles,
 })
 
 vim.api.nvim_create_autocmd({ "VimEnter", "UIEnter" }, {
   group = augroup("symbol_reference_startup"),
-  callback = function()
-    refresh_reference_style()
-    refresh_diagnostic_style()
-    refresh_notify_style()
-  end,
+  callback = refresh_ui_styles,
 })
 
 vim.api.nvim_create_autocmd("User", {
   group = augroup("symbol_reference_verylazy"),
   pattern = "VeryLazy",
-  callback = function()
-    refresh_reference_style()
-    refresh_diagnostic_style()
-    refresh_notify_style()
-  end,
+  callback = refresh_ui_styles,
 })
 
-vim.schedule(function()
-  refresh_reference_style()
-  refresh_diagnostic_style()
-  refresh_notify_style()
-end)
+vim.schedule(refresh_ui_styles)
 
 require("util.helm_filetype").setup()
 

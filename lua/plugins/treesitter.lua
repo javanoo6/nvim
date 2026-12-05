@@ -107,6 +107,7 @@ return {
   {
     "nvim-treesitter/nvim-treesitter-textobjects",
     branch = "main",
+    event = "LazyFile",
     dependencies = "nvim-treesitter/nvim-treesitter",
     config = function()
       require("nvim-treesitter-textobjects").setup({

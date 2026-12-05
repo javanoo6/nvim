@@ -309,7 +309,9 @@ return {
       local mason_python = vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python"
       require("dap-python").setup(vim.fn.executable(mason_python) == 1 and mason_python or "python3")
 
-      -- Java adapter/UI setup follows IntelliJ plugin initialization.
+      -- Setup shared DAP UI and IntelliJ Java launch adapter/listeners.
+      require("util.debug_ui").setup()
+      require("util.java_launch").setup()
     end,
   },
 }

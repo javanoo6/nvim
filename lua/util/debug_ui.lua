@@ -1,5 +1,6 @@
 local M = {}
 local bottom_layout = 2 -- Locals/Watches; 3 is Console.
+local initialized = false
 
 function M.is_panel(bufnr)
   local ft = vim.bo[bufnr].filetype
@@ -120,6 +121,10 @@ local function panel_keys(buf)
 end
 
 function M.setup()
+  if initialized then
+    return
+  end
+  initialized = true
   local dap = require("dap")
   local group = vim.api.nvim_create_augroup("LocalDebugUI", { clear = true })
   require("util.debug_help").setup(group)

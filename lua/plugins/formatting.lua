@@ -47,18 +47,43 @@ local function ruby_rubocop_command(ctx)
   return ruby.rvm_script(command .. ' -x --force-exclusion "$@"', { root = root, gemfile = gemfile })
 end
 
-local function ruby_rubocop_available(ctx)
+local function ruby_rubocop_probe_info(filename)
   local ruby = require("util.ruby")
-  local root = ruby.root_dir(ctx.filename)
-  local gemfile = ruby.bundle_gemfile_for(ctx.filename)
+  local root = ruby.root_dir(filename)
+  local gemfile = ruby.bundle_gemfile_for(filename)
   local command = gemfile and "bundle exec rubocop" or "rubocop"
   local key = table.concat({ root or "", gemfile or "", command }, "\n")
+  local script = ruby.rvm_script(command .. " --version >/dev/null 2>&1", { root = root, gemfile = gemfile })
+  return key, script
+end
 
+local function warm_ruby_rubocop_availability(filename)
+  if not filename or filename == "" then
+    return
+  end
+  if vim.fn.executable("zsh") ~= 1 or vim.fn.filereadable(vim.env.HOME .. "/.rvm/scripts/rvm") ~= 1 then
+    return
+  end
+
+  local key, script = ruby_rubocop_probe_info(filename)
   if rubocop_availability[key] ~= nil then
+    return
+  end
+
+  -- Mark pending so concurrent FileType events do not spawn duplicate probes.
+  rubocop_availability[key] = "pending"
+  vim.system({ "zsh", "-lc", script }, {}, function(result)
+    rubocop_availability[key] = result.code == 0
+  end)
+end
+
+local function ruby_rubocop_available(ctx)
+  local key, script = ruby_rubocop_probe_info(ctx.filename)
+
+  if type(rubocop_availability[key]) == "boolean" then
     return rubocop_availability[key]
   end
 
-  local script = ruby.rvm_script(command .. " --version >/dev/null 2>&1", { root = root, gemfile = gemfile })
   vim.fn.system({ "zsh", "-lc", script })
   rubocop_availability[key] = vim.v.shell_error == 0
 
@@ -225,6 +250,14 @@ return {
       end, { desc = "Enable format on save" })
 
       require("util.format_dir").register_commands(conform, opts.formatters_by_ft or {})
+
+      vim.api.nvim_create_autocmd("FileType", {
+        group = require("util").augroup("ruby_rubocop_probe"),
+        pattern = "ruby",
+        callback = function(event)
+          warm_ruby_rubocop_availability(vim.api.nvim_buf_get_name(event.buf))
+        end,
+      })
     end,
   },
 }

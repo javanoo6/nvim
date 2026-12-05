@@ -2,7 +2,6 @@ return {
   "JetBrains/intellij-lsp.nvim",
   commit = "4e0ec7eda088dbf3e183107867d78cb4a4e31d1b",
   lazy = false,
-  dependencies = { "hrsh7th/cmp-nvim-lsp", "antosha417/nvim-lsp-file-operations", "mfussenegger/nvim-dap" },
   opts = function()
     return {
       -- Upstream asks for consent to this bundle's agreement and remembers it.
@@ -57,8 +56,7 @@ return {
   end,
   config = function(_, opts)
     require("util.java_intellij").setup(opts)
-    require("util.debug_ui").setup()
-    require("util.java_launch").setup()
+    require("util.java_launch").register_commands()
     require("util.java_workspace").setup()
   end,
 }
