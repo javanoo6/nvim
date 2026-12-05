@@ -11,23 +11,23 @@ def equal(actual, expected, label):
 
 async def removed_plugins(audit):
     removed = [
-        "dressing.nvim",
-        "fidget.nvim",
-        "indent-blankline.nvim",
-        "nvim-notify",
-        "toggleterm.nvim",
-        "nvim-cmp",
-        "cmp_luasnip",
-        "cmp-nvim-lsp",
-        "cmp-nvim-lsp-signature-help",
-        "cmp-buffer",
-        "cmp-path",
-        "cmp-cmdline",
-        "lspkind.nvim",
+            "dressing.nvim",
+            "fidget.nvim",
+            "indent-blankline.nvim",
+            "nvim-notify",
+            "toggleterm.nvim",
+            "nvim-cmp",
+            "cmp_luasnip",
+            "cmp-nvim-lsp",
+            "cmp-nvim-lsp-signature-help",
+            "cmp-buffer",
+            "cmp-path",
+            "cmp-cmdline",
+            "lspkind.nvim",
     ]
     inventory = await audit.lua(
-        '(function() local out={} for name,p in pairs(require("lazy.core.config").plugins) '
-        'do out[name]={loaded=p._.loaded~=nil,lazy=p.lazy==true,installed=vim.fn.isdirectory(p.dir)==1} end return out end)()'
+            '(function() local out={} for name,p in pairs(require("lazy.core.config").plugins) '
+            'do out[name]={loaded=p._.loaded~=nil,lazy=p.lazy==true,installed=vim.fn.isdirectory(p.dir)==1} end return out end)()'
     )
     still_present = [name for name in removed if name in inventory]
     assert not still_present, f"Removed plugins still configured in lazy.nvim: {still_present}"
@@ -36,26 +36,26 @@ async def removed_plugins(audit):
     assert len(eager_specs) <= 16, f"Too many eager plugin specs ({len(eager_specs)}): {eager_specs}"
 
     must_stay_lazy = [
-        "nvim-dap",
-        "neo-tree.nvim",
-        "blink.cmp",
-        "treesj",
-        "overseer.nvim",
-        "nvim-treesitter-context",
-        "nvim-ts-autotag",
-        "nvim-highlight-colors",
+            "nvim-dap",
+            "neo-tree.nvim",
+            "blink.cmp",
+            "treesj",
+            "overseer.nvim",
+            "nvim-treesitter-context",
+            "nvim-ts-autotag",
+            "nvim-highlight-colors",
     ]
     loaded_too_early = [name for name in must_stay_lazy if inventory.get(name, {}).get("loaded")]
     assert not loaded_too_early, f"Lazy plugins loaded at idle startup: {loaded_too_early}"
 
     # Verify pruned neotest-java result_builder override is absent and upstream owns it.
     sources = await audit.lua(
-        '(function() require("lazy").load({plugins={"neotest-java"}}); '
-        'local out={} '
-        'for _,m in ipairs({"file_checker","root_finder","result_builder"}) do '
-        'local v=require("neotest-java.core."..m); '
-        'local fn=type(v)=="function" and v or v.find_root; '
-        'out[m]=debug.getinfo(fn,"S").source end return out end)()'
+            '(function() require("lazy").load({plugins={"neotest-java"}}); '
+            'local out={} '
+            'for _,m in ipairs({"file_checker","root_finder","result_builder"}) do '
+            'local v=require("neotest-java.core."..m); '
+            'local fn=type(v)=="function" and v or v.find_root; '
+            'out[m]=debug.getinfo(fn,"S").source end return out end)()'
     )
     assert "/lua/neotest-java/core/file_checker.lua" in sources["file_checker"], f"Expected local file_checker: {sources}"
     assert "/lua/neotest-java/core/root_finder.lua" in sources["root_finder"], f"Expected local root_finder: {sources}"
@@ -74,15 +74,15 @@ async def snacks_ui(audit):
     for key, label in [(" uN", "English <leader>uN"), (" гТ", "Russian <leader>гТ")]:
         await audit.cmd('lua vim.notify("e2e snacks notify ' + label + '", vim.log.levels.INFO, { title = "Audit" })')
         await audit.wait_for(
-            '(function() for _,w in ipairs(vim.api.nvim_list_wins()) do '
-            'local b=vim.api.nvim_win_get_buf(w); '
-            'if vim.bo[b].filetype=="snacks_notif" then return true end end return false end)()'
+                '(function() for _,w in ipairs(vim.api.nvim_list_wins()) do '
+                'local b=vim.api.nvim_win_get_buf(w); '
+                'if vim.bo[b].filetype=="snacks_notif" then return true end end return false end)()'
         )
         await audit.keys(key)
         await audit.wait_for(
-            '(function() for _,w in ipairs(vim.api.nvim_list_wins()) do '
-            'local b=vim.api.nvim_win_get_buf(w); '
-            'if vim.bo[b].filetype=="snacks_notif" then return false end end return true end)()'
+                '(function() for _,w in ipairs(vim.api.nvim_list_wins()) do '
+                'local b=vim.api.nvim_win_get_buf(w); '
+                'if vim.bo[b].filetype=="snacks_notif" then return false end end return true end)()'
         )
 
     # 3. vim.ui.input -> snacks_input.
@@ -95,7 +95,7 @@ async def snacks_ui(audit):
     # 4. vim.ui.select -> snacks_picker (EN <C-j> and RU <C-о>).
     for nav_key, expected in [("<C-j>", "beta"), ("<C-о>", "beta")]:
         await audit.cmd(
-            'lua _G.e2e_select=nil; vim.ui.select({"alpha","beta","gamma"},{prompt="Pick> "}, function(v) _G.e2e_select=v end)'
+                'lua _G.e2e_select=nil; vim.ui.select({"alpha","beta","gamma"},{prompt="Pick> "}, function(v) _G.e2e_select=v end)'
         )
         await audit.wait_for('vim.bo.filetype=="snacks_picker_input"')
         await audit.raw(nav_key)
@@ -107,16 +107,16 @@ async def snacks_ui(audit):
     await audit.keys("<A-a>")
     await audit.wait_for('vim.bo.filetype=="snacks_terminal"')
     term_info = await audit.lua(
-        '{rel=vim.api.nvim_win_get_config(0).relative, num=vim.wo.number, rnum=vim.wo.relativenumber}'
+            '{rel=vim.api.nvim_win_get_config(0).relative, num=vim.wo.number, rnum=vim.wo.relativenumber}'
     )
     assert term_info["rel"] != "", f"snacks.terminal should be floating: {term_info}"
     equal(term_info["num"], False, "snacks.terminal hides line numbers")
     equal(term_info["rnum"], False, "snacks.terminal hides relative numbers")
     await audit.raw("echo e2e_snacks_term_ok<CR>", delay=0.6)
     await audit.wait_for(
-        '(function() for _,l in ipairs(vim.api.nvim_buf_get_lines(0,0,-1,false)) do '
-        'if l:find("e2e_snacks_term_ok",1,true) then return true end end return false end)()',
-        timeout=10,
+            '(function() for _,l in ipairs(vim.api.nvim_buf_get_lines(0,0,-1,false)) do '
+            'if l:find("e2e_snacks_term_ok",1,true) then return true end end return false end)()',
+            timeout=10,
     )
     await audit.raw("<A-c>")
     await audit.wait_for('vim.bo.filetype~="snacks_terminal"')
@@ -124,8 +124,8 @@ async def snacks_ui(audit):
     await audit.keys("<A-ф>")
     await audit.wait_for('vim.bo.filetype=="snacks_terminal"')
     retained = await audit.lua(
-        '(function() for _,l in ipairs(vim.api.nvim_buf_get_lines(0,0,-1,false)) do '
-        'if l:find("e2e_snacks_term_ok",1,true) then return true end end return false end)()'
+            '(function() for _,l in ipairs(vim.api.nvim_buf_get_lines(0,0,-1,false)) do '
+            'if l:find("e2e_snacks_term_ok",1,true) then return true end end return false end)()'
     )
     equal(retained, True, "snacks.terminal persists shell buffer across toggle")
     await audit.raw("<A-с>")
@@ -160,9 +160,9 @@ async def blink_cmp(audit):
 
     # 3. Custom LuaSnip `main` snippets expand through blink.cmp for Java, Go, Python.
     snippet_cases = [
-        ("Main.java", "public static void main(String[] args)"),
-        ("main.go", "func main() {"),
-        ("main.py", 'if __name__ == "__main__":'),
+            ("Main.java", "public static void main(String[] args)"),
+            ("main.go", "func main() {"),
+            ("main.py", 'if __name__ == "__main__":'),
     ]
     for filename, expected_substr in snippet_cases:
         (audit.project / filename).write_text("\n")
@@ -171,9 +171,9 @@ async def blink_cmp(audit):
         await audit.wait_for('require("blink.cmp").is_visible()', timeout=8)
         # Select the snippet item explicitly (preselect = false by config).
         idx = await audit.lua(
-            '(function() local list=require("blink.cmp.completion.list"); '
-            'for i,item in ipairs(list.items or {}) do '
-            'if item.label=="main" and item.source_id=="snippets" then return i end end return 0 end)()'
+                '(function() local list=require("blink.cmp.completion.list"); '
+                'for i,item in ipairs(list.items or {}) do '
+                'if item.label=="main" and item.source_id=="snippets" then return i end end return 0 end)()'
         )
         assert idx > 0, f"blink.cmp did not surface custom main snippet for {filename}"
         await audit.cmd(f'lua require("blink.cmp").accept({{ index = {idx} }})')
@@ -230,9 +230,9 @@ async def treesitter_autotag_colors(audit):
     await audit.cmd("60")
     await audit.wait_for('require("treesitter-context").enabled() == true')
     await audit.wait_for(
-        '(function() for _,w in ipairs(vim.api.nvim_list_wins()) do '
-        'if vim.w[w].treesitter_context then return true end end return false end)()',
-        timeout=8,
+            '(function() for _,w in ipairs(vim.api.nvim_list_wins()) do '
+            'if vim.w[w].treesitter_context then return true end end return false end)()',
+            timeout=8,
     )
     await audit.keys("[C")
     await audit.wait_for('vim.fn.line(".") == 1')
@@ -254,9 +254,9 @@ async def treesitter_autotag_colors(audit):
     (audit.project / "style.css").write_text("body {\n  color: #98c379;\n  background: #e06c75;\n}\n")
     await audit.reset("style.css")
     await audit.wait_for(
-        '(function() local ns=vim.api.nvim_get_namespaces()["nvim-highlight-colors"]; '
-        'return ns and #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {}) >= 2 or false end)()',
-        timeout=8,
+            '(function() local ns=vim.api.nvim_get_namespaces()["nvim-highlight-colors"]; '
+            'return ns and #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {}) >= 2 or false end)()',
+            timeout=8,
     )
 
 
@@ -269,17 +269,17 @@ async def overseer(audit):
     await audit.wait_for('vim.bo.filetype~="OverseerList"')
 
     await audit.cmd(
-        'lua _G.e2e_task_status=nil; '
-        'local t=require("overseer").new_task({cmd={"sh","-c","echo overseer_e2e_ok"},name="e2e-echo"}); '
-        't:subscribe("on_complete", function(_, s) _G.e2e_task_status=s end); '
-        't:start()'
+            'lua _G.e2e_task_status=nil; '
+            'local t=require("overseer").new_task({cmd={"sh","-c","echo overseer_e2e_ok"},name="e2e-echo"}); '
+            't:subscribe("on_complete", function(_, s) _G.e2e_task_status=s end); '
+            't:start()'
     )
     await audit.wait_for('_G.e2e_task_status == "SUCCESS"', timeout=10)
     await audit.keys(" Tt")
     await audit.wait_for('vim.bo.filetype=="OverseerList"')
     listed = await audit.lua(
-        '(function() for _,l in ipairs(vim.api.nvim_buf_get_lines(0,0,-1,false)) do '
-        'if l:find("e2e-echo",1,true) then return true end end return false end)()'
+            '(function() for _,l in ipairs(vim.api.nvim_buf_get_lines(0,0,-1,false)) do '
+            'if l:find("e2e-echo",1,true) then return true end end return false end)()'
     )
     equal(listed, True, "OverseerList displays completed task")
     await audit.keys(" Tt")
@@ -298,24 +298,24 @@ async def lazydev_schemastore(audit):
     (audit.project / "package.json").write_text(json.dumps({"name": "e2e-pkg", "version": 123}) + "\n")
     await audit.reset("package.json")
     counts = await audit.lua(
-        '(function() local s=require("schemastore"); '
-        'return {json=#s.json.schemas(), yaml=vim.tbl_count(s.yaml.schemas())} end)()'
+            '(function() local s=require("schemastore"); '
+            'return {json=#s.json.schemas(), yaml=vim.tbl_count(s.yaml.schemas())} end)()'
     )
     assert counts["json"] > 100 and counts["yaml"] > 100, f"SchemaStore returned too few schemas: {counts}"
     if await audit.lua('vim.fn.executable("vscode-json-language-server") == 1'):
         await audit.wait_for(
-            'vim.tbl_contains(vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({bufnr=0})), "jsonls")',
-            timeout=20,
+                'vim.tbl_contains(vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({bufnr=0})), "jsonls")',
+                timeout=20,
         )
         await audit.wait_for("#vim.diagnostic.get(0) > 0", timeout=20)
 
 
 CASES = {
-    "removed": removed_plugins,
-    "snacks-ui": snacks_ui,
-    "blink-cmp": blink_cmp,
-    "treesj": treesj,
-    "ts-autotag-colors": treesitter_autotag_colors,
-    "overseer": overseer,
-    "lazydev-schemastore": lazydev_schemastore,
+        "removed": removed_plugins,
+        "snacks-ui": snacks_ui,
+        "blink-cmp": blink_cmp,
+        "treesj": treesj,
+        "ts-autotag-colors": treesitter_autotag_colors,
+        "overseer": overseer,
+        "lazydev-schemastore": lazydev_schemastore,
 }

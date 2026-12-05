@@ -8,36 +8,15 @@ Start here:
 
 ## Folders
 
-- `core/`: stable usage, navigation, plugin map, and repo behavior.
-- `plans/`: unimplemented proposals, explicitly separate from active behavior.
-- `java/`: current IntelliJ Java setup, run/debug, tests, and LeetCode harnesses.
+- `core/`: usage, navigation, plugin map, compatibility patches, and repo behavior.
+- `java/`: IntelliJ Java setup, run/debug, tests, and LeetCode harnesses.
 - `python/`: Python environment behavior.
 - `git/`: Git and LazyGit workflow notes.
-- `learning/`: learning notes and local plugin exercises.
+- `learning/`: Lua learning notes and local plugin exercises.
 
-## Setup
+## Key References
 
-- [Prerequisites](core/prerequisites.md): current runtime/tool requirements and config checks.
-- [macOS setup](core/macos-setup.md): Homebrew, JDK, and formatter setup.
-
-## Java
-
-- [Java workflow](java/java-workflow.md): setup, editing, projects, formatting, and limits.
-- [Debugging](java/java-debugging.md): launch and DAP controls.
-- [Tests](java/java-test-workflow.md): Neotest execution and limitations.
-- [LeetCode debugging](java/java-leetcode-debugging.md): local Java harnesses.
-
-## Git Notes
-
-- [git/fix-empty-git-object-lazygit-crash.md](git/fix-empty-git-object-lazygit-crash.md):
-  recover from LazyGit crashes caused by empty or missing Git object files.
-
-## Configuration refinement
-
-- [Plugin update tracker](plans/2026-11-10-plugin-updates.md):
-  one-at-a-time checklist for all locked plugins and their validation.
-
-- [Architecture and quality audit tracker](plans/2026-11-10-configuration-audit.md):
-  prioritized fixes, verification work, and decisions to preserve existing behavior.
-- [Compatibility patches and upgrade checks](core/compatibility-patches.md):
-  verified revisions, targeted checks, and conditions for retiring local fixes.
+- [Prerequisites](core/prerequisites.md) & [macOS setup](core/macos-setup.md)
+- [Compatibility patches](core/compatibility-patches.md): verified plugin revisions, checks, and patch removal criteria.
+- [Java workflow](java/java-workflow.md), [Debugging](java/java-debugging.md), [Tests](java/java-test-workflow.md), [LeetCode debugging](java/java-leetcode-debugging.md)
+- [Empty Git object / LazyGit crash recovery](git/fix-empty-git-object-lazygit-crash.md)

@@ -675,7 +675,7 @@ Oil treats the directory as a buffer — **edit filenames directly and `:w` to a
 
 When typing commands with `:` and autocomplete menu appears:
 
-This uses `nvim-cmp` cmdline completion:
+This uses `blink.cmp` cmdline completion:
 
 | Key      | Action                                             |
 |----------|----------------------------------------------------|
@@ -1041,7 +1041,7 @@ IntelliJ's own test runner (the server builds first) and parse its results into 
 | "Port already in use"    | Stop the Java program with `<leader>jc` and retry                  |
 | Breakpoints not hitting  | Check `:JavaInfo` and build/program output with `<leader>jl`       |
 
-**See also:** `docs/java/java-debugging.md` for complete reference.
+**See also:** [java-debugging.md](../java/java-debugging.md) for complete reference.
 
 ---
 
@@ -1385,12 +1385,12 @@ the same global buffer list with every other tab.
 
 ## Terminal Mode
 
-### Toggleterm (floating terminal)
+### Snacks Terminal (floating terminal)
 
-| Key     | Action                                                    |
-|---------|-----------------------------------------------------------|
-| `<A-a>` | Toggle floating terminal (normal/terminal modes)          |
-| `<A-c>` | Hide Toggleterm from terminal mode; process keeps running |
+| Key     | Action                                                         |
+|---------|----------------------------------------------------------------|
+| `<A-a>` | Toggle floating terminal (normal/terminal modes)               |
+| `<A-c>` | Hide floating terminal from terminal mode; shell keeps running |
 
 ### Inside terminal buffer
 
@@ -1522,6 +1522,8 @@ Press `<leader>` and wait to see all groups:
 | `<leader>h`     | Harpoon/Dirs      |
 | `<leader>l`     | LSP               |
 | `<leader>j`     | Java              |
+| `<leader>L`     | LeetCode          |
+| `<leader>m`     | Markdown          |
 | `<leader>O`     | Obsidian          |
 | `<leader>p`     | Python            |
 | `<leader>P`     | Plugins           |
@@ -1529,7 +1531,8 @@ Press `<leader>` and wait to see all groups:
 | `<leader>r`     | Replace           |
 | `<leader>s`     | Search            |
 | `<leader>S`     | Sessions          |
-| `<leader>t`     | Test/Theme        |
+| `<leader>t`     | Test              |
+| `<leader>T`     | Tasks (Overseer)  |
 | `<leader>u`     | UI                |
 | `<leader>w`     | Windows           |
 | `<leader>x`     | Diagnostics       |

@@ -436,7 +436,7 @@ summary, to output, tO output panel, tc clear output panel, tS stop
 ### 11. Java
 
 - `lua/plugins/intellij-lsp.lua` loads the pinned JetBrains plugin at startup.
-- `lua/util/java_intellij.lua` merges cmp/file-operation capabilities, suppresses
+- `lua/util/java_intellij.lua` merges `blink.cmp` and file-operation capabilities, suppresses
   built-in completion, disables JDTLS, and registers `JavaInfo`.
 - The obsolete `nvim-java` spec is removed. `neotest-java` supplies discovery;
   `util/neotest_intellij.lua` owns test launch, run, debug, and result parsing.
@@ -453,7 +453,7 @@ summary, to output, tO output panel, tc clear output panel, tS stop
   JDTLS code-lens glue are retired; spring-boot.nvim is not installed.
 - `JavaProjectUpdate` / `<leader>ju` reloads the current IntelliJ workspace;
   build-file buffers resolve their owning client, and mixed roots prefer Maven.
-- Completion suggestion/rename extensions use the repo's cmp and IntelliJ client.
+- Completion suggestion/rename extensions use `blink.cmp` and the IntelliJ client.
 - Conform uses the standalone IntelliJ jar for Java formatting/import optimization/
   rearrangement and Markdown/XML/Python/YAML/shell formatting.
 - [Current Java workflow](../java/java-workflow.md).
@@ -657,110 +657,6 @@ auto-save.lua
   auto-save.nvim  ── auto-save enabled by default (<leader>ua toggle)
     — writes normal file buffers even when LSP errors exist
     — triggers conform format before save when format-on-save allows it
-```
-
----
-
-## Plugin dependency graph (condensed)
-
-```
-lazy.nvim
-├── CORE DEPS (reused everywhere)
-│   ├── plenary.nvim
-│   ├── nui.nvim
-│   └── nvim-web-devicons
-│
-├── LSP STACK
-│   ├── mason.nvim
-│   │   ├── mason-lspconfig.nvim
-│   │   └── mason-tool-installer.nvim
-│   ├── nvim-lspconfig
-│   │   └── nvim-lsp-file-operations → neo-tree
-│   ├── glance.nvim
-│   ├── actions-preview.nvim
-│   ├── aerial.nvim
-│   └── tiny-inline-diagnostic.nvim
-│
-├── COMPLETION
-│   └── nvim-cmp
-│       ├── LuaSnip → friendly-snippets
-│       ├── cmp-nvim-lsp ←── also used by nvim-lspconfig
-│       ├── cmp-{buffer,path,cmdline,luasnip,signature-help}
-│       └── lspkind.nvim
-│
-├── TREESITTER
-│   └── nvim-treesitter
-│       ├── nvim-treesitter-textobjects
-│       ├── rainbow-delimiters.nvim
-│       ├── nvim-treehopper  (motion.lua)
-│       └── gopher.nvim  (go-extras.lua)
-│
-├── UI LAYER
-│   ├── tokyonight.nvim (active) + 8 lazy colorschemes → themery.nvim
-│   ├── lualine.nvim
-│   ├── bufferline.nvim
-│   ├── indent-blankline.nvim
-│   ├── nvim-notify ←── also used by noice
-│   ├── snacks.nvim (ui.input + picker.ui_select)
-│   ├── which-key.nvim
-│   ├── vim-illuminate
-│   └── noice.nvim → nui.nvim + nvim-notify
-│
-├── NAVIGATION
-│   ├── oil.nvim → nvim-web-devicons
-│   ├── telescope.nvim → telescope-fzf-native
-│   │   ├── project.nvim (projects.lua)
-│   │   └── obsidian.nvim (uses telescope as picker)
-│   ├── neo-tree.nvim → nvim-window-picker + native file preview
-│   ├── harpoon
-│   ├── flash.nvim
-│   └── nvim-spider
-│
-├── GIT
-│   ├── gitsigns.nvim
-│   ├── diffview.nvim
-│   ├── lazygit.nvim
-│   └── git-conflict.nvim
-│
-├── DEBUGGING
-│   └── nvim-dap
-│       ├── nvim-dap-ui → shared UI
-│       ├── nvim-dap-virtual-text
-│       ├── nvim-dap-go
-│       └── nvim-dap-python
-│
-├── TESTING
-│   └── neotest
-│       ├── neotest-java
-│       ├── neotest-golang
-│       └── neotest-python
-│
-├── LEETCODE
-│   └── leetcode.nvim → plenary + treesitter + telescope + nui + devicons
-│
-├── LANGUAGE-SPECIFIC
-│   ├── intellij-lsp.nvim (Java / IntelliJ server)
-│   └── gopher.nvim (Go extras)
-│
-├── CODING HELPERS
-│   ├── Comment.nvim → nvim-ts-context-commentstring
-│   ├── mini.surround
-│   ├── mini.ai → nvim-treesitter
-│   ├── yanky.nvim
-│   └── nvim-autopairs → nvim-cmp
-│
-└── MISC
-    ├── auto-session
-    ├── toggleterm.nvim
-    ├── todo-comments.nvim
-    ├── grug-far.nvim
-    ├── trouble.nvim
-    ├── quicker.nvim
-    ├── undotree
-    ├── marks.nvim
-    ├── auto-save.nvim
-    ├── better-escape.nvim
-    └── obsidian.nvim
 ```
 
 ---

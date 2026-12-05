@@ -541,8 +541,7 @@ After triggering a mapping or plugin action:
 ```
 
 Use `:messages` for printed output, runtime errors, and command messages.
-This config routes `vim.notify()` through nvim-notify; use `:Notifications` for
-notification history.
+This config routes `vim.notify()` through `snacks.nvim` (and Noice); use `<leader>uN` to dismiss notifications or `:Noice history` for notification history.
 
 #### `:checkhealth`
 

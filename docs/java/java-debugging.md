@@ -18,20 +18,20 @@ restoring that branch recovers its saved set without launching a debugger.
 | `<leader>dc`                               | Continue                                    |
 | `<leader>di` / `<leader>dO` / `<leader>do` | Step into / over / out                      |
 | `<leader>de`                               | Evaluate the source expression or selection |
-| `<leader>du`                               | Toggle the IntelliJ debug panel             |
-| `<leader>dU`                               | Keep the panel open after exit              |
+| `<leader>du`                               | Toggle the shared DAP UI                    |
+| `<leader>dU`                               | Keep the DAP UI open after exit             |
 | `<leader>dt`                               | Terminate the current DAP session           |
 
-Source is saved and Maven/Gradle compiles before launch. Build failure blocks
-launch and opens output. `:IntellijLspRun!` and `:IntellijLspDebug!` explicitly
-skip compilation; use them only when classes are already built. Unsupported
-build resolution blocks a normal launch. Build, launch, and adapter requests
-use the source workspace's IntelliJ client.
+Source is saved and the IntelliJ server compiles before launch. Build failure
+blocks launch and opens output. Build, launch, and adapter requests use the
+source workspace's IntelliJ client.
 
-The IntelliJ panel is the default for every DAP adapter. Enter/Tab expand values
-or select frames; `e` evaluates, `w` adds a watch, `dd` removes one, and `q` closes.
-It shows one stopped thread and the first scope. Locals clear on termination,
-even when the panel stays open; watches persist. DAP REPL is separate.
+`nvim-dap-ui` is the shared debugger UI for Java, Go, Python, and other DAP
+adapters (IntelliJ's own debug panel is disabled). Stack stays on the left;
+bottom toggles between Locals/Watches and Console/REPL via `<Tab>` or
+`<leader>dr`. In debug panes: `Enter` expands/selects, `e` evaluates, `w` adds a
+watch, `dd` removes one, `q` closes the UI, and `?` toggles the key hints popup.
+Locals clear on termination even with keep-open enabled; watches persist.
 
 Launching a Spring main class uses a plain JVM, rather than `bootRun`,
 `spring-boot:run`, or saved IDE run configurations. Launch selection uses the

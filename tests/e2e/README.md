@@ -12,7 +12,7 @@ Prerequisites: Linux, Python 3.11+, `nvim` and `nvim-mcp` on PATH, this reposito
 installed as the active Neovim configuration, and its plugins/tools already
 installed. Language cases additionally need the corresponding installed language
 servers, formatters and runners. Java needs the installed IntelliJ bundle,
-existing consent, JDK, JUnit Console jar, and cached Maven dependencies.
+existing consent, JDK, and cached Maven dependencies.
 
 Use an environment containing the dependency in `requirements.txt`, for example:
 
@@ -128,5 +128,4 @@ The notification recorder observes Noice message delivery; it does not replace
 `vim.notify`, which would itself trigger Noice's health warning. Editor-state
 evidence is not a pixel screenshot, terminal graphics test, or physical keyboard
 test. The saved suites cover repeatable representative workflows, not every
-mapping of every plugin. The dated audit records the broader exploratory pass
-and its coverage gaps.
+mapping of every plugin.

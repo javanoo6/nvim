@@ -26,37 +26,9 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
 | `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
 
-Re-reviewed on 2026-11-27: `intellij-lsp.nvim` (bundle `271.2085.0` and plugin `4e0ec7e`: the server now builds and runs
-programs and tests, so `java_launch` delegates to the plugin's launch and `neotest_intellij` uses
-`resolveTestLaunch`; the old bridge could not run on 271); `auto-session` (upstream now resolves the watched HEAD through
-`git rev-parse --git-path`, covering nested directories and worktrees, but only from a relative
-`.git/HEAD` argument; `util/session_branch.lua` now passes that instead of an absolute path, which would otherwise
-break the watcher. The watcher still starts only after a restore upstream, so the local fresh-start
-wrapper remains. The `#`-escaping change uses `fnameescape` and the session checks pass); `neotest-java` (plenary removed in favor of `vim.system`/`vim.uv`;
-`spec_builder` now resolves the project root through `deps.root_finder.find_root`, which the local
-`root_finder` shadow still provides; the JUnit command is built as an argv array; upstream
-`result_builder` gained its own single-test ID matching, so the local result override is a
-removal candidate, to be tested with the original parameterized-case reproduction before any removal;
-Windows path/`Path:to_unix_string` additions); `neotest` (client `_start` stat/directory guard,
-`match_limit` parse option, subprocess root-resolution loop fix; the `client` upvalue and
-public client methods are unchanged) and `neotest-golang` (adapter now disables itself without `go` on PATH,
-`is_test_file` checks the suffix first and still calls `lib.goenv.should_skip(path, cwd)`;
-file I/O moved to `lib.file`); `neotest-python` (README-only change) and `nvim-nio`
-(`nio.lsp` now calls `client:request/notify/supports_method` with colon syntax;
-no local code uses `nio.lsp`, and the checks below passed).
-
-The IntelliJ plugin remains explicitly pinned in `lua/plugins/intellij-lsp.lua`;
-its bundled server baseline is `271.2085.0`. Plugin revision checks do not prove
+The IntelliJ plugin is explicitly pinned in `lua/plugins/intellij-lsp.lua`
+(bundled server baseline `271.2085.0`). Plugin revision checks do not prove
 compatibility with a different downloaded server or JDK.
-IntelliJ alone was re-reviewed on 2026-10-30 at
-`4e0ec7eda088dbf3e183107867d78cb4a4e31d1b`: consent/licensing, function-valued
-launch command, virtual-buffer guards, and restart lifecycle changes were read
-against the local wrappers. The client factory now receives settled consent as
-its third argument; the local wrapper forwards it. Download checksum and
-`--version` passed. The read-only license status reported `StartedUnlicensed`;
-interactive agreement acceptance/activation and Java editing/debug smoke checks
-remain user steps. The upstream unit suite has a build-stop reporting failure
-on this host; local compatibility and config checks cover the integrations.
 
 ## Upgrade workflow
 
@@ -199,7 +171,7 @@ inside its popup input loop; retain the native layout option.
   overrides `extensions.EDITOR_COMMANDS` suggestion/rename entries.
 - **Dependencies:** factory config signature (including settled consent), capabilities/on_attach callback,
   editor command table, readiness/status helpers, template prompt, and debug setup.
-- **Reason:** preserve cmp and file-operation capabilities, let cmp own completion,
+- **Reason:** preserve `blink.cmp` and file-operation capabilities, let `blink.cmp` own completion,
   restrict follow-up rename to IntelliJ, select Maven for mixed build roots,
   and prevent Diffview Java snapshots from starting a workspace on `file://.`.
 - **Check:** compatibility suite checks real installed API shapes, then uses a
@@ -211,7 +183,7 @@ inside its popup input loop; retain the native layout option.
 - **Manual smoke:** real dependency completion/imports, rename, template creation,
   and mixed Maven/Gradle import; see `docs/java/java-workflow.md`.
 - **Remove when:** supported upstream hooks/options supply the same behavior;
-  keep cmp ownership, workspace routing, and mixed-root policy intact.
+  keep `blink.cmp` ownership, workspace routing, and mixed-root policy intact.
 
 ## IntelliJ Neotest and DAP bridges
 

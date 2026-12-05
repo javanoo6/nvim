@@ -15,17 +15,13 @@ readiness. `:checkhealth intellij-lsp` checks the installed server.
 server uses its bundled JBR. See [prerequisites](../core/prerequisites.md) and
 [macOS setup](../core/macos-setup.md) for platform setup.
 
-The 2026-11-27 update moved the plugin and bundle to `271.2085.0`, which removed the
-`intellij.java.resolveLaunch` and `intellij.java.resolveBuildCommand` commands: the server
-now builds and runs programs and tests itself, and shares one server between Neovim
-instances on a project through `lsp-router`. The 2026-10-30 update replaced expired EAP bundle `263.6379.0`. The newer bundle
-has a different agreement, so the previous `accept_eula = true` override is
-removed. On first Java startup, choose region, review/accept the agreement, and
-choose data sharing in the plugin's screens. Answers are saved by upstream.
-`:IntellijLspLicense setup` opens setup again; `:IntellijLspLicense` manages
-activation through a JetBrains account, trial, activation code, or license server.
-The installed bundle reported `StartedUnlicensed` during the upgrade; the update
-does not activate a license or trial. Java features require activation after consent.
+The server (bundle `271.2085.0`) builds and runs programs and tests itself, and
+shares one server per project across Neovim instances via `lsp-router`. On first
+Java startup, choose region, accept the agreement, and set data-sharing in the
+plugin's screens (stored by upstream). Use `:IntellijLspLicense setup` to repeat
+setup and `:IntellijLspLicense` for activation (JetBrains account, trial,
+activation code, or license server). Java features require activation after
+consent.
 
 Maven and Gradle projects are supported. Roots with both build systems prefer
 Maven unless explicitly configured otherwise. Workspace actions target the
