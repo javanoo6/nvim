@@ -235,6 +235,12 @@ window picker. `<C-v>` / `<C-x>` / `<C-t>` open in a vertical split / horizontal
 split / tab. In Oil, Enter opens, `-` goes to the parent, `_` goes to cwd, and
 the same split/tab keys apply. Oil's `g?` shows its full help.
 
+In Neo-tree, `<Tab>` toggles selection on the file or folder under the cursor.
+With items selected, `y` (copy to Neo-tree's clipboard) and `d` (delete) act on
+the selected items plus the item under the cursor. Keep the cursor on a
+selected item to act only on the selection. Check the item count in the delete
+confirmation before accepting.
+
 ## Marks
 
 | Key      | Action                            |
