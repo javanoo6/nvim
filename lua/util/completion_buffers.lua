@@ -1,6 +1,6 @@
 local M = {}
 
--- Bound cmp-buffer indexing to the current editing context, even after a large
+-- Bound buffer completion indexing to the current editing context, even after a large
 -- session restore. Hidden files and plugin panels should not become indexes.
 function M.get()
   local buffers, seen = {}, {}

@@ -16,7 +16,7 @@ return {
     dependencies = {
       "williamboman/mason.nvim",
       "williamboman/mason-lspconfig.nvim",
-      "hrsh7th/cmp-nvim-lsp",
+      "saghen/blink.cmp",
       "antosha417/nvim-lsp-file-operations",
     },
     config = function()
@@ -144,7 +144,7 @@ return {
       map("n", "<leader>ll", open_lsp_log, { desc = "LSP log" })
 
       local capabilities =
-        vim.tbl_deep_extend("force", require("cmp_nvim_lsp").default_capabilities(), require("lsp-file-operations").default_capabilities())
+        vim.tbl_deep_extend("force", require("blink.cmp").get_lsp_capabilities(), require("lsp-file-operations").default_capabilities())
       vim.lsp.config("*", {
         capabilities = capabilities,
       })

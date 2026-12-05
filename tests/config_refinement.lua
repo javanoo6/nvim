@@ -153,9 +153,9 @@ local function run()
   end
 
   -- Native config merging must retain the installed gopls root callback.
-  package.preload["cmp_nvim_lsp"] = function()
+  package.preload["blink.cmp"] = function()
     return {
-      default_capabilities = function()
+      get_lsp_capabilities = function()
         return {}
       end,
     }

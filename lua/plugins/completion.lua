@@ -1,91 +1,24 @@
 -- ./lua/plugins/completion.lua
 
--- Completion: nvim-cmp and snippet configuration
+-- Completion: blink.cmp and LuaSnip snippet configuration
 return {
   {
-    "hrsh7th/nvim-cmp",
-    event = { "InsertEnter", "CmdlineEnter" },
+    "L3MON4D3/LuaSnip",
+    lazy = true,
+    build = "make install_jsregexp",
     dependencies = {
       {
-        "L3MON4D3/LuaSnip",
-        build = "make install_jsregexp",
-        dependencies = {
-          {
-            "rafamadriz/friendly-snippets",
-            config = function()
-              require("luasnip.loaders.from_vscode").lazy_load()
-            end,
-          },
-        },
+        "rafamadriz/friendly-snippets",
+        config = function()
+          require("luasnip.loaders.from_vscode").lazy_load()
+        end,
       },
-      "saadparwaiz1/cmp_luasnip",
-      "hrsh7th/cmp-nvim-lsp",
-      "hrsh7th/cmp-nvim-lsp-signature-help",
-      "hrsh7th/cmp-buffer",
-      "hrsh7th/cmp-path",
-      "hrsh7th/cmp-cmdline",
-
-      "onsails/lspkind.nvim",
     },
     config = function()
-      local cmp = require("cmp")
       local luasnip = require("luasnip")
-      local lspkind = require("lspkind")
       local snippet = luasnip.snippet
       local text_node = luasnip.text_node
       local insert_node = luasnip.insert_node
-
-      local function patch_cmp_buffer_index_range()
-        local ok, cmp_buffer = pcall(require, "cmp_buffer.buffer")
-        if not ok or cmp_buffer.__custom_index_range_bounds_patch then
-          return
-        end
-
-        cmp_buffer.__custom_index_range_bounds_patch = true
-        cmp_buffer.index_range = function(self, range_start, range_end, skip_already_indexed)
-          if self.closed or not vim.api.nvim_buf_is_valid(self.bufnr) or not vim.api.nvim_buf_is_loaded(self.bufnr) then
-            return
-          end
-
-          self:safe_buf_call(function()
-            if self.closed or not vim.api.nvim_buf_is_valid(self.bufnr) or not vim.api.nvim_buf_is_loaded(self.bufnr) then
-              return
-            end
-
-            local line_count = vim.api.nvim_buf_line_count(self.bufnr)
-            local chunk_size = self.GET_LINES_CHUNK_SIZE
-            local chunk_start = math.max(0, math.min(range_start, line_count))
-            local bounded_end = math.max(chunk_start, math.min(range_end, line_count))
-
-            while chunk_start < bounded_end do
-              local chunk_end = math.min(chunk_start + chunk_size, bounded_end)
-              local lines_ok, chunk_lines = pcall(vim.api.nvim_buf_get_lines, self.bufnr, chunk_start, chunk_end, false)
-              if not lines_ok then
-                return
-              end
-
-              for i, line in ipairs(chunk_lines) do
-                if not skip_already_indexed or not self.lines_words[chunk_start + i] then
-                  self:index_line(chunk_start + i, line)
-                end
-              end
-              chunk_start = chunk_end
-            end
-          end)
-        end
-      end
-
-      patch_cmp_buffer_index_range()
-
-      local function buffer_source(keyword_length)
-        return {
-          name = "buffer",
-          keyword_length = keyword_length or 4,
-          option = {
-            get_bufnrs = require("util.completion_buffers").get,
-          },
-        }
-      end
 
       luasnip.add_snippets("java", {
         snippet("main", {
@@ -119,133 +52,119 @@ return {
           insert_node(1, "main()"),
         }),
       })
+    end,
+  },
 
-      local cmdline_mapping = cmp.mapping.preset.cmdline({
-        ["<Down>"] = {
-          c = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Select }),
+  {
+    "saghen/blink.cmp",
+    version = "1.*",
+    event = { "InsertEnter", "CmdlineEnter" },
+    dependencies = {
+      "L3MON4D3/LuaSnip",
+    },
+    opts = {
+      snippets = { preset = "luasnip" },
+      keymap = {
+        preset = "none",
+        ["<C-n>"] = { "select_next", "fallback_to_mappings" },
+        ["<C-p>"] = { "select_prev", "fallback_to_mappings" },
+        ["<C-b>"] = { "scroll_documentation_up", "fallback" },
+        ["<C-f>"] = { "scroll_documentation_down", "fallback" },
+        ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+        ["<C-e>"] = { "hide", "fallback" },
+        ["<CR>"] = { "accept", "fallback" },
+        ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+        ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+      },
+      appearance = {
+        nerd_font_variant = "mono",
+      },
+      completion = {
+        accept = {
+          auto_brackets = { enabled = true },
         },
-        ["<Up>"] = {
-          c = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }),
-        },
-        ["<CR>"] = {
-          c = cmp.mapping.confirm({ select = false }),
-        },
-      })
-
-      cmp.setup({
-        snippet = {
-          expand = function(args)
-            luasnip.lsp_expand(args.body)
-          end,
-        },
-        completion = {
-          completeopt = "menu,menuone,noinsert",
-        },
-        mapping = cmp.mapping.preset.insert({
-          ["<C-n>"] = cmp.mapping.select_next_item(),
-          ["<C-p>"] = cmp.mapping.select_prev_item(),
-          ["<C-b>"] = cmp.mapping.scroll_docs(-4),
-          ["<C-f>"] = cmp.mapping.scroll_docs(4),
-          ["<C-Space>"] = cmp.mapping.complete(),
-          ["<C-e>"] = cmp.mapping.abort(),
-          ["<CR>"] = cmp.mapping.confirm({ behavior = cmp.ConfirmBehavior.Replace, select = false }),
-          ["<Tab>"] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-              cmp.select_next_item()
-            elseif luasnip.expand_or_locally_jumpable() then
-              luasnip.expand_or_jump()
-            else
-              fallback()
-            end
-          end, { "i", "s" }),
-          ["<S-Tab>"] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-              cmp.select_prev_item()
-            elseif luasnip.locally_jumpable(-1) then
-              luasnip.jump(-1)
-            else
-              fallback()
-            end
-          end, { "i", "s" }),
-        }),
-        sources = {
-          { name = "lazydev", group_index = 0 },
-          { name = "nvim_lsp" },
-          { name = "nvim_lsp_signature_help" },
-          { name = "luasnip" },
-          { name = "path" },
-          buffer_source(),
-        },
-        window = {
-          completion = cmp.config.window.bordered(),
-          documentation = cmp.config.window.bordered(),
-        },
-        formatting = {
-          format = lspkind.cmp_format({
-            mode = "symbol_text",
-            maxwidth = 50,
-            ellipsis_char = "...",
-            show_labelDetails = true,
-          }),
-        },
-        sorting = {
-          comparators = {
-            cmp.config.compare.offset,
-            cmp.config.compare.exact,
-            cmp.config.compare.score,
-            cmp.config.compare.recently_used,
-            cmp.config.compare.locality,
-            cmp.config.compare.kind,
-            cmp.config.compare.sort_text,
-            cmp.config.compare.length,
-            cmp.config.compare.order,
+        list = {
+          selection = {
+            preselect = false,
+            auto_insert = false,
           },
         },
-        experimental = {
-          ghost_text = { hl_group = "CmpGhostText" },
+        menu = {
+          border = "rounded",
+          draw = {
+            columns = {
+              { "label", "label_description", gap = 1 },
+              { "kind_icon", "kind", gap = 1 },
+            },
+          },
         },
-      })
-
-      cmp.setup.filetype({ "markdown", "text", "gitcommit" }, {
-        sources = cmp.config.sources({
-          { name = "path" },
-          { name = "luasnip" },
-        }, {
-          buffer_source(4),
-        }),
-      })
-
-      cmp.setup.filetype({ "sh", "bash", "zsh", "yaml", "yaml.helm-values" }, {
-        sources = cmp.config.sources({
-          { name = "nvim_lsp" },
-          { name = "path" },
-          { name = "luasnip" },
-        }, {
-          buffer_source(4),
-        }),
-      })
-
-      cmp.setup.filetype("python", {
-        sources = cmp.config.sources({
-          { name = "nvim_lsp" },
-          { name = "nvim_lsp_signature_help" },
-          { name = "luasnip" },
-          { name = "path" },
-        }, {
-          buffer_source(4),
-        }),
-      })
-
-      -- Command line completion uses nvim-cmp's preset cmdline mappings.
-      cmp.setup.cmdline({ "/", "?" }, {
-        mapping = cmdline_mapping,
-        sources = { buffer_source(1) },
-      })
-
-      cmp.setup.cmdline(":", {
-        mapping = cmdline_mapping,
-        sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
-      })
-    end,
+        documentation = {
+          auto_show = true,
+          auto_show_delay_ms = 200,
+          window = {
+            border = "rounded",
+          },
+        },
+        ghost_text = {
+          enabled = true,
+        },
+      },
+      signature = {
+        enabled = true,
+        window = {
+          border = "rounded",
+        },
+      },
+      sources = {
+        default = { "lazydev", "lsp", "path", "snippets", "buffer" },
+        per_filetype = {
+          markdown = { "path", "snippets", "buffer" },
+          text = { "path", "snippets", "buffer" },
+          gitcommit = { "path", "snippets", "buffer" },
+        },
+        providers = {
+          lazydev = {
+            name = "LazyDev",
+            module = "lazydev.integrations.blink",
+            score_offset = 100,
+          },
+          buffer = {
+            min_keyword_length = 4,
+            opts = {
+              get_bufnrs = function()
+                return require("util.completion_buffers").get()
+              end,
+            },
+          },
+        },
+      },
+      cmdline = {
+        enabled = true,
+        keymap = {
+          preset = "none",
+          ["<Down>"] = { "select_next", "fallback" },
+          ["<Up>"] = { "select_prev", "fallback" },
+          ["<C-n>"] = { "select_next", "fallback" },
+          ["<C-p>"] = { "select_prev", "fallback" },
+          ["<Tab>"] = { "show", "select_next", "fallback" },
+          ["<S-Tab>"] = { "select_prev", "fallback" },
+          ["<CR>"] = { "accept", "fallback" },
+          ["<C-e>"] = { "hide", "fallback" },
+        },
+        completion = {
+          menu = { auto_show = true },
+          list = {
+            selection = {
+              preselect = false,
+              auto_insert = false,
+            },
+          },
+        },
+      },
+      fuzzy = {
+        implementation = "prefer_rust_with_warning",
+      },
+    },
+    opts_extend = { "sources.default" },
   },
 }

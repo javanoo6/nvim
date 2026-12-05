@@ -44,7 +44,7 @@ client owning the source or build-file buffer, even after changing cwd.
 | `:IntellijLspTypeHierarchy supertypes` | Supertype hierarchy                                            |
 | `<leader>uh`                           | Toggle inlay hints                                             |
 
-Command-only actions may have no diff preview. Completion uses nvim-cmp and
+Command-only actions may have no diff preview. Completion uses blink.cmp and
 LuaSnip; IntelliJ SnippetTextEdit templates use Neovim's native snippet engine.
 The plugin's built-in completion and global keymaps are disabled. Generic type
 arguments remain visible in inlay hints.

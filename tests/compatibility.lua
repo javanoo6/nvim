@@ -4,7 +4,6 @@ dofile(repo .. "/tests/input_normalizer.lua")
 local plugin_dir = vim.fn.stdpath("data") .. "/lazy/"
 vim.opt.runtimepath:prepend(repo)
 local plugins = {
-  "cmp-buffer",
   "which-key.nvim",
   "neotest",
   "neotest-python",
@@ -22,10 +21,8 @@ for _, name in ipairs(plugins) do
 end
 for _, name in ipairs({
   "plenary.nvim",
-  "nvim-cmp",
+  "blink.cmp",
   "LuaSnip",
-  "lspkind.nvim",
-  "cmp-nvim-lsp",
   "nvim-lsp-file-operations",
   "nvim-dap",
   "nvim-web-devicons",
@@ -63,24 +60,6 @@ local function run()
     equal(diff.code, 0, name .. " has no undocumented tracked Lua edits")
   end
 
-  -- Exercise the actual completion config against the installed cmp-buffer.
-  local cmp_buffer = require("cmp_buffer.buffer")
-  for _, name in ipairs({ "new", "safe_buf_call", "index_range", "index_line" }) do
-    callable(cmp_buffer[name], "cmp-buffer." .. name)
-  end
-  equal(type(cmp_buffer.GET_LINES_CHUNK_SIZE), "number", "cmp-buffer chunk-size contract")
-  require("plugins.completion")[1].config()
-  equal(cmp_buffer.__custom_index_range_bounds_patch, true, "cmp-buffer patch installed")
-  local b = buffer({ "alpha beta", "gamma" })
-  local index = cmp_buffer.new(b, { keyword_pattern = [[\k\+]], keyword_length = 1, max_indexed_line_length = 4096 })
-  index:index_range(-10, 100, false)
-  equal(index.lines_words[1], { "alpha", "beta" }, "clamped indexing retains words")
-  equal(index.lines_words[2], { "gamma" }, "clamped indexing reaches final line")
-  vim.api.nvim_buf_set_lines(b, 1, -1, false, {})
-  equal(pcall(index.index_range, index, 0, 100, false), true, "shrunk buffer does not raise out-of-bounds")
-  index:close()
-  equal(pcall(index.index_range, index, 0, 100, false), true, "closed index skips work")
-
   -- Actual which-key internals: seed, suspend/reattach, and Diffview refresh.
   vim.g.mapleader = " "
   require("util.input").setup()
@@ -88,7 +67,7 @@ local function run()
   vim.keymap.set("n", "<leader>qq", function()
     russian_quit = russian_quit + 1
   end)
-  buffer({ "one", "two", "three" })
+  local b = buffer({ "one", "two", "three" })
   vim.api.nvim_feedkeys("о", "xt", false)
   equal(vim.fn.line("."), 2, "Russian j moves down")
   vim.api.nvim_feedkeys("л", "xt", false)

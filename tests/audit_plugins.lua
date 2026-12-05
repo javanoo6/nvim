@@ -13,6 +13,8 @@ for _, name in ipairs({
   "nvim-treesitter-context",
   "overseer.nvim",
   "treesj",
+  "blink.cmp",
+  "LuaSnip",
 }) do
   vim.opt.rtp:append(lazy_root .. name)
 end
@@ -103,6 +105,19 @@ local ok, err = xpcall(function()
 
   local overseer_spec = require("plugins.overseer")
   check(overseer_spec[1] == "stevearc/overseer.nvim" and #overseer_spec.keys >= 4, "overseer.nvim spec defines task keymaps")
+
+  local completion_specs = require("plugins.completion")
+  check(find_spec(completion_specs, "hrsh7th/nvim-cmp") == nil, "nvim-cmp stays removed")
+  local luasnip_spec = find_spec(completion_specs, "L3MON4D3/LuaSnip")
+  check(luasnip_spec and luasnip_spec.lazy == true, "LuaSnip stays lazy")
+  local blink_spec = find_spec(completion_specs, "saghen/blink.cmp")
+  check(
+    blink_spec
+      and blink_spec.opts.snippets.preset == "luasnip"
+      and blink_spec.opts.sources.providers.lazydev.module == "lazydev.integrations.blink"
+      and blink_spec.opts.completion.accept.auto_brackets.enabled == true,
+    "blink.cmp owns completion, LuaSnip preset, lazydev provider, and auto-brackets"
+  )
 
   -- 2. SchemaStore.nvim runtime check.
   local schemastore = require("schemastore")
@@ -224,6 +239,27 @@ local ok, err = xpcall(function()
   check(vim.api.nvim_buf_line_count(0) > 1, "English <leader>cj splits Lua table")
   press(" со")
   check(vim.api.nvim_buf_line_count(0) == 1, "Russian <leader>со joins Lua table")
+
+  -- 10. blink.cmp and custom LuaSnip main snippets runtime check.
+  luasnip_spec.config()
+  local luasnip = require("luasnip")
+  for _, ft in ipairs({ "java", "go", "python" }) do
+    local snips = luasnip.get_snippets(ft)
+    local has_main = false
+    for _, s in ipairs(snips or {}) do
+      if s.trigger == "main" then
+        has_main = true
+      end
+    end
+    check(has_main, "LuaSnip retains custom main snippet for " .. ft)
+  end
+  local blink = require("blink.cmp")
+  blink.setup(blink_spec.opts)
+  local caps = blink.get_lsp_capabilities()
+  check(
+    caps and caps.textDocument and caps.textDocument.completion and caps.textDocument.completion.completionItem.snippetSupport == true,
+    "blink.cmp provides LSP completion capabilities with snippetSupport"
+  )
 end, debug.traceback)
 
 if not ok then

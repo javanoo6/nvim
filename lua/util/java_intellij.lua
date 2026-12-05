@@ -71,7 +71,7 @@ function M.setup(opts)
   local editor_commands = require("intellij-lsp.extensions").EDITOR_COMMANDS
   editor_commands["editor.action.triggerSuggest"] = function()
     if vim.fn.mode():sub(1, 1) == "i" then
-      require("cmp").complete()
+      require("blink.cmp").show()
     end
   end
   editor_commands["editor.action.rename"] = function()
@@ -84,14 +84,14 @@ function M.setup(opts)
     config.capabilities = vim.tbl_deep_extend(
       "force",
       config.capabilities,
-      require("cmp_nvim_lsp").default_capabilities(),
+      require("blink.cmp").get_lsp_capabilities(),
       require("lsp-file-operations").default_capabilities()
     )
     local on_attach = config.on_attach
     config.on_attach = function(client, bufnr)
       on_attach(client, bufnr)
       -- Upstream enables built-in completion even with autotrigger=false.
-      -- nvim-cmp owns completion in this config.
+      -- blink.cmp owns completion in this config.
       vim.lsp.completion.enable(false, client.id, bufnr)
     end
     return config

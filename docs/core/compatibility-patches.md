@@ -14,7 +14,6 @@ Revision drift fails with the plugin name and a reminder to review this registry
 
 | Plugin              | Verified revision                          |
 |---------------------|--------------------------------------------|
-| `cmp-buffer`        | `b74fab3656eea9de20a9b8116afa3cfc4ec09657` |
 | `which-key.nvim`    | `3aab2147e74890957785941f0c1ad87d0a44c15a` |
 | `neotest`           | `27bf921498043f7ecd821d6db68d05de244bbd02` |
 | `neotest-python`    | `1b56ca4ba51c6014f986d6548ee629bdc95589d1` |
@@ -77,20 +76,6 @@ on this host; local compatibility and config checks cover the integrations.
 Failures identify the plugin/contract or behavior. Do not bypass a failure by
 renaming a missing function or merely accepting a new hash. Each entry below
 has a check and removal condition; larger workflow limits remain explicit.
-
-## Completion indexing
-
-- **Owner:** `lua/plugins/completion.lua`, `patch_cmp_buffer_index_range()`.
-- **Dependency:** cmp-buffer `Buffer.index_range`, `safe_buf_call`, `index_line`,
-  `GET_LINES_CHUNK_SIZE`, and its `closed`/`lines_words` instance fields.
-- **Failure:** async/on-lines indexing can request rows beyond a shrunken buffer
-  and raise `Index out of bounds`. The replacement clamps ranges, checks buffer
-  validity, and uses non-strict reads.
-- **Check:** compatibility suite loads the real completion config, indexes real
-  words with an oversized range, shrinks the buffer, and closes its index.
-- **Manual smoke:** type/delete rapidly with buffer-word completion in insert mode.
-- **Remove when:** upstream indexing survives the same shrink/close reproduction
-  without this replacement and retains the required indexing behavior.
 
 ## Which-key trigger recovery
 

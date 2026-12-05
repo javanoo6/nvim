@@ -50,7 +50,7 @@ mason.nvim  ──────────────────────�
 nvim-lspconfig  ─────────────────────────────────── LSP config (lsp.lua)
   ├── lazydev.nvim            ── on-demand Neovim/plugin LuaLS types (ft=lua)
   ├── SchemaStore.nvim        ── JSON/YAML schemas for jsonls and yamlls
-  ├── cmp-nvim-lsp            ── exposes LSP completions to cmp
+  ├── blink.cmp               ── exposes LSP completion capabilities & signature help
   ├── nvim-lsp-file-operations ── rename file → updates LSP imports
   │     └── neo-tree.nvim     ── (tree triggers file ops)
   ├── Glance (glance.lua)     ── preview pane for gd / gR / gy / gI
@@ -100,31 +100,25 @@ Pyright note:
 ### 3. Completion
 
 ```
-nvim-cmp  (completion.lua)
-  ├── LuaSnip                        ── snippet engine
-  │     └── friendly-snippets        ── VSCode-style snippet library
-  │     └── custom language snippets ── IntelliJ-style `main` snippets for
-  │                                     Java, Go, and Python
-  ├── cmp_luasnip                    ── LuaSnip → cmp source
-  ├── cmp-nvim-lsp                   ── LSP → cmp source
-  ├── cmp-nvim-lsp-signature-help    ── signature help source
-  ├── cmp-buffer                     ── buffer words source
-  ├── cmp-path                       ── filesystem paths source
-  ├── cmp-cmdline                    ── cmdline completion (/ ? :)
-  └── lspkind.nvim                   ── icons in popup (symbol_text mode)
+blink.cmp  (completion.lua)
+  ├── Rust fuzzy matcher             ── prebuilt v1.* binary
+  ├── LSP / signature / path / buffer / cmdline sources built-in
+  ├── lazydev.integrations.blink     ── Neovim/plugin LuaLS completion provider
+  └── LuaSnip                        ── snippet engine (preset = "luasnip")
+        ├── friendly-snippets        ── VSCode-style snippet library
+        └── custom language snippets ── IntelliJ-style `main` snippets for
+                                        Java, Go, and Python
 
-nvim-autopairs  (coding.lua)
-  └── nvim-cmp                       ── integrates: auto-closes pairs on confirm
+nvim-autopairs  (coding.lua)         ── auto-closes pairs while typing (blink.cmp owns completion auto-brackets)
 ```
 
 Filetype source policy:
 
-- Markdown/text/gitcommit: path + snippets first, then buffer words.
-- Shell/YAML: LSP + path + snippets first, then buffer words.
-- Python: LSP + signature help + snippets + path first, then buffer words.
-- `cmp-buffer` indexes only the current buffer and visible splits in the current
-  tab, excluding special buffers, with limits of 512 KiB per buffer and 1 MiB
-  total. Insert completion starts at 4 characters; search completion starts at 1.
+- Default: `lazydev`, `lsp`, `path`, `snippets`, `buffer`.
+- Markdown/text/gitcommit: `path`, `snippets`, `buffer`.
+- Buffer source uses `util/completion_buffers.lua` to index only the current
+  buffer and visible splits in the current tab, excluding special buffers, with
+  limits of 512 KiB per buffer and 1 MiB total (`min_keyword_length = 4`).
 
 **Completion keymaps:**
 

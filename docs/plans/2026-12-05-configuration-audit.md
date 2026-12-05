@@ -58,5 +58,6 @@ Baseline: Neovim `v0.12.6`, 96 locked plugins in `lazy-lock.json`, 28 plugins lo
   startup.
 - [x] Test and prune compatibility patch removal candidates tracked in `docs/core/compatibility-patches.md` (starting with
   `lua/neotest-java/core/result_builder.lua`). (Pruned `lua/neotest-java/core/result_builder.lua`; `file_checker.lua` and `root_finder.lua` still needed.)
-- [ ] *(Optional modernization)* Consider migrating from `nvim-cmp` (8 `cmp-*` plugins + `lspkind` + `cmp-buffer` monkey-patch) to `saghen/blink.cmp` if you
-  want faster Rust fuzzy matching and less completion glue.
+- [x] *(Optional modernization)* Consider migrating from `nvim-cmp` (8 `cmp-*` plugins + `lspkind` + `cmp-buffer` monkey-patch) to `saghen/blink.cmp` if you
+  want faster Rust fuzzy matching and less completion glue. (Migrated to `saghen/blink.cmp` `v1.*` with `LuaSnip` preset, `lazydev` provider,
+  `util/completion_buffers.lua`, and native auto-brackets/signature/cmdline.)

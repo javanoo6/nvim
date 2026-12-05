@@ -9,7 +9,7 @@
 --   <leader>Hy   - Open yank history picker
 --
 -- NOTE: Command Line (Cmdline) Completion:
---   Uses nvim-cmp cmdline completion.
+--   Uses blink.cmp cmdline completion.
 --   <Down> / <Up>   - Next / previous completion item
 --   <CR>            - Confirm selection without executing when menu is visible
 --
