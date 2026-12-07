@@ -13,6 +13,7 @@ gate.
   `temp__scrolling_limit` option. The builtin defaults also apply when the same pickers are opened elsewhere, including the global scratch-file list.
 - Ignored-file grep (`<leader>fi`, `<leader>fI`) waits 80 ms after the selection settles before loading a preview. This reduces file reads and cached
   preview buffers during key repeat.
+- After a search finishes, Telescope's prompt counter shows your position among the matches and updates as you move.
 - Neo-tree closes on `file_opened` (including splits/window-picker), starts floating preview automatically (`P` toggles, `l` focuses, Snacks renders Kitty
   images), ties sidebar cwd to global cwd, and does not auto-follow on buffer switch. Reopen reveals the current file by default (`<leader>ue` toggles and
   persists). Details: [neo-tree-cwd-behavior.md](neo-tree-cwd-behavior.md).

@@ -297,7 +297,40 @@ return {
       }
     end,
     config = function(_, opts)
+      local default_status_text = require("telescope.config").values.get_status_text
+      opts.defaults.get_status_text = function(picker, status)
+        if (status and not status.completed) or not picker:get_selection() then
+          return default_status_text(picker, status)
+        end
+
+        local position = picker:get_index(picker:get_selection_row())
+        local total = picker.manager:num_results()
+        local text = string.format("%d / %d", position, total)
+        local selected = #picker:get_multi_selection()
+        if selected > 0 then
+          text = string.format("%d selected | %s", selected, text)
+        end
+
+        local cursor = vim.api.nvim_win_get_cursor(picker.prompt_win)
+        local line = vim.api.nvim_buf_get_lines(picker.prompt_bufnr, cursor[1] - 1, cursor[1], false)[1]
+        local cursor_width = vim.fn.strdisplaywidth(line:sub(1, cursor[2]))
+        if cursor_width + #text >= vim.api.nvim_win_get_width(picker.prompt_win) then
+          return ""
+        end
+        return text
+      end
       require("telescope").setup(opts)
+      vim.api.nvim_create_autocmd("User", {
+        group = vim.api.nvim_create_augroup("TelescopeResultPosition", { clear = true }),
+        pattern = { "TelescopeKeymap", "TelescopeResumePost" },
+        callback = function()
+          local prompt = vim.api.nvim_get_current_buf()
+          local picker = require("telescope.actions.state").get_current_picker(prompt)
+          if picker and picker:get_selection() then
+            picker:get_status_updater(picker.prompt_win, prompt)()
+          end
+        end,
+      })
       require("util").picker = require("telescope.builtin")
       if package.loaded.project_nvim then
         pcall(require("telescope").load_extension, "projects")
