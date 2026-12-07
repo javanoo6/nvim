@@ -77,6 +77,7 @@ return {
             cwd = require("util").get_explorer_cwd(),
             additional_args = { "--fixed-strings", "--no-ignore" },
             prompt_title = "Grep literal ignored (cwd)",
+            defer_grep_preview = true,
           })
         end,
         desc = "Grep literal ignored files (cwd)",
@@ -87,6 +88,7 @@ return {
           require("util").pick("live_grep", {
             additional_args = { "--fixed-strings", "--no-ignore" },
             prompt_title = "Grep literal ignored (root)",
+            defer_grep_preview = true,
           })
         end,
         desc = "Grep literal ignored files (root)",
@@ -243,6 +245,31 @@ return {
             "target/",
             "%.lock$",
           },
+          grep_previewer = function(opts)
+            local previewer = require("telescope.previewers").vim_buffer_vimgrep.new(opts)
+            if not (opts and opts.defer_grep_preview) then
+              return previewer
+            end
+
+            local preview = previewer.preview
+            local request_id = 0
+            function previewer:preview(entry, status)
+              request_id = request_id + 1
+              if not entry then
+                return preview(self, entry, status)
+              end
+
+              local request = request_id
+              local winid = status.layout.preview.winid
+              -- The stock previewer loads and caches a buffer for every file it visits.
+              vim.defer_fn(function()
+                if request == request_id and vim.api.nvim_win_is_valid(winid) then
+                  preview(self, entry, status)
+                end
+              end, 80)
+            end
+            return previewer
+          end,
           preview = {
             filetype_hook = function(filepath)
               local ext = filepath:match("%.([^%.]+)$")
