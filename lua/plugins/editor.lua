@@ -155,6 +155,7 @@ return {
     },
     opts = function()
       local actions = require("telescope.actions")
+      local search_picker = { temp__scrolling_limit = 5000 }
       local previewable_extensions = {
         java = true,
         go = true,
@@ -188,6 +189,13 @@ return {
         cs = true,
       }
       return {
+        pickers = {
+          find_files = search_picker,
+          live_grep = search_picker,
+          buffers = search_picker,
+          oldfiles = search_picker,
+          resume = search_picker,
+        },
         defaults = {
           scroll_strategy = "limit",
           prompt_prefix = " ",
