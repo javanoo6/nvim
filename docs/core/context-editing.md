@@ -1,6 +1,6 @@
 # Preferences and Core Editing Deviations
 
-Part of [session context](session-context.md). Persistent preferences, formatting, Markdown preview, motions, and text-object overrides.
+Part of [session context](session-context.md). Persistent preferences, formatting, Markdown and PDF viewing, motions, and text-object overrides.
 
 ## Persistent Preferences
 
@@ -36,6 +36,13 @@ Part of [session context](session-context.md). Persistent preferences, formattin
 - [after/ftplugin/markdown.lua](../../after/ftplugin/markdown.lua) keeps wrap/spell local (cleaned up on filetype change) and binds `<CR>` to follow heading
   slug links outside Obsidian vaults.
 - Obsidian resolves `~/Obsidian` and opens external links via `vim.ui.open()`.
+
+## PDF Reading
+
+- `r-pletnev/pdfreader.nvim` opens `.pdf` buffers and uses Snacks for page images and Telescope for its own pickers. Page rendering needs Kitty or Ghostty,
+  ImageMagick, and Ghostscript. Text extraction uses Poppler.
+- In a PDF buffer, `gp` (`пз` on ЙЦУКЕН) prompts for a page number.
+- The general Telescope file pickers exclude `.pdf` files. Open PDFs by path or from Neo-tree or Oil.
 
 ## Motions, Keymaps & Treesitter
 

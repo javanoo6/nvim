@@ -14,7 +14,7 @@ Update the matching topic file when:
 | Area                                                                   | File                                             |
 |------------------------------------------------------------------------|--------------------------------------------------|
 | Input layouts (Russian), direction model, which-key, clipboard, MCP    | [context-input.md](context-input.md)             |
-| Persistent preferences, formatting, Markdown preview, motion overrides | [context-editing.md](context-editing.md)         |
+| Persistent preferences, formatting, Markdown/PDF, and motion overrides | [context-editing.md](context-editing.md)         |
 | Neo-tree, Telescope scope, roots, sessions, frequent roots             | [context-files-roots.md](context-files-roots.md) |
 | Java / IntelliJ LSP / neotest-java                                     | [context-java.md](context-java.md)               |
 | C/C++ toolchains, LeetCode helpers                                     | [context-toolchains.md](context-toolchains.md)   |
