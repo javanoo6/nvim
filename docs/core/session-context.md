@@ -37,6 +37,7 @@ Update the matching topic file when:
 - One formatter owner: Conform via `util.format`. Agents run `./format.sh FILE...`.
 - `<leader>e` uses the explorer cwd; `<leader>E` uses the project root.
   Telescope grep keys are literal (`--fixed-strings`); regex has its own keys.
+  Telescope searches under `<leader>f` allow 5,000 selectable rows.
 - Several upstream plugins are patched or forked (Glance fork, which-key trigger
   guards, Markdown image/Mermaid hooks, neotest consumers). Registry and removal
   criteria: [compatibility-patches.md](compatibility-patches.md). Re-check them on upgrades.

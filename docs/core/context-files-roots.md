@@ -9,6 +9,8 @@ gate.
   root.
 - Telescope grep defaults to literal (`--fixed-strings`): `<leader>fg`, `<leader>fG`, `<leader>fe`. Regex grep is explicit: `<leader>f/`, `<leader>f?`,
   `<leader>fE`. Ignored-file literal grep (`--fixed-strings --no-ignore`): `<leader>fi`, `<leader>fI`.
+- Telescope file, grep, buffer, recent-file, resumed, and project searches under `<leader>f` allow 5,000 selectable rows via the internal
+  `temp__scrolling_limit` option. The builtin defaults also apply when the same pickers are opened elsewhere, including the global scratch-file list.
 - Neo-tree closes on `file_opened` (including splits/window-picker), starts floating preview automatically (`P` toggles, `l` focuses, Snacks renders Kitty
   images), ties sidebar cwd to global cwd, and does not auto-follow on buffer switch. Reopen reveals the current file by default (`<leader>ue` toggles and
   persists). Details: [neo-tree-cwd-behavior.md](neo-tree-cwd-behavior.md).
