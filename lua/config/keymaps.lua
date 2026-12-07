@@ -204,7 +204,7 @@ map("v", ">", ">gv", { desc = "Indent right and reselect" })
 map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New file" })
 
 -- Projects
-map("n", "<leader>fp", "<cmd>Telescope projects<cr>", { desc = "Projects" })
+map("n", "<leader>fp", "<cmd>Telescope projects temp__scrolling_limit=5000<cr>", { desc = "Projects" })
 map("n", "<leader>hm", function()
   frequent_roots.manage_manual()
 end, { desc = "Manual dirs" })
