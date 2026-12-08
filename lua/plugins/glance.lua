@@ -4,8 +4,9 @@
 
 return {
   {
-    "javanoo6/glance.nvim",
-    branch = "fix/fs-read-nil-glance-list",
+    "dnlhc/glance.nvim",
+    branch = "master",
+    commit = "5a8eab1c1c48bfa19a33b556328a3c553138366e",
     cmd = { "Glance" },
     event = "LspAttach",
     config = function()
@@ -104,9 +105,7 @@ return {
         },
 
         winbar = {
-          -- Glance renders winbar content via the statusline parser. Decompiled
-          -- Java/JDT URIs can contain percent-encoded segments, which trips
-          -- E539 when Glance forwards them unescaped.
+          -- Keep the local Java preview layout after switching to upstream.
           enable = false,
         },
 

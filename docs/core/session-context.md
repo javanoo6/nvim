@@ -39,8 +39,8 @@ Update the matching topic file when:
   Telescope grep keys are literal (`--fixed-strings`); regex has its own keys.
   Telescope searches under `<leader>f` allow 5,000 selectable rows. Ignored-file grep previews load after the selection settles.
   The Telescope prompt counter tracks the selected result.
-- Several upstream plugins are patched or forked (Glance fork, which-key trigger
-  guards, Markdown image/Mermaid hooks, neotest consumers). Registry and removal
+- Several upstream plugins have local overrides (which-key trigger guards,
+  Markdown image/Mermaid hooks, neotest consumers). Registry and removal
   criteria: [compatibility-patches.md](compatibility-patches.md). Re-check them on upgrades.
 - Java is heavily customized: read [../java/java-workflow.md](../java/java-workflow.md) first.
 - Node/Perl/Python3/Ruby remote-plugin providers are disabled on purpose.

@@ -478,7 +478,7 @@ local function run()
   equal(notice, "Removed a stale bufferline pin", "Stale-pin recovery reports repair")
   package.loaded["bufferline.groups"], vim.notify = groups, notify
 
-  -- Exercise the pinned Glance fork's real reader with a nil libuv result.
+  -- Exercise the pinned upstream reader with a nil libuv result.
   local function upvalue(fn, key)
     for i = 1, 30 do
       local name, value = debug.getupvalue(fn, i)
@@ -494,7 +494,7 @@ local function run()
   local process = upvalue(List.setup, "process_locations")
   callable(process, "Glance location processor")
   local get_lines = upvalue(process, "get_lines")
-  callable(get_lines, "Glance fork reader")
+  callable(get_lines, "Glance reader")
   local file = fixture .. "/glance-unloaded.txt"
   vim.fn.writefile({ "preview survives nil read" }, file)
   local unloaded = vim.fn.bufadd(file)
@@ -505,16 +505,18 @@ local function run()
   end
   local reader_ok, preview = pcall(get_lines, unloaded, vim.uri_from_fname(file), { 0 })
   vim.uv.fs_read = read
-  equal(reader_ok, true, "Glance fork tolerates nil fs_read")
+  equal(reader_ok, true, "Glance tolerates nil fs_read")
   equal(preview[0], "preview survives nil read", "Glance falls back to loaded buffer")
-  equal(require("plugins.glance")[1].branch, "fix/fs-read-nil-glance-list", "Glance fork selected")
+  local glance_spec = require("plugins.glance")[1]
+  equal(glance_spec[1], "dnlhc/glance.nvim", "Upstream Glance selected")
+  equal(glance_spec.commit, lock["glance.nvim"].commit, "Glance spec and lock pin the same revision")
   local glance = require("glance")
   local setup = glance.setup
   local glance_opts
   glance.setup = function(opts)
     glance_opts = opts
   end
-  require("plugins.glance")[1].config()
+  glance_spec.config()
   glance.setup = setup
   equal(glance_opts.winbar.enable, false, "Decompiled-URI winbar remains disabled")
 

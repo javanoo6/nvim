@@ -43,8 +43,8 @@ Part of [session context](session-context.md). Layout-neutral (Russian ЙЦУК�
 
 - [lua/util/clipboard.lua](../../lua/util/clipboard.lua) resolves clipboard tools to absolute paths before enabling `unnamedplus`, falling back to plain
   registers if none exist.
-- Glance is pinned to fork `javanoo6/glance.nvim` (`fix/fs-read-nil-glance-list`) to guard against `vim.loop.fs_read()` returning `nil` on bad `file://` URIs.
-- Glance `winbar` is disabled because percent-encoded `jdt://...` Java URIs break statusline parsing (`E539`).
+- Glance is pinned to upstream `dnlhc/glance.nvim`, which falls back to buffer lines when reading a `file://` URI returns `nil`.
+- Glance's winbar stays disabled in the local Java preview layout.
 
 ## Neovim MCP Verification
 

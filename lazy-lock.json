@@ -72,8 +72,8 @@
     "commit": "eb60cc7b94c46005237fd34170d76f3a089a90aa"
   },
   "glance.nvim": {
-    "branch": "fix/fs-read-nil-glance-list",
-    "commit": "e813e1230d7aba362df19e7d292f6f6766277af1"
+    "branch": "master",
+    "commit": "5a8eab1c1c48bfa19a33b556328a3c553138366e"
   },
   "gopher.nvim": {
     "branch": "main",

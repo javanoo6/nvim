@@ -21,7 +21,7 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `neotest-java`      | `30cbbd23e6dca0309500632052bc3fe2ba4c3d6d` |
 | `intellij-lsp.nvim` | `4e0ec7eda088dbf3e183107867d78cb4a4e31d1b` |
 | `bufferline.nvim`   | `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3` |
-| `glance.nvim`       | `e813e1230d7aba362df19e7d292f6f6766277af1` |
+| `glance.nvim`       | `5a8eab1c1c48bfa19a33b556328a3c553138366e` |
 | `auto-session`      | `02a5588f677970a9bc784115c62bef9e5855499b` |
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
 | `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
@@ -256,19 +256,16 @@ inside its popup input loop; retain the native layout option.
 - **Remove when:** upstream provides compatible per-session source-breakpoint
   persistence, including clearing and the existing condition/logpoint semantics.
 
-## Glance fork and Java winbar
+## Glance file reader and Java winbar
 
-- **Owners:** `lua/plugins/glance.lua`; pinned fork
-  `javanoo6/glance.nvim`, branch `fix/fs-read-nil-glance-list`.
-- **Dependency/failure:** `glance.list` file reading must tolerate a nil
-  `vim.loop.fs_read` result instead of using it as a string. Winbar is disabled
-  because percent-encoded decompiled Java URIs can break statusline parsing.
-- **Check:** compatibility suite checks the fork revision. The fork reader
-  reproduction and disabled winbar configuration are also checked there.
+- **Owner:** `lua/plugins/glance.lua` pins upstream `dnlhc/glance.nvim`.
+- **Dependency/failure:** upstream includes the nil-read fallback that
+  previously required a fork and escapes percent signs in winbar values.
+  The local configuration keeps the winbar disabled.
+- **Check:** the compatibility suite checks the revision, triggers the
+  nil-read fallback, and verifies the local winbar setting.
 - **Manual smoke:** references/definitions to unreadable files and Java dependency
   or decompiled sources; list previews must not crash with E539 or nil reads.
-- **Remove when:** upstream tolerates nil reads and escapes URI content correctly.
-  Returning to upstream and enabling winbar are separate decisions/reproductions.
 
 ## Session option compatibility
 
