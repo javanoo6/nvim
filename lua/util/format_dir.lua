@@ -11,7 +11,6 @@ local skip_dir_names = {
   ["build"] = true,
   ["target"] = true,
   ["coverage"] = true,
-  ["intellij-code-formatter"] = true,
   [".next"] = true,
   [".nuxt"] = true,
   [".venv"] = true,
@@ -50,15 +49,20 @@ end
 
 function M.formatter_info()
   local home = vim.env.HOME
+  local ok, intellij_formatter = pcall(require, "intellij-formatter")
   local lines = {
-    "Java: standalone IntelliJ formatter (reformat + optimize imports + rearrange)",
-    "HTML/XHTML/Markdown/Python/XML/XSLT/JSON/JSONC/JSON5/TOML/YAML/Helm values/Bash/Zsh: standalone IntelliJ formatter",
-    "Formatter jar: " .. vim.fn.stdpath("config") .. "/intellij-code-formatter/formatter-cli/target/formatter-cli-full.jar",
-    "Formatter jar readable: " .. tostring(
-      vim.fn.filereadable(vim.fn.stdpath("config") .. "/intellij-code-formatter/formatter-cli/target/formatter-cli-full.jar") == 1
-    ),
+    "Java: intellij-formatter.nvim (reformat + optimize imports + rearrange)",
+    "HTML/XHTML/Markdown/Python/XML/XSLT/JSON/JSONC/JSON5/TOML/YAML/Helm values/Bash/Zsh: intellij-formatter.nvim",
+  }
+  if ok then
+    for line in vim.gsplit(intellij_formatter.info(), "\n", { plain = true }) do
+      lines[#lines + 1] = "  " .. line
+    end
+  else
+    lines[#lines + 1] = "  intellij-formatter.nvim: <not loaded>"
+  end
+  vim.list_extend(lines, {
     "Formatter Java: " .. executable("java"),
-    "Formatter style: " .. vim.fn.stdpath("config") .. "/.editorconfig",
     "stylua: " .. executable("stylua"),
     "prettier: " .. executable("prettier"),
     "gofumpt: " .. executable("gofumpt"),
@@ -68,7 +72,7 @@ function M.formatter_info()
     "rvm script: " .. (vim.fn.filereadable(home .. "/.rvm/scripts/rvm") == 1 and home .. "/.rvm/scripts/rvm" or "<missing>"),
     "zsh: " .. executable("zsh"),
     "fd: " .. (fd_executable() or "<missing>"),
-  }
+  })
   vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "FormatterInfo" })
 end
 

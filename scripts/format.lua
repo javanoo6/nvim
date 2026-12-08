@@ -10,17 +10,19 @@ end
 local function run()
   vim.opt.runtimepath:prepend(root)
   local data = vim.fn.stdpath("data")
-  for _, name in ipairs({ "conform.nvim", "mason.nvim" }) do
+  for _, name in ipairs({ "conform.nvim", "intellij-formatter.nvim", "mason.nvim" }) do
     local path = data .. "/lazy/" .. name
     assert(vim.fn.isdirectory(path) == 1, "Missing " .. name .. "; install this repo's plugins in Neovim first")
     vim.opt.runtimepath:append(path)
   end
-  -- util.format and the formatter spec use stdpath('config') for the jar/style.
   assert(vim.uv.fs_realpath(root) == vim.uv.fs_realpath(vim.fn.stdpath("config")), "Run format.sh from the installed Neovim configuration")
   require("config.options")
   vim.opt.undofile = false
   require("mason").setup({})
+  local intellij_formatter = require("intellij-formatter")
+  intellij_formatter.setup({ conform = false, notify = false })
   local opts = vim.deepcopy(require("plugins.formatting")[1].opts)
+  opts.formatters.intellij_formatter = intellij_formatter.conform_formatter()
   opts.format_on_save = nil
   opts.notify_on_error = false
   opts.notify_no_formatters = false

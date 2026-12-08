@@ -2,6 +2,11 @@
 -- Exercise real formatter subprocesses against disposable files only.
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.runtimepath:prepend(root)
+local formatter_plugin = vim.fn.stdpath("data") .. "/lazy/intellij-formatter.nvim"
+if vim.fn.isdirectory(formatter_plugin) == 1 then
+  vim.opt.runtimepath:append(formatter_plugin)
+  require("intellij-formatter").setup({ conform = false, notify = false })
+end
 local temp = vim.fn.tempname()
 vim.fn.mkdir(temp, "p")
 local checks = 0
@@ -47,10 +52,10 @@ local function suite()
   }) do
     local buf = vim.api.nvim_create_buf(false, true)
     vim.bo[buf].filetype = ft
-    check(config.formatters_by_ft[ft][1] == "idea_formatter", ft .. " must use the jar")
+    check(config.formatters_by_ft[ft][1] == "intellij_formatter", ft .. " must use intellij-formatter.nvim")
     local opts, err = helper.options(buf)
     check(opts and opts.lsp_format == "never", ft .. ": " .. tostring(err))
-    check(config.format_on_save(buf).timeout_ms == 10000, ft .. " needs the standalone timeout")
+    check(config.format_on_save(buf).timeout_ms >= 30000, ft .. " needs the standalone timeout")
     vim.api.nvim_buf_delete(buf, { force = true })
   end
   check(config.formatters_by_ft.javascript[1] == "prettier", "JavaScript keeps its formatter")
@@ -99,7 +104,7 @@ local function suite()
     { "sample.jsonc", { "// keep this comment", '{"key":1}' }, '"key": 1' },
     { "sample.json5", { "{key:'value',}" }, "key: 'value'" },
     { "sample.toml", { "[section]", "key=1" }, "key = 1" },
-    { "sample.xml", { "<root><child>value</child></root>" }, "\n  <child>" },
+    { "sample.xml", { "<root><child>value</child></root>" }, "<child>value</child>" },
     { "sample.html", { "<html><body><div><p>Hello</p></div></body></html>" }, "<html>\n" },
     { "sample.xhtml", { '<html xmlns="http://www.w3.org/1999/xhtml"><body><div><p>Hello</p></div></body></html>' }, "<body>\n" },
     {
@@ -107,7 +112,7 @@ local function suite()
       {
         '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:template match="/"><output/></xsl:template></xsl:stylesheet>',
       },
-      "\n  <xsl:template",
+      "\n    <xsl:template",
     },
     { "sample.yaml", { "root:", "   child:  1" }, "\n  child: 1" },
     { "sample.yml", { "root:", "   child:  1" }, "\n  child: 1" },

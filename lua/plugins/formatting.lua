@@ -35,7 +35,7 @@ local formatters_by_ft = {
   typescriptreact = { "prettier" },
 }
 for ft in pairs(standalone_filetypes) do
-  formatters_by_ft[ft] = { "idea_formatter", lsp_format = "never" }
+  formatters_by_ft[ft] = { "intellij_formatter", lsp_format = "never" }
 end
 
 local function ruby_rubocop_command(ctx)
@@ -92,7 +92,11 @@ end
 
 local function format_on_save_timeout(bufnr)
   local ft = vim.bo[bufnr].filetype
-  if standalone_filetypes[ft] or ft == "ruby" or ft == "astro" or ft == "c" or ft == "cpp" then
+  if standalone_filetypes[ft] then
+    local ok, intellij_formatter = pcall(require, "intellij-formatter")
+    return ok and intellij_formatter.timeout() or 30000
+  end
+  if ft == "ruby" or ft == "astro" or ft == "c" or ft == "cpp" then
     return 10000
   end
 
@@ -102,6 +106,9 @@ end
 return {
   {
     "stevearc/conform.nvim",
+    dependencies = {
+      "javanoo6/intellij-formatter.nvim",
+    },
     event = { "BufWritePre" },
     cmd = {
       "ConformInfo",
@@ -112,6 +119,10 @@ return {
       "FormatDirPick",
       "FormatDirCancel",
       "FormatterDaemonStop",
+      "IntellijFormat",
+      "IntellijFormatterInstall",
+      "IntellijFormatterInfo",
+      "IntellijFormatterStop",
     },
     keys = {
       {
@@ -140,32 +151,6 @@ return {
             local base = root and (root .. "/node_modules") or (vim.fn.stdpath("data") .. "/astro-formatter/node_modules")
             return { "--plugin", base .. "/prettier-plugin-astro/dist/index.js" }
           end,
-        },
-        -- Our standalone formatter is more capable than the pinned LSP formatter
-        -- for Java cleanup and the demonstrated non-Java formatting routes.
-        -- Capability                 | Standalone jar       | LSP 263.6379.0
-        -- Java formatting            | Yes                  | Yes
-        -- Optimize Java imports      | Yes                  | Yes (separate command)
-        -- Rearrange Java members     | Yes                  | Unavailable
-        -- Markdown / XML formatting  | Verified in baseline | Unavailable
-        -- Python / YAML / JSON / TOML| Bundled in 0.0.7     | Unavailable
-        -- Bash / Zsh                 | Bundled shfmt        | Unavailable
-        idea_formatter = {
-          command = "java",
-          args = function(_, ctx)
-            local args = {
-              "-jar",
-              vim.fn.stdpath("config") .. "/intellij-code-formatter/formatter-cli/target/formatter-cli-full.jar",
-              "--format",
-            }
-            -- Range formatting uses Conform's filtered edits; keep cleanup out of it.
-            if not ctx.range then
-              vim.list_extend(args, { "--optimize-imports", "--rearrange" })
-            end
-            vim.list_extend(args, { "--editorconfig", vim.fn.stdpath("config") .. "/.editorconfig", "$FILENAME" })
-            return args
-          end,
-          stdin = false,
         },
         ["goimports-reviser"] = {
           command = "goimports-reviser",
@@ -223,6 +208,10 @@ return {
       end,
     },
     config = function(_, opts)
+      local intellij_formatter = require("intellij-formatter")
+      intellij_formatter.setup({ conform = false })
+      opts.formatters.intellij_formatter = intellij_formatter.conform_formatter()
+
       local conform = require("conform")
       conform.setup(opts)
 

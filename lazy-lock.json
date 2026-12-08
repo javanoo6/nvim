@@ -87,6 +87,10 @@
     "branch": "master",
     "commit": "1bc17e3e42ea3c46b33c0bbad6a880792692a1b3"
   },
+  "intellij-formatter.nvim": {
+    "branch": "main",
+    "commit": "e98b6606c4409b5c48322b640711e19581ed8ed7"
+  },
   "intellij-lsp.nvim": {
     "branch": "main",
     "commit": "4e0ec7eda088dbf3e183107867d78cb4a4e31d1b"

@@ -20,19 +20,26 @@ M.standalone_filetypes = {
 
 function M.options(bufnr, opts)
   bufnr = bufnr == 0 and vim.api.nvim_get_current_buf() or bufnr
-  opts = vim.tbl_extend("force", { bufnr = bufnr, timeout_ms = 10000, lsp_format = "fallback" }, opts or {})
   local ft = vim.bo[bufnr].filetype
+  local default_timeout = 10000
   if M.standalone_filetypes[ft] then
-    local jar = vim.fn.stdpath("config") .. "/intellij-code-formatter/formatter-cli/target/formatter-cli-full.jar"
-    if vim.fn.executable("java") ~= 1 then
+    local ok, formatter = pcall(require, "intellij-formatter")
+    if ok then
+      local ready, err = formatter.available()
+      local settings = formatter.options()
+      local can_auto_install = settings.auto_install and not settings.jar and vim.fn.executable(settings.java) == 1
+      if not ready and not can_auto_install then
+        return nil, err
+      end
+      default_timeout = formatter.timeout()
+    elseif vim.fn.executable("java") ~= 1 then
       return nil, "Standalone IntelliJ formatter requires java on PATH"
+    else
+      default_timeout = 30000
     end
-    if vim.fn.filereadable(jar) ~= 1 then
-      return nil, "Standalone IntelliJ formatter jar missing: " .. jar
-    end
-    opts.lsp_format = "never"
   end
-  if ft == "c" or ft == "cpp" then
+  opts = vim.tbl_extend("force", { bufnr = bufnr, timeout_ms = default_timeout, lsp_format = "fallback" }, opts or {})
+  if M.standalone_filetypes[ft] or ft == "c" or ft == "cpp" then
     opts.lsp_format = "never"
   end
   return opts
