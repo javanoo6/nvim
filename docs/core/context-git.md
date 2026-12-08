@@ -11,6 +11,8 @@ Part of [session context](session-context.md). LazyGit, Diffview, conflict marke
   and `:edit` the file in the current `$NVIM` tab/window; `e` keeps LazyGit's editor action.
 - Stash panel `Space` (apply) and `g` (pop) run [scripts/lazygit-unstash.sh](../../scripts/lazygit-unstash.sh): leaves restored changes unstaged while
   preserving pre-existing staged index content (`tests/lazygit_unstash.lua`).
+- Standalone LazyGit can use the same config via a [symlink](prerequisites.md#lazygit-and-personal-integrations). The config includes a `п` alias for popping a
+  stash.
 - `util.input.adapters.lazygit` adds Russian ЙЦУКЕН command aliases (`о/л` move, `й` quit) while preserving Russian text input whenever LazyGit shows the
   cursor (`b:lazygit_russian_text_input`).
 - Inside LazyGit:

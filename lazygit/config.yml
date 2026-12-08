@@ -7,6 +7,7 @@ gui:
       - "#1f2335"
 
 os:
+  editPreset: "nvim"
   open: 'sh "${NVIM_LAZYGIT_OPEN_HELPER:-${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}/scripts/lazygit-open-in-nvim.sh}" {{filename}}'
 
 customCommands:
@@ -19,6 +20,18 @@ customCommands:
       checkForConflicts: true
 
   - key: "g"
+    context: "stash"
+    description: "Pop stash, leave restored changes unstaged"
+    prompts:
+      - type: "confirm"
+        title: "Pop stash"
+        body: "Apply this stash as unstaged changes and remove it after success?"
+    command: 'sh "${NVIM_LAZYGIT_UNSTASH_HELPER:-${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}/scripts/lazygit-unstash.sh}" pop {{.SelectedStashEntry.Index}}'
+    loadingText: "Popping stash"
+    after:
+      checkForConflicts: true
+
+  - key: "п"
     context: "stash"
     description: "Pop stash, leave restored changes unstaged"
     prompts:

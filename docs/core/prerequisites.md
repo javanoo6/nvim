@@ -145,9 +145,20 @@ server supplies its own test runner.
 
 ## LazyGit and personal integrations
 
-Install LazyGit separately. This config combines user-level LazyGit settings
-with `lazygit/config.yml`, which defines `F` fetch, `U` pull, and `X` gone-upstream
-branch cleanup. The user-level path is resolved for the current OS/XDG settings.
+Install LazyGit separately. Neovim automatically loads the repo's
+`lazygit/config.yml`, which defines unstaged stash apply and pop, `F` fetch,
+`U` pull, and `X` gone-upstream branch cleanup. When a separate user config
+exists, Neovim loads it before the repo config.
+
+To share the repo config with standalone LazyGit, move any existing user config
+aside and run this from the Neovim config repo:
+
+```sh
+lazygit_config_dir=$(lazygit --print-config-dir)
+mkdir -p "$lazygit_config_dir"
+ln -s "$PWD/lazygit/config.yml" "$lazygit_config_dir/config.yml"
+```
+
 The Git merge-tool command is an external Git setting, not installed by this
 Neovim repo; see [conflict resolution](../git/lazygit-resolve-conflicts.md).
 
