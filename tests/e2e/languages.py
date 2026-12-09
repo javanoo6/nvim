@@ -82,9 +82,8 @@ async def go_lsp_format_tests(audit):
 async def java_lsp_tests(audit):
     for executable in ("java", "mvn"):
         await _require(audit, executable)
-    if not list((audit.base / "data/nvim/neotest-java").glob("*.jar")):
-        raise RuntimeError("Java scenario requires an installed neotest-java JUnit Console jar")
     project = audit.project
+    release = audit.base / "release-java-test"
     (project / ".mvn").mkdir(exist_ok=True)
     (project / ".mvn/maven.config").write_text("--offline\n", encoding="utf-8")
     (project / "src/main/java/example").mkdir(parents=True, exist_ok=True)
@@ -102,24 +101,55 @@ async def java_lsp_tests(audit):
             'package example;\npublic class Calc { public static int add(int a,int b){return a+b;} }\n', encoding="utf-8"
     )
     (project / "src/test/java/example/CalcTest.java").write_text(
-            'package example;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n'
-            'class CalcTest {\n @Test void pass(){assertEquals(2,Calc.add(1,1));}\n'
-            ' @Test void fail(){assertEquals(3,Calc.add(1,1));}\n}\n', encoding="utf-8"
+            'package example;\nimport java.nio.file.*;\nimport org.junit.jupiter.api.*;\n'
+            'import static org.junit.jupiter.api.Assertions.*;\n'
+            '@TestMethodOrder(MethodOrderer.OrderAnnotation.class)\n'
+            'class CalcTest {\n @Test @Order(1) void passesFirst(){assertEquals(2,Calc.add(1,1));}\n'
+            ' @Test @Order(2) void failsSecond(){assertEquals(3,Calc.add(1,1));}\n'
+            ' @Disabled @Test @Order(3) void skippedThird(){}\n'
+            ' @Test @Order(4) void staysRunning() throws Exception {\n'
+            f'  Path release = Path.of({json.dumps(str(release))});\n'
+            '  for (int i = 0; i < 900 && !Files.exists(release); i++) Thread.sleep(100);\n'
+            '  assertTrue(Files.exists(release));\n }\n}\n', encoding="utf-8"
     )
     result = subprocess.run(["mvn", "-o", "test-compile"], cwd=project, capture_output=True, text=True, timeout=90)
     if result.returncode:
         raise RuntimeError("Java scenario needs cached Maven dependencies and build plugins: " + result.stdout[-1500:])
     await audit.reset("src/test/java/example/CalcTest.java")
-    await audit.wait_for('vim.tbl_contains(vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({bufnr=0})), "intellij")', timeout=120, interval=1)
-    await audit.wait_for('(function() for _,n in ipairs(_G.audit_notifications or {}) do if n.msg:find("indexing complete",1,true) then return true end end return false end)()', timeout=120, interval=1)
-    await audit.keys(" tt")
+    await audit.wait_for(
+            '(function() local c=vim.lsp.get_clients({bufnr=0,name="intellij"})[1]; '
+            'return c and c.initialized and require("intellij-lsp.progress").is_ready(c.id) or false end)()',
+            timeout=120,
+            interval=1,
+    )
+    await audit.keys(" ts")
+    await audit.wait_for(
+            '(function() local n=require("neotest"); for _,id in ipairs(n.state.adapter_ids()) do '
+            'local s=n.state.status_counts(id); if id:find("neotest%-intellij%-java") and s and s.total==4 then return true end '
+            'end return false end)()'
+    )
+    await audit.keys(" tp")
+    try:
+        live_summary = await audit.wait_for(
+                '(function() local b=vim.fn.bufnr("Neotest Summary"); '
+                'local icons=require("neotest.config").icons; '
+                'if b == -1 or not require("dap").session() then return false end; '
+                'local lines=vim.api.nvim_buf_get_lines(b,0,-1,false); local summary=table.concat(lines,"\\n"); '
+                'if summary:find(icons.passed.." passesFirst",1,true) and summary:find(icons.failed.." failsSecond",1,true) '
+                'and summary:find(icons.skipped.." skippedThird",1,true) then return lines end return false end)()',
+                timeout=60,
+                interval=0.25,
+        )
+    finally:
+        release.touch()
     counts = await audit.wait_for(
             '(function() local ok,n=pcall(require,"neotest"); if not ok then return false end; '
             'for _,id in ipairs(n.state.adapter_ids()) do if id:find("neotest%-intellij%-java") then '
-            'local s=n.state.status_counts(id); if s and s.total==2 and s.running==0 and s.passed==1 and s.failed==1 then return s end end end return false end)()',
+            'local s=n.state.status_counts(id); if s and s.total==4 and s.running==0 and s.passed==2 and s.failed==1 '
+            'and s.skipped==1 then return s end end end return false end)()',
             timeout=120, interval=1
     )
-    return {"lsp": "intellij", "test_counts": counts}
+    return {"lsp": "intellij", "live_summary": live_summary, "test_counts": counts}
 
 
 async def go_debug(audit):

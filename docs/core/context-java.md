@@ -39,8 +39,8 @@ before changing Java flows.
   delegates to IntelliJ's server-side build + DAP launch. Ordinary runs (`noDebug = true`) auto-open IntelliJ output; debug and Neotest sessions use the shared
   `nvim-dap-ui` panel. Remote attach is unavailable.
 - Java tests use `neotest-java` for discovery only; [lua/util/neotest_intellij.lua](../../lua/util/neotest_intellij.lua) runs IntelliJ's test runner via
-  `intellij.jvm.resolveTestLaunch` + `intellij_jvm` DAP and parses TeamCity messages into Neotest results (parameterized invocations aggregate into their method
-  node; no JUnit Console jar needed).
+  `intellij.jvm.resolveTestLaunch` + `intellij_jvm` DAP. The bridge streams completed test results to Neotest from TeamCity messages and reconciles them
+  with the full output at exit. Parameterized invocations aggregate into their method node. No JUnit Console jar is needed.
 
 ## Neotest Scope & Runners (Cross-Language)
 

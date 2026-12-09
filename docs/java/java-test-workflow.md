@@ -20,8 +20,9 @@ with the plugin's own parser and mapped onto Neotest positions. No JUnit Console
 
 Debug selections use the owning workspace's IntelliJ JVM adapter and panel.
 They close the test summary and never auto-open it; `<leader>ts` opens it manually.
-Parameterized cases aggregate into their method status; any failing case makes the method
-fail. Failure messages, expected/actual values and the failing source line reach Neotest.
+The summary updates as IntelliJ reports individual test completions. Parameterized cases
+update their shared method row as they finish, and any failing case makes the method fail.
+Failure messages, expected/actual values and the failing source line reach Neotest.
 
 The bridge has been checked with conventional Maven/Gradle `src/test` layouts
 and JUnit 5. Custom source sets, TestNG,

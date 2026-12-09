@@ -112,8 +112,135 @@ local function read_file(path)
   return content
 end
 
+local function record_method_id(record)
+  local class, method = (record.location or ""):match("^java:test://(.-)/(.+)$")
+  if class then
+    return class .. "#" .. method:gsub("[%(%[].*$", "")
+  end
+end
+
+local function detail_line(record, path)
+  local name = vim.fs.basename(path)
+  for line_number in (record.details or ""):gmatch(name:gsub("%p", "%%%0") .. ":(%d+)") do
+    return tonumber(line_number) - 1
+  end
+end
+
+local function test_result(pos, list, output)
+  local test_module = require("intellij-lsp.test")
+  local nio = require("nio")
+  local status = "passed"
+  local lines, errors = {}, {}
+  local all_skipped = true
+  for _, record in ipairs(list) do
+    if record.status ~= "skipped" then
+      all_skipped = false
+    end
+    if record.status == "failed" or record.status == "interrupted" then
+      status = "failed"
+      local message = test_module._failure_text(record)
+      errors[#errors + 1] = { message = message ~= "" and message or "Test failed", line = detail_line(record, pos.path) }
+      lines[#lines + 1] = "✗ " .. record.name
+      if message ~= "" then
+        lines[#lines + 1] = "    " .. message:gsub("\n", "\n    ")
+      end
+      if record.details and record.details ~= "" then
+        lines[#lines + 1] = record.details
+      end
+    elseif record.status == "skipped" then
+      lines[#lines + 1] = "○ " .. record.name
+    else
+      lines[#lines + 1] = "✓ " .. record.name
+    end
+  end
+  if status ~= "failed" and all_skipped then
+    status = "skipped"
+  end
+  output = output or nio.fn.tempname()
+  write_file(output, lines)
+  return {
+    status = status,
+    short = status == "failed" and errors[1].message or nil,
+    errors = #errors > 0 and errors or nil,
+    output = output,
+  }
+end
+
+local function live_results(tests)
+  local positions = {}
+  for _, pos in ipairs(tests) do
+    local class, method = class_and_method(pos.id)
+    local id = class .. "#" .. method
+    positions[id] = positions[id] or {}
+    table.insert(positions[id], pos)
+  end
+
+  local stopped, task
+  local function stream(read_lines)
+    local nio = require("nio")
+    task = nio.current_task()
+    local report = require("intellij-lsp.test")._report(function() end)
+    local completed, records, outputs, changed = {}, {}, {}, {}
+    local apply = report.message
+    function report:message(message)
+      apply(self, message)
+      if message.name ~= "testFinished" and message.name ~= "testIgnored" then
+        return
+      end
+      local attrs = message.attributes
+      local key = attrs.nodeId or attrs.id or self.by_name[attrs.name or "?"]
+      local record = self.tests[key]
+      local id = record and record_method_id(record)
+      if not id or not positions[id] then
+        return
+      end
+      if not completed[record] then
+        completed[record] = true
+        records[id] = records[id] or {}
+        table.insert(records[id], record)
+      end
+      changed[id] = true
+    end
+
+    return function()
+      while not stopped do
+        local lines = read_lines()
+        if not lines then
+          return
+        end
+        report:feed("stdout", table.concat(lines, "\n") .. "\n")
+        if next(changed) then
+          if vim.in_fast_event() then
+            nio.scheduler()
+          end
+          local results = {}
+          for id in pairs(changed) do
+            for _, pos in ipairs(positions[id]) do
+              local result = test_result(pos, records[id], outputs[pos.id])
+              outputs[pos.id] = result.output
+              results[pos.id] = result
+            end
+          end
+          changed = {}
+          return results
+        end
+      end
+    end
+  end
+
+  local function stop()
+    stopped = true
+    -- Neotest's line iterator waits on its queue even after the DAP stream ends.
+    if task then
+      task.cancel()
+    end
+  end
+
+  return stream, stop
+end
+
 --- Strategy: serialize launches, then reuse Neotest's DAP strategy.
-local function dap_strategy(config)
+local function dap_strategy(config, stop_stream)
   return function(spec, strategy_context)
     local nio = require("nio")
     semaphore = semaphore or nio.control.semaphore(1)
@@ -129,10 +256,14 @@ local function dap_strategy(config)
     local released = false
     local original_result = process.result
     process.result = function()
-      local code = original_result()
+      local ok_result, code = pcall(original_result)
       if not released then
         released = true
+        stop_stream()
         semaphore.release()
+      end
+      if not ok_result then
+        error(code, 0)
       end
       return code
     end
@@ -192,7 +323,12 @@ function M.create()
           console = "internalConsole",
           intellijClientId = client.id,
         }
-        specs[#specs + 1] = { strategy = dap_strategy(config), context = { ids = ids, group = group.path } }
+        local stream, stop_stream = live_results(group.tests)
+        specs[#specs + 1] = {
+          strategy = dap_strategy(config, stop_stream),
+          stream = stream,
+          context = { ids = ids, group = group.path },
+        }
       end
     end
     assert(#specs > 0, "No runnable Java tests selected")
@@ -209,62 +345,20 @@ function M.create()
     local records = {}
     for _, key in ipairs(report.order) do
       local record = report.tests[key]
-      local class, method = (record.location or ""):match("^java:test://(.-)/(.+)$")
-      if class and method then
-        local id = class .. "#" .. method:gsub("[%(%[].*$", "")
+      local id = record_method_id(record)
+      if id then
         records[id] = records[id] or {}
         table.insert(records[id], record)
       end
     end
 
     local results = {}
-    local function detail_line(record, path)
-      local name = vim.fs.basename(path)
-      for line_number in (record.details or ""):gmatch(name:gsub("%p", "%%%0") .. ":(%d+)") do
-        return tonumber(line_number) - 1
-      end
-    end
-
     for _, pos in tree:iter() do
       if pos.type == "test" then
         local class, method = class_and_method(pos.id)
         local list = class and records[class .. "#" .. method]
         if list then
-          local status = "passed"
-          local lines, errors = {}, {}
-          local all_skipped = true
-          for _, record in ipairs(list) do
-            if record.status ~= "skipped" then
-              all_skipped = false
-            end
-            if record.status == "failed" or record.status == "interrupted" then
-              status = "failed"
-              local message = test_module._failure_text(record)
-              errors[#errors + 1] = { message = message ~= "" and message or "Test failed", line = detail_line(record, pos.path) }
-              lines[#lines + 1] = "✗ " .. record.name
-              if message ~= "" then
-                lines[#lines + 1] = "    " .. message:gsub("\n", "\n    ")
-              end
-              if record.details and record.details ~= "" then
-                lines[#lines + 1] = record.details
-              end
-            elseif record.status == "skipped" then
-              lines[#lines + 1] = "○ " .. record.name
-            else
-              lines[#lines + 1] = "✓ " .. record.name
-            end
-          end
-          if status ~= "failed" and all_skipped then
-            status = "skipped"
-          end
-          local output = nio.fn.tempname()
-          write_file(output, lines)
-          results[pos.id] = {
-            status = status,
-            short = status == "failed" and errors[1].message or nil,
-            errors = #errors > 0 and errors or nil,
-            output = output,
-          }
+          results[pos.id] = test_result(pos, list)
         end
       end
     end
