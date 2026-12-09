@@ -620,6 +620,10 @@ opens. Expanding folders and previewing files keep the tree open.
 | `m`     | Move                                              |
 | `H`     | Toggle hidden files                               |
 
+Press `/` to find files by name. Use `Ctrl+n` or `↓` for the next match and
+`Ctrl+p` or `↑` for the previous match. Press `Shift+Enter` to keep the filtered
+tree open, then move with `j` / `k` (`о` / `л` on ЙЦУКЕН).
+
 **Tip:** Renaming or moving a Java file via `r` / `m` triggers LSP file operations — IntelliJ handles package/import/reference updates
 across the project. This may modify many buffers at once. Save them all with `:wall`.
 
