@@ -714,7 +714,7 @@ return {
           focus.select(event.buf)
 
           local function open_terminal()
-            require("snacks").terminal.toggle()
+            require("util.snacks_terminal").toggle()
           end
 
           local function quit_lazygit_then_terminal()

@@ -7,6 +7,8 @@ Part of [session context](session-context.md). LazyGit, Diffview, conflict marke
 - Opens via `<leader>Gg` or `<A-g>` in a 0.9-scale rounded float, merging global LazyGit config (`lazygit --print-config-dir`) with
   repo-local [lazygit/config.yml](../../lazygit/config.yml) (dark selected-line background, 25% side panel).
 - `util.lazygit_focus` auto-selects the current dirty file in the Files panel on open (recognizes `Search:` and `Filter:` prompts in LazyGit 0.58/0.66).
+- Switch worktrees with `Space` in the Worktrees panel. On quit (`q` or `й`), Neovim follows the selected directory in the same tab and opens the corresponding
+  file when it exists. If the file is absent, the active window opens an empty buffer. Existing buffers retain their edits. `Q` skips the directory handoff.
 - `o` runs [scripts/lazygit-open-in-nvim.sh](../../scripts/lazygit-open-in-nvim.sh) via `NVIM_LAZYGIT_OPEN_HELPER` (`util.lazygit_config`) to close the float
   and `:edit` the file in the current `$NVIM` tab/window; `e` keeps LazyGit's editor action.
 - Stash panel `Space` (apply) and `g` (pop) run [scripts/lazygit-unstash.sh](../../scripts/lazygit-unstash.sh): leaves restored changes unstaged while

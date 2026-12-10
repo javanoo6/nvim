@@ -13,7 +13,8 @@ Part of [session context](session-context.md). Layout-neutral (Russian ЙЦУК�
 - `<leader>` is `<Space>` (placeholder mapping set in [lua/config/options.lua](../../lua/config/options.lua) before plugin setup so which-key attaches cleanly).
 - `timeoutlen = 500`, `smoothscroll = true`, `mouse = ""` (`<leader>um` toggles mouse).
 - Remote-plugin providers (Node, Perl, Python 3, Ruby) are intentionally disabled.
-- `snacks.terminal` runs `zsh` explicitly (`<A-a>` toggle, `<A-c>` hide in terminal mode).
+- `snacks.terminal` runs `zsh` explicitly (`<A-a>` toggle, `<A-c>` hide in terminal mode). The toggle hides visible terminals in the current tab even after
+  its cwd changes, then uses the current cwd the next time it opens a terminal.
 
 ## Russian ЙЦУКЕН Layout Support
 

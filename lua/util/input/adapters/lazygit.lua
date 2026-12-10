@@ -15,6 +15,7 @@ function M.setup(normalizer)
     local buf = vim.api.nvim_get_current_buf()
     local text_input, tail = false, ""
     opts = vim.tbl_extend("force", {}, opts)
+    require("util.lazygit_open").track_directory(command, opts)
     local on_stdout = opts.on_stdout
     opts.on_stdout = function(job, data, event)
       -- LazyGit 0.58 shows the terminal cursor for editable fields and hides

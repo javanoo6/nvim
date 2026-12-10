@@ -307,7 +307,7 @@ return {
       {
         "<A-a>",
         function()
-          require("snacks").terminal.toggle()
+          require("util.snacks_terminal").toggle()
         end,
         desc = "Toggle terminal",
         mode = { "n", "t" },
