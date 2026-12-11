@@ -18,6 +18,12 @@ if vim.fn.has("macunix") == 1 then
   end
 end
 
+-- Expose Mason-installed tools on PATH without eagerly loading mason.nvim on BufReadPre.
+local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+if vim.uv.fs_stat(mason_bin) and not vim.startswith(vim.env.PATH or "", mason_bin .. ":") then
+  vim.env.PATH = mason_bin .. ":" .. (vim.env.PATH or "")
+end
+
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 require("util.input").setup()

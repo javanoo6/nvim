@@ -10,6 +10,34 @@ return {
     },
   },
   {
+    "williamboman/mason-lspconfig.nvim",
+    event = "VeryLazy",
+    dependencies = { "williamboman/mason.nvim" },
+    opts = function()
+      local servers = {
+        "astro",
+        "lua_ls",
+        "bashls",
+        "helm_ls",
+        "jsonls",
+        "yamlls",
+        "gopls",
+        "pyright",
+        "pylsp",
+        "ts_ls",
+      }
+      if not require("util.clangd_bootstrap").supported() then
+        servers[#servers + 1] = "clangd"
+      end
+      return {
+        ensure_installed = servers,
+        automatic_enable = {
+          exclude = { "pyright", "pylsp", "jdtls", "clangd" },
+        },
+      }
+    end,
+  },
+  {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     event = "VeryLazy",
     cmd = { "MasonToolsInstall", "MasonToolsUpdate", "MasonToolsClean" },

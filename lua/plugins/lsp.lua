@@ -14,8 +14,6 @@ return {
       { "<leader>ct", "<cmd>CppToolchain<cr>", desc = "C/C++ toolchain" },
     },
     dependencies = {
-      "williamboman/mason.nvim",
-      "williamboman/mason-lspconfig.nvim",
       "saghen/blink.cmp",
       "antosha417/nvim-lsp-file-operations",
     },
@@ -295,19 +293,12 @@ return {
         "jsonls",
         "yamlls",
         "gopls",
-        "pyright",
-        "pylsp",
         "ts_ls",
       }
       if not require("util.clangd_bootstrap").supported() then
         servers[#servers + 1] = "clangd"
       end
-      require("mason-lspconfig").setup({
-        ensure_installed = servers,
-        automatic_enable = {
-          exclude = { "pyright", "pylsp", "jdtls", "clangd" },
-        },
-      })
+      vim.lsp.enable(servers)
 
       -- Java keymaps (using <leader>j group defined in which-key)
       local java_debug = require("util.java_debug")

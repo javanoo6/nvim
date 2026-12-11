@@ -192,6 +192,9 @@ local function run()
     end
   end
   require("plugins.lsp")[1].config()
+  equal(enabled.jdtls ~= true, true, "LSP config does not enable competing Java server")
+  local mason_lsp_spec = require("plugins.mason")[2]
+  mason_options = type(mason_lsp_spec.opts) == "function" and mason_lsp_spec.opts() or mason_lsp_spec.opts
   equal(vim.tbl_contains(mason_options.automatic_enable.exclude, "jdtls"), true, "Mason excludes competing Java server")
   local lua_client = { config = { settings = { Lua = {} } } }
   vim.lsp.config.lua_ls.on_init(lua_client)
