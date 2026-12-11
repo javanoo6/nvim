@@ -393,7 +393,21 @@ return {
   -- Inline hex / CSS / Tailwind color previews
   {
     "brenoprata10/nvim-highlight-colors",
-    event = "LazyFile",
+    ft = {
+      "css",
+      "scss",
+      "sass",
+      "less",
+      "html",
+      "javascript",
+      "javascriptreact",
+      "typescript",
+      "typescriptreact",
+      "astro",
+      "vue",
+      "svelte",
+      "lua",
+    },
     opts = {
       render = "background",
       enable_tailwind = true,

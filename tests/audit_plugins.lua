@@ -89,7 +89,13 @@ local ok, err = xpcall(function()
     "snacks owns indent, notifier, terminal, ui.input, and ui.select"
   )
   local hicolors_spec = find_spec(ui_specs, "brenoprata10/nvim-highlight-colors")
-  check(hicolors_spec and hicolors_spec.event == "LazyFile", "nvim-highlight-colors defers to LazyFile")
+  check(
+    hicolors_spec
+      and type(hicolors_spec.ft) == "table"
+      and vim.tbl_contains(hicolors_spec.ft, "css")
+      and vim.tbl_contains(hicolors_spec.ft, "lua"),
+    "nvim-highlight-colors scopes lazy-loading to color-bearing filetypes"
+  )
 
   local coding_specs = require("plugins.coding")
   local autotag_spec = find_spec(coding_specs, "windwp/nvim-ts-autotag")
