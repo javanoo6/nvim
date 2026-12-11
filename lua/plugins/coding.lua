@@ -16,8 +16,12 @@ return {
   -- Comments
   {
     "numToStr/Comment.nvim",
-    event = "VeryLazy",
     dependencies = { "JoosepAlviste/nvim-ts-context-commentstring" },
+    keys = {
+      { "gc", mode = { "n", "x" }, desc = "Comment toggle linewise" },
+      { "gb", mode = { "n", "x" }, desc = "Comment toggle blockwise" },
+      { "псс", "gcc", mode = "n", remap = true, desc = "which_key_ignore" },
+    },
     config = function()
       require("Comment").setup({
         pre_hook = require("ts_context_commentstring.integrations.comment_nvim").create_pre_hook(),
@@ -30,7 +34,15 @@ return {
   -- Surround
   {
     "echasnovski/mini.surround",
-    event = "VeryLazy",
+    keys = {
+      { "gsa", mode = { "n", "x" }, desc = "Add surrounding" },
+      { "gsd", desc = "Delete surrounding" },
+      { "gsf", desc = "Find right surrounding" },
+      { "gsF", desc = "Find left surrounding" },
+      { "gsh", desc = "Highlight surrounding" },
+      { "gsr", desc = "Replace surrounding" },
+      { "gsn", desc = "Update `MiniSurround.config.n_lines`" },
+    },
     opts = {
       mappings = {
         add = "gsa",
