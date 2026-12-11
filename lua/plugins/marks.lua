@@ -9,7 +9,7 @@ return {
     builtin_marks = { ".", "<", ">", "^" },
     cyclic = true,
     force_write_shada = false,
-    refresh_interval = 250,
+    refresh_interval = 1000,
   },
   config = function(_, opts)
     require("marks").setup(opts)
