@@ -5,6 +5,7 @@ return {
   {
     "L3MON4D3/LuaSnip",
     lazy = true,
+    event = "InsertEnter",
     build = "make install_jsregexp",
     dependencies = {
       {
@@ -59,9 +60,6 @@ return {
     "saghen/blink.cmp",
     version = "1.*",
     event = { "InsertEnter", "CmdlineEnter" },
-    dependencies = {
-      "L3MON4D3/LuaSnip",
-    },
     opts = {
       snippets = { preset = "luasnip" },
       keymap = {
