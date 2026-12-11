@@ -141,8 +141,7 @@ end
 return {
   {
     "LintaoAmons/scratch.nvim",
-    event = "VeryLazy",
-    cmd = { "ScratchInfo" },
+    cmd = { "Scratch", "ScratchOpen", "ScratchWithName", "ScratchInfo" },
     dependencies = {
       "nvim-telescope/telescope.nvim",
     },
