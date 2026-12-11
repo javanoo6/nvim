@@ -1,12 +1,51 @@
 -- ./lua/plugins/colorschemes.lua
 
 -- Multiple color schemes with easy switching
+local function saved_themery_colorscheme()
+  local state_path = vim.fn.stdpath("data") .. "/themery/state.json"
+  local ok, lines = pcall(vim.fn.readfile, state_path)
+  if not ok or #lines == 0 then
+    return nil
+  end
+  local decoded_ok, data = pcall(vim.json.decode, table.concat(lines, "\n"))
+  if decoded_ok and type(data) == "table" and type(data.colorscheme) == "string" and data.colorscheme ~= "" then
+    return data.colorscheme
+  end
+  return nil
+end
+
+local active_colorscheme = saved_themery_colorscheme() or "tokyonight"
+
+local function is_active(prefix)
+  return active_colorscheme == prefix or vim.startswith(active_colorscheme, prefix .. "-")
+end
+
+local function make_colorscheme_spec(spec, prefix)
+  if is_active(prefix) then
+    spec.lazy = false
+    spec.priority = 1000
+    local orig_config = spec.config
+    spec.config = function(plugin, opts)
+      if orig_config then
+        orig_config(plugin, opts)
+      elseif opts ~= nil then
+        local mod = prefix == "jb" and "jb" or prefix
+        pcall(function()
+          require(mod).setup(opts)
+        end)
+      end
+      vim.cmd.colorscheme(active_colorscheme)
+    end
+  else
+    spec.lazy = true
+  end
+  return spec
+end
+
 return {
-  -- Current: TokyoNight (default)
-  {
+  -- TokyoNight (default fallback)
+  make_colorscheme_spec({
     "folke/tokyonight.nvim",
-    lazy = false,
-    priority = 1000,
     opts = {
       style = "night",
       transparent = false,
@@ -17,16 +56,14 @@ return {
     },
     config = function(_, opts)
       require("tokyonight").setup(opts)
-      vim.cmd.colorscheme("tokyonight")
     end,
-  },
+  }, "tokyonight"),
 
   -- Kanagawa
-  {
+  make_colorscheme_spec({
     "rebelot/kanagawa.nvim",
-    lazy = true,
     opts = {
-      compile = false,
+      compile = true,
       undercurl = true,
       commentStyle = { italic = true },
       functionStyle = {},
@@ -42,25 +79,22 @@ return {
         light = "lotus",
       },
     },
-  },
+  }, "kanagawa"),
 
   -- JB (JetBrains)
-  {
+  make_colorscheme_spec({
     "nickkadutskyi/jb.nvim",
-    lazy = true,
     opts = {},
-  },
+  }, "jb"),
 
   -- Oxocarbon
-  {
+  make_colorscheme_spec({
     "nyoom-engineering/oxocarbon.nvim",
-    lazy = true,
-  },
+  }, "oxocarbon"),
 
   -- Nordic
-  {
+  make_colorscheme_spec({
     "AlexvZyl/nordic.nvim",
-    lazy = true,
     opts = {
       cursorline = {
         bold = false,
@@ -88,45 +122,41 @@ return {
       on_palette = function() end,
       on_highlight = function() end,
     },
-  },
+  }, "nordic"),
 
   -- Vague
-  {
+  make_colorscheme_spec({
     "vague-theme/vague.nvim",
-    lazy = true,
     opts = {},
-  },
+  }, "vague"),
 
   -- OneNord
-  {
+  make_colorscheme_spec({
     "rmehri01/onenord.nvim",
-    lazy = true,
     opts = {},
-  },
+  }, "onenord"),
 
   -- Evergarden
-  {
+  make_colorscheme_spec({
     "everviolet/nvim",
     name = "evergarden",
-    lazy = true,
     opts = {},
-  },
+  }, "evergarden"),
 
   -- Poimandres
-  {
+  make_colorscheme_spec({
     "olivercederborg/poimandres.nvim",
-    lazy = true,
     opts = {
       disable_background = false,
       disable_float_background = false,
       disable_italics = false,
     },
-  },
+  }, "poimandres"),
 
   -- Color scheme switcher
   {
     "zaldih/themery.nvim",
-    event = "VeryLazy",
+    cmd = "Themery",
     opts = {
       themes = {
         { name = "TokyoNight Night", colorscheme = "tokyonight-night" },
