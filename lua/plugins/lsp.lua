@@ -249,29 +249,43 @@ return {
         },
       })
 
-      local ok_schemastore, schemastore = pcall(require, "schemastore")
-      if ok_schemastore then
-        vim.lsp.config("jsonls", {
-          settings = {
-            json = {
-              schemas = schemastore.json.schemas(),
-              validate = { enable = true },
-            },
+      vim.lsp.config("jsonls", {
+        before_init = function(_, new_config)
+          local ok_schemastore, schemastore = pcall(require, "schemastore")
+          if not ok_schemastore then
+            return
+          end
+          new_config.settings = new_config.settings or {}
+          new_config.settings.json = new_config.settings.json or {}
+          new_config.settings.json.schemas = new_config.settings.json.schemas or {}
+          vim.list_extend(new_config.settings.json.schemas, schemastore.json.schemas())
+        end,
+        settings = {
+          json = {
+            validate = { enable = true },
           },
-        })
+        },
+      })
 
-        vim.lsp.config("yamlls", {
-          settings = {
-            yaml = {
-              schemaStore = {
-                enable = false,
-                url = "",
-              },
-              schemas = schemastore.yaml.schemas(),
+      vim.lsp.config("yamlls", {
+        before_init = function(_, new_config)
+          local ok_schemastore, schemastore = pcall(require, "schemastore")
+          if not ok_schemastore then
+            return
+          end
+          new_config.settings = new_config.settings or {}
+          new_config.settings.yaml = new_config.settings.yaml or {}
+          new_config.settings.yaml.schemas = vim.tbl_extend("force", new_config.settings.yaml.schemas or {}, schemastore.yaml.schemas())
+        end,
+        settings = {
+          yaml = {
+            schemaStore = {
+              enable = false,
+              url = "",
             },
           },
-        })
-      end
+        },
+      })
 
       local servers = {
         "astro",
