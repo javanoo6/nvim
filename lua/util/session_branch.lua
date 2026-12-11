@@ -1,8 +1,8 @@
 local M = {}
 
--- Upstream starts watching only after a restore. Newer upstream resolves HEAD
--- through Git itself (nested directories and worktrees) but only from a
--- relative ".git/HEAD" argument, so pass that and let it resolve the real path.
+-- Upstream starts watching only after a restore and passes `towatch` straight
+-- to `uv.new_fs_event():start()`, so resolve the real absolute HEAD path
+-- through Git (handles nested directories and worktrees).
 function M.setup()
   local git = require("auto-session.git")
   if M.installed then
@@ -19,11 +19,14 @@ function M.setup()
     end
   end
   git.start_watcher = function(cwd)
-    local result = vim.system({ "git", "-C", cwd, "rev-parse", "--git-dir" }, { text = true }):wait()
+    local result = vim.system({ "git", "-C", cwd, "rev-parse", "--path-format=absolute", "--git-path", "HEAD" }, { text = true }):wait()
     -- Upstream stops handles without closing them, including when rearming.
     M.stop()
     if result.code == 0 then
-      start_watcher(cwd, ".git/HEAD")
+      local head_path = vim.trim(result.stdout or "")
+      if head_path ~= "" then
+        start_watcher(cwd, vim.fs.normalize(head_path))
+      end
     end
   end
   vim.api.nvim_create_autocmd("DirChanged", {
