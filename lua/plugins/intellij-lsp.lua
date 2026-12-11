@@ -1,7 +1,15 @@
 return {
   "JetBrains/intellij-lsp.nvim",
   commit = "4e0ec7eda088dbf3e183107867d78cb4a4e31d1b",
-  lazy = false,
+  event = { "BufReadPre *.java", "BufNewFile *.java" },
+  cmd = {
+    "JavaInfo",
+    "IntellijLspDebug",
+    "IntellijLspDebugStop",
+    "IntellijLspLicense",
+    "IntellijLspFileTemplate",
+    "IntellijLspTypeHierarchy",
+  },
   opts = function()
     return {
       -- Upstream asks for consent to this bundle's agreement and remembers it.
