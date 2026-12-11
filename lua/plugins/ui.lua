@@ -343,6 +343,7 @@ return {
             relativenumber = false,
           },
           keys = {
+            term_normal = false,
             hide_alt_c = { "<A-c>", "hide", mode = "t", desc = "Hide terminal" },
           },
         },
