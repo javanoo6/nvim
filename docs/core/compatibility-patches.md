@@ -6,7 +6,7 @@ fixed any recorded issue. Normal plugin options are not patches.
 
 ## Verified revisions
 
-These are the installed/locked revisions checked on 2026-10-11, with Neovim
+These are the installed/locked revisions checked on 2026-12-11, with Neovim
 0.12.2. `tests/compatibility.lua` checks installed HEAD against `lazy-lock.json`,
 requires each full revision to appear here, and rejects undocumented tracked Lua
 edits inside these checkouts. Generated untracked `doc/tags` files are harmless.
@@ -15,16 +15,16 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | Plugin              | Verified revision                          |
 |---------------------|--------------------------------------------|
 | `which-key.nvim`    | `3aab2147e74890957785941f0c1ad87d0a44c15a` |
-| `neotest`           | `27bf921498043f7ecd821d6db68d05de244bbd02` |
-| `neotest-python`    | `1b56ca4ba51c6014f986d6548ee629bdc95589d1` |
-| `neotest-golang`    | `328186b65409afc85412295e7583537d75003ece` |
-| `neotest-java`      | `30cbbd23e6dca0309500632052bc3fe2ba4c3d6d` |
+| `neotest`           | `fb84d87285698f7055f618083c351984449119b8` |
+| `neotest-python`    | `51c453d57f8d5156671b42ea57fafa2e1c9fb641` |
+| `neotest-golang`    | `542cbaf37f1233a2723ccd64ce8ed7e3acbd192b` |
+| `neotest-java`      | `78d236da986cca4dd95cb10b1250c4c6e1508240` |
 | `intellij-lsp.nvim` | `4e0ec7eda088dbf3e183107867d78cb4a4e31d1b` |
 | `bufferline.nvim`   | `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3` |
 | `glance.nvim`       | `5a8eab1c1c48bfa19a33b556328a3c553138366e` |
-| `auto-session`      | `02a5588f677970a9bc784115c62bef9e5855499b` |
+| `auto-session`      | `6cde3874a9283c2db55627acca5f28e4fa402320` |
 | `git-conflict.nvim` | `4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4` |
-| `nvim-nio`          | `edcc181a875301dd21840189aa2f2f9ad69fc172` |
+| `nvim-nio`          | `21f5324bfac14e22ba26553caf69ec76ae8a7662` |
 
 The IntelliJ plugin is explicitly pinned in `lua/plugins/intellij-lsp.lua`
 (bundled server baseline `271.2085.0`). Plugin revision checks do not prove
