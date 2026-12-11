@@ -314,6 +314,7 @@ return {
       },
     },
     opts = {
+      bigfile = { enabled = true },
       indent = {
         enabled = true,
         indent = {
