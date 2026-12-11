@@ -309,7 +309,10 @@ return {
   -- Code action preview with diff (replaces default code action picker)
   {
     "aznhe21/actions-preview.nvim",
-    event = { "BufReadPre", "BufNewFile" },
+    keys = {
+      { "<leader>ca", mode = { "n", "v" }, desc = "Code action" },
+      { "<A-CR>", mode = { "n", "v", "i" }, desc = "Code action" },
+    },
     config = function()
       local function native_code_action()
         vim.lsp.buf.code_action()
