@@ -75,6 +75,7 @@ return {
         { "<leader>t", group = "test" },
         { "<leader>T", group = "tasks" },
         { "<leader>u", group = "ui" },
+        { "<leader>v", group = "html preview" },
         { "<leader>w", group = "windows" },
         { "<leader>x", group = "diagnostics" },
         { "<leader>X", group = "lists/maintenance" },

@@ -691,6 +691,7 @@ auto-save.lua
 | `<leader>t`       | test/theme     | neotest (theme picker is <leader>ut)                                                                   |
 | `<leader>T`       | tasks          | overseer.nvim                                                                                          |
 | `<leader>u`       | ui             | toggles (spell, wrap, numbers, fold, diagnostics, inlay hints, reference style, live hunks, auto-save) |
+| `<leader>v`       | html preview   | `util/html_preview.lua` (headless Chromium + `snacks.image`)                                           |
 | `<leader>w`       | windows        | splits                                                                                                 |
 | `<leader>x`       | diagnostics    | trouble                                                                                                |
 | `<leader>X`       | lists/maint    | trouble, quicker, todo-comments                                                                        |

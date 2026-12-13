@@ -44,6 +44,16 @@ Part of [session context](session-context.md). Persistent preferences, formattin
 - In a PDF buffer, `gp` (`пз` on ЙЦУКЕН) prompts for a page number.
 - The general Telescope file pickers exclude `.pdf` files. Open PDFs by path or from Neo-tree or Oil.
 
+## HTML Terminal Preview
+
+- [lua/util/html_preview.lua](../../lua/util/html_preview.lua) renders HTML buffers to PNG via headless `chromium`/`google-chrome` (`$HTML_PREVIEW_BROWSER`
+  override) and displays them in a split or floating window through `snacks.image.buf.attach`.
+- Keymaps under `<leader>v` (`Space м` on ЙЦУКЕН): `<leader>vs` vertical split toggle, `<leader>vp` float toggle, `<leader>vr` refresh, `<leader>vm`
+  mobile/desktop viewport toggle (`390x844` / `1280x900`), `<leader>vb` open in system browser. Command:
+  `:HtmlPreview [split|float|refresh|close|browser|mobile|desktop|size <w> <h>]`.
+- Preview buffers map `q` (and `<Esc>` in floats) to close, `r` to refresh, `m` to toggle mobile/desktop viewport. Open previews auto-refresh on `BufWritePost`;
+  unsaved buffers render via a temporary cache HTML file with `<base href="file://<dir>/">` so relative assets resolve.
+
 ## Motions, Keymaps & Treesitter
 
 - `$` and `^` are swapped (`$` = first non-blank, `^` = end of line).
