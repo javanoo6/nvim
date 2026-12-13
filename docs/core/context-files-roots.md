@@ -34,7 +34,8 @@ gate.
 - `util.session_branch` starts auto-session's Git watcher even without an existing saved session, supporting nested cwds and worktrees (
   `tests/session_workspace.lua`).
 - [lua/util/session_scrub.lua](../../lua/util/session_scrub.lua) strips invalid `includeformatexpr` and orphaned `winmin*` lines from the exact managed session
-  file on save/restore (`tests/session_scrub.lua`).
+  file on save/restore, and wraps `auto-session.restore_session_file` to catch `rshada!` failures on corrupted `.vim.shada` files, remove the broken managed
+  file, warn, and retry restore without ShaDa (`tests/session_scrub.lua`).
 
 ## Non-Java Languages, Formatting & Linting
 

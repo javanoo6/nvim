@@ -130,6 +130,51 @@ local function run()
   local ok = pcall(scrub.scrub, active)
   vim.fn.writefile = tracking_write
   equal(ok, false, "Repair write failures surface")
+  -- Corrupted session ShaDa warns, removes the bad file, and still restores.
+  local shada = saved .. ".shada"
+  local shada_bytes = readfile(shada, "b")
+  assert(#shada_bytes > 0, "Saved session produced a ShaDa file")
+  local truncated = table.concat(shada_bytes, "\n")
+  writefile({ truncated:sub(1, math.max(1, #truncated - 8)) }, shada, "b")
+  local warnings = {}
+  local orig_notify = vim.notify
+  vim.notify = function(msg, level)
+    if level == vim.log.levels.WARN then
+      warnings[#warnings + 1] = msg
+    end
+  end
+  local restore_ok = auto.restore_session_file(saved, { show_message = false })
+  vim.notify = orig_notify
+  equal(restore_ok, true, "Corrupted ShaDa does not abort session restore")
+  equal(auto.restore_in_progress, false, "restore_in_progress cleared after ShaDa recovery")
+  equal(require("auto-session.config").save_and_restore_shada, true, "save_and_restore_shada restored after retry")
+  equal(vim.fn.filereadable(shada), 0, "Corrupted managed ShaDa file removed")
+  equal(#warnings, 1, "Corrupted ShaDa emits one warning")
+  equal(warnings[1]:find("removed", 1, true) ~= nil, true, "Warning reports ShaDa removal")
+  -- If deletion fails, restore still succeeds without looping.
+  writefile({ truncated:sub(1, math.max(1, #truncated - 8)) }, shada, "b")
+  warnings = {}
+  local orig_delete = vim.fn.delete
+  vim.fn.delete = function(path, ...)
+    if path == shada then
+      return -1
+    end
+    return orig_delete(path, ...)
+  end
+  vim.notify = function(msg, level)
+    if level == vim.log.levels.WARN then
+      warnings[#warnings + 1] = msg
+    end
+  end
+  local kept_ok = auto.restore_session_file(saved, { show_message = false })
+  vim.fn.delete = orig_delete
+  vim.notify = orig_notify
+  equal(kept_ok, true, "Corrupted ShaDa still restores when deletion fails")
+  equal(auto.restore_in_progress, false, "restore_in_progress cleared when deletion fails")
+  equal(require("auto-session.config").save_and_restore_shada, true, "save_and_restore_shada restored when deletion fails")
+  equal(vim.fn.filereadable(shada), 1, "Unremovable ShaDa file stays on disk")
+  equal(#warnings, 1, "Unremovable ShaDa emits one warning")
+  equal(warnings[1]:find("kept", 1, true) ~= nil, true, "Warning reports ShaDa kept")
 end
 local ok, err = xpcall(run, debug.traceback)
 vim.fn.readfile, vim.fn.writefile = readfile, writefile

@@ -267,17 +267,23 @@ inside its popup input loop; retain the native layout option.
 - **Manual smoke:** references/definitions to unreadable files and Java dependency
   or decompiled sources; list previews must not crash with E539 or nil reads.
 
-## Session option compatibility
+## Session option and ShaDa compatibility
 
 - **Owner:** `lua/util/session_scrub.lua`, `lua/plugins/sessions.lua`.
-- **Dependencies:** auto-session `get_root_dir`, post-save lifecycle, native
-  `SourcePre` and `v:this_session` path behavior.
+- **Dependencies:** auto-session `get_root_dir`, `restore_session_file`,
+  `config.save_and_restore_shada`, post-save lifecycle, native `SourcePre` and
+  `v:this_session` path behavior.
 - **Failure:** unsupported `includeformatexpr` and orphaned winmin restore lines
   break session sourcing; cleaning the whole history on every event scales badly.
+  Upstream also calls `vim.cmd("rshada! ...")` unprotected in
+  `restore_session_file`, so a truncated `.vim.shada` aborts session restore and
+  leaves `restore_in_progress = true`.
 - **Check:** `tests/session_scrub.lua` exercises actual installed save/restore,
-  precise filenames, repaired/valid scripts, write failures, and unrelated files.
+  precise filenames, repaired/valid scripts, write failures, corrupted `.shada`
+  recovery (removed and unremovable), and unrelated files.
 - **Remove when:** sessions generated/restored across the supported plugins/runtime
-  no longer contain these invalid lines, including legacy sessions still in use.
+  no longer contain these invalid lines, including legacy sessions still in use,
+  and upstream guards `rshada!` failures inside `restore_session_file`.
 
 ## Git-conflict diagnostic API compatibility
 
