@@ -25,8 +25,8 @@ Part of [session context](session-context.md). Persistent preferences, formattin
 
 ## Markdown Preview & Notes
 
-- `delphinus/md-render.nvim` lazy-loads on `:MdRender` or `<leader>m*`: `<leader>mt` swap in window, `<leader>ms` vertical live split, `<leader>mp` float,
-  `<leader>md` demo. Scaled headings and insert auto-toggle are off.
+- `delphinus/md-render.nvim` lazy-loads on `:MdRender` or `<leader>m*`: `<leader>mt` swap in window, `<leader>ms` vertical live split, `<leader>mp` float.
+  Scaled headings and insert auto-toggle are off.
 - `util.markdown_preview` closes rendered splits from either side (restoring source if closed) via upstream `md_render_state`.
 - Mermaid renders locally via `mmdc` + Kitty graphics. On Linux, sets `PUPPETEER_EXECUTABLE_PATH` to system `google-chrome`/`chromium` if unset (avoids
   Puppeteer Chrome sandbox issues on Ubuntu).

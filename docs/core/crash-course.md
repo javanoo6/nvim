@@ -43,7 +43,6 @@ Markdown and Mermaid diagrams can be rendered inside Neovim with
 | `<leader>mt`                    | Toggle raw source / rendered view in the current window |
 | `<leader>ms`                    | Toggle source and rendered view in a vertical split     |
 | `<leader>mp`                    | Toggle floating rendered preview                        |
-| `<leader>md`                    | Open the renderer's built-in demo                       |
 | `<leader>mmw+` / `<leader>mmw-` | Increase / decrease Mermaid width limit by 20 columns   |
 | `<leader>mmh+` / `<leader>mmh-` | Increase / decrease Mermaid height limit by 20 rows     |
 

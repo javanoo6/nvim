@@ -12,7 +12,6 @@ return {
       desc = "Toggle Markdown source/render split",
     },
     { "<leader>mp", "<cmd>MdRender float<cr>", desc = "Markdown floating preview" },
-    { "<leader>md", "<cmd>MdRender demo<cr>", desc = "Markdown render demo" },
     {
       "<leader>mmw+",
       function()

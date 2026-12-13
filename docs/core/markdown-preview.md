@@ -10,7 +10,6 @@ rendered preview. Source edits update the preview live.
 | `<leader>mt`                    | Toggle source / render in the current window          |
 | `<leader>ms`                    | Toggle a vertical source / render split               |
 | `<leader>mp`                    | Toggle floating preview                               |
-| `<leader>md`                    | Open the upstream demo                                |
 | `<leader>mmw+` / `<leader>mmw-` | Increase / decrease Mermaid width limit by 20 columns |
 | `<leader>mmh+` / `<leader>mmh-` | Increase / decrease Mermaid height limit by 20 rows   |
 
