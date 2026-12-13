@@ -377,9 +377,7 @@ return {
     event = { "BufReadPost", "BufNewFile" },
     opts = {
       delay = 100,
-      -- Treesitter locals currently crashes with the pinned nvim-treesitter build.
-      -- Keep LSP-based references and fall back to regex matching instead.
-      providers = { "lsp", "regex" },
+      providers = { "lsp", "treesitter", "regex" },
       large_file_cutoff = 2000,
       large_file_overrides = {
         providers = { "lsp" },

@@ -6,7 +6,6 @@ return {
   {
     "dnlhc/glance.nvim",
     branch = "master",
-    commit = "5a8eab1c1c48bfa19a33b556328a3c553138366e",
     cmd = { "Glance" },
     event = "LspAttach",
     config = function()
