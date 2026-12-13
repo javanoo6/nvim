@@ -47,6 +47,13 @@ return {
         zsh = { "shellcheck" },
       }
 
+      local markdownlint_config = vim.fn.stdpath("config") .. "/.markdownlint-cli2.yaml"
+      lint.linters["markdownlint-cli2"].args = {
+        "--config",
+        markdownlint_config,
+        "-",
+      }
+
       lint.linters.ruby_rvm = vim.tbl_extend("force", require("lint.linters.ruby"), {
         cmd = "zsh",
         args = {
