@@ -23,11 +23,65 @@ return {
         width = { min = 30, max = 50 },
         spacing = 1,
       },
+      icons = {
+        group = "",
+      },
+      replace = {
+        desc = {
+          { "<Plug>%(?(.*)%)?", "%1" },
+          { "^%+", "" },
+          { "<[cC]md>", "" },
+          { "<[cC][rR]>", "" },
+          { "<[sS]ilent>", "" },
+          { "^lua%s+", "" },
+          { "^call%s+", "" },
+          { "^:%s*", "" },
+          { "^Leader placeholder$", "leader" },
+          function(desc)
+            return (desc:gsub("^([A-Z])(%l)", function(a, b)
+              return a:lower() .. b
+            end))
+          end,
+        },
+      },
       sort = { "local", "order", "group", "alphanum" },
     },
     config = function(_, opts)
       local wk = require("which-key")
       wk.setup(opts)
+
+      local function normalize_which_key_highlights()
+        local fallbacks = {
+          WhichKey = "Function",
+          WhichKeyGroup = "Keyword",
+          WhichKeyDesc = "Identifier",
+          WhichKeySeparator = "Comment",
+          WhichKeyValue = "Comment",
+          WhichKeyTitle = "FloatTitle",
+        }
+        for group, fallback in pairs(fallbacks) do
+          local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+          if next(hl) == nil then
+            hl = vim.api.nvim_get_hl(0, { name = fallback, link = false })
+          end
+          if next(hl) ~= nil and (hl.italic or (hl.cterm and hl.cterm.italic)) then
+            hl.italic = false
+            if hl.cterm then
+              hl.cterm.italic = false
+            end
+            vim.api.nvim_set_hl(0, group, hl)
+          end
+        end
+      end
+
+      normalize_which_key_highlights()
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("custom_which_key_hl", { clear = true }),
+        callback = function()
+          vim.schedule(normalize_which_key_highlights)
+        end,
+      })
+
       require("util.input").setup_which_key()
       require("util.which_key_refresh").setup()
       require("util.which_key_sections").setup()

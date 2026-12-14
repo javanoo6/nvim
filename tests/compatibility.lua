@@ -209,11 +209,11 @@ local function run()
     { raw_key = "G", key = "G", desc = "git" },
   }, require("util.which_key_sections").default_sections)
   equal(#partitioned, 4, "which-key sections partition into four active columns")
-  equal(partitioned[1].title, "Navigation", "first column is Navigation")
-  equal(partitioned[1].items[1].raw_key, "<Space>", "Navigation contains <Space>")
-  equal(partitioned[2].title, "Code", "second column is Code")
-  equal(partitioned[3].title, "UI & Layout", "third column is UI & Layout")
-  equal(partitioned[4].title, "Git & Tools", "fourth column is Git & Tools")
+  equal(partitioned[1].title, "navigation", "first column is navigation")
+  equal(partitioned[1].items[1].raw_key, "<Space>", "navigation contains <Space>")
+  equal(partitioned[2].title, "code", "second column is code")
+  equal(partitioned[3].title, "ui & layout", "third column is ui & layout")
+  equal(partitioned[4].title, "git & tools", "fourth column is git & tools")
   equal(#partitioned[4].items, 2, "uncategorized extras are preserved in the last column")
 
   -- Neotest private client layout used by nearest/file, failed and sequential.

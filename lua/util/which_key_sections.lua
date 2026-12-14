@@ -4,19 +4,19 @@ local M = {}
 
 M.default_sections = {
   {
-    title = "Navigation",
+    title = "navigation",
     keys = { "<Space>", "f", "s", "r", "e", "E", "o", "h" },
   },
   {
-    title = "Code",
+    title = "code",
     keys = { "c", "l", "x", "d", "t", "T", "g", "j", "p" },
   },
   {
-    title = "UI & Layout",
+    title = "ui & layout",
     keys = { "u", "w", "b", "<Tab>", "-", "|", "S", "q" },
   },
   {
-    title = "Git & Tools",
+    title = "git & tools",
     keys = { "G", "C", "H", "U", ":", "m", "O", "v", "L", "X", "P" },
   },
 }
