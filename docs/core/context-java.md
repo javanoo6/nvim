@@ -5,7 +5,7 @@ before changing Java flows.
 
 ## IntelliJ LSP Setup
 
-- IntelliJ LSP owns Java (`lua/plugins/intellij-lsp.lua`, pinned to `4e0ec7eda088dbf3e183107867d78cb4a4e31d1b`, server bundle `271.2085.0`). JDTLS, `nvim-java`,
+- IntelliJ LSP owns Java (`lua/plugins/intellij-lsp.lua`, pinned to `5eed6f350653c63ee7acffaf37cd482009865bbb`, server bundle `271.2085.0`). JDTLS, `nvim-java`,
   and `spring-boot.nvim` are not installed.
 - Upstream handles region/agreement consent and licensing (`:IntellijLspLicense setup`, `:IntellijLspLicense`). Explicit JVM options (`128m`–`1g` heap, `512m`
   code cache, G1 GC, crash logs under `~/`) are passed via `IJ_JAVA_OPTIONS`.
@@ -13,7 +13,9 @@ before changing Java flows.
   built-in LSP completion after attach, forward settled consent, exclude virtual/Diffview buffers from `find_root`, schedule `intellij-lsp.status.reset` when
   called from fast-event `on_exit` callbacks, intercept `initialize` RocksDB WAL corruption errors to clear the logged workspace index cache and restart once,
   route follow-up suggestions to `blink.cmp` and rename to `intellij`, and register `:JavaInfo`.
-- Plugin theme, Git, leader keymaps, completion triggers, signature popup, folds, upstream run/debug defaults, and independent format-on-save are disabled.
+- Plugin theme, Git, leader keymaps, completion triggers, signature popup, folds, upstream run/debug defaults, and independent format-on-save are disabled. Only
+  `:IntellijGitDiff` is registered locally via [lua/util/intellij_git_diff.lua](../../lua/util/intellij_git_diff.lua) (lazy-loaded on command, toggled via
+  `<leader>uG`, and closed with `q` in either diff pane while restoring any prior buffer-local `q` on exit).
 - `inlay_hint_settings.jetbrains.java` sets `hints.collapse complex types = false` so generic arguments stay visible.
 - `gt` opens subtype hierarchy in attached Java buffers (other filetypes keep Vim next-tab).
 - New empty Java files offer IntelliJ templates (`:IntellijLspFileTemplate`); [lua/util/java_file_templates.lua](../../lua/util/java_file_templates.lua) bridges

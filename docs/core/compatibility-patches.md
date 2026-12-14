@@ -19,7 +19,7 @@ Revision drift fails with the plugin name and a reminder to review this registry
 | `neotest-python`    | `51c453d57f8d5156671b42ea57fafa2e1c9fb641` |
 | `neotest-golang`    | `542cbaf37f1233a2723ccd64ce8ed7e3acbd192b` |
 | `neotest-java`      | `78d236da986cca4dd95cb10b1250c4c6e1508240` |
-| `intellij-lsp.nvim` | `4e0ec7eda088dbf3e183107867d78cb4a4e31d1b` |
+| `intellij-lsp.nvim` | `5eed6f350653c63ee7acffaf37cd482009865bbb` |
 | `bufferline.nvim`   | `655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3` |
 | `glance.nvim`       | `5a8eab1c1c48bfa19a33b556328a3c553138366e` |
 | `auto-session`      | `6cde3874a9283c2db55627acca5f28e4fa402320` |

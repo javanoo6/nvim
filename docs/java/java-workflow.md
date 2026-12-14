@@ -2,7 +2,7 @@
 
 IntelliJ LSP owns Java editing, project import, navigation, and launch metadata.
 The active spec is `lua/plugins/intellij-lsp.lua`, pinned to
-`4e0ec7eda088dbf3e183107867d78cb4a4e31d1b`. The configured server bundle is
+`5eed6f350653c63ee7acffaf37cd482009865bbb`. The configured server bundle is
 `271.2085.0`; upstream consent screens record agreement acceptance. JDTLS and nvim-java
 are not used. neotest-java supplies test discovery only; execution and results come from
 IntelliJ's own test runner through the local bridge (see [Java tests](java-test-workflow.md)).

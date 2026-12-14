@@ -1,6 +1,6 @@
 return {
   "JetBrains/intellij-lsp.nvim",
-  commit = "4e0ec7eda088dbf3e183107867d78cb4a4e31d1b",
+  commit = "5eed6f350653c63ee7acffaf37cd482009865bbb",
   event = { "BufReadPre *.java", "BufNewFile *.java" },
   cmd = {
     "JavaInfo",
@@ -9,6 +9,7 @@ return {
     "IntellijLspLicense",
     "IntellijLspFileTemplate",
     "IntellijLspTypeHierarchy",
+    "IntellijGitDiff",
   },
   opts = function()
     return {
@@ -66,5 +67,6 @@ return {
     require("util.java_intellij").setup(opts)
     require("util.java_launch").register_commands()
     require("util.java_workspace").setup()
+    require("util.intellij_git_diff").setup()
   end,
 }

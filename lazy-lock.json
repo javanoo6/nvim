@@ -93,7 +93,7 @@
   },
   "intellij-lsp.nvim": {
     "branch": "main",
-    "commit": "4e0ec7eda088dbf3e183107867d78cb4a4e31d1b"
+    "commit": "5eed6f350653c63ee7acffaf37cd482009865bbb"
   },
   "jb.nvim": {
     "branch": "main",

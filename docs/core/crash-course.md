@@ -1346,25 +1346,26 @@ Insert-mode `<C-r>` and Normal-mode `r` also copy without pasting.
 
 ## UI & Toggles
 
-| Key          | Action                                            |
-|--------------|---------------------------------------------------|
-| `<leader>us` | Toggle spell                                      |
-| `<leader>uw` | Toggle wrap                                       |
-| `<leader>ul` | Toggle relative numbers                           |
-| `<leader>un` | Toggle line numbers                               |
-| `<leader>uf` | Toggle fold                                       |
-| `<leader>um` | Toggle mouse                                      |
-| `<leader>ud` | Toggle inline diagnostics (enabled on LSP attach) |
-| `<leader>uD` | Toggle diagnostics                                |
-| `<leader>ug` | Toggle live git hunks view                        |
-| `<leader>uh` | Toggle inlay hints                                |
-| `<leader>uu` | Toggle reference underline                        |
-| `<leader>uH` | Toggle reference background                       |
-| `<leader>ui` | Inspect UI/highlights                             |
-| `<leader>uT` | Toggle Treesitter buffer                          |
-| `<leader>uI` | Toggle references buffer                          |
-| `<leader>ut` | Color schemes                                     |
-| `<leader>ua` | Toggle buffer auto-save                           |
+| Key          | Action                                                     |
+|--------------|------------------------------------------------------------|
+| `<leader>us` | Toggle spell                                               |
+| `<leader>uw` | Toggle wrap                                                |
+| `<leader>ul` | Toggle relative numbers                                    |
+| `<leader>un` | Toggle line numbers                                        |
+| `<leader>uf` | Toggle fold                                                |
+| `<leader>um` | Toggle mouse                                               |
+| `<leader>ud` | Toggle inline diagnostics (enabled on LSP attach)          |
+| `<leader>uD` | Toggle diagnostics                                         |
+| `<leader>ug` | Toggle live git hunks view                                 |
+| `<leader>uG` | Toggle IntelliJ side-by-side Git diff (`:IntellijGitDiff`) |
+| `<leader>uh` | Toggle inlay hints                                         |
+| `<leader>uu` | Toggle reference underline                                 |
+| `<leader>uH` | Toggle reference background                                |
+| `<leader>ui` | Inspect UI/highlights                                      |
+| `<leader>uT` | Toggle Treesitter buffer                                   |
+| `<leader>uI` | Toggle references buffer                                   |
+| `<leader>ut` | Color schemes                                              |
+| `<leader>ua` | Toggle buffer auto-save                                    |
 
 ---
 

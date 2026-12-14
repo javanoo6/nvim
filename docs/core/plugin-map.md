@@ -604,6 +604,7 @@ keymaps.lua (diagnostic):
   <leader>ud  — toggle tiny-inline-diagnostic on/off
   <leader>uD  — enable/disable all diagnostics entirely
   <leader>ug  — toggle right-side live hunks view for the current git file
+  <leader>uG  — toggle IntelliJ side-by-side Git diff (`:IntellijGitDiff`)
   <leader>ui  — open UiInspect report for current cursor position
   <leader>uT  — toggle Treesitter highlighting for current buffer
   <leader>uI  — toggle vim-illuminate references for current buffer
