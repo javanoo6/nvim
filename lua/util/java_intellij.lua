@@ -2,6 +2,148 @@ local M = {}
 local original_config
 local original_find_root
 local original_status_reset
+local rocksdb_recovered = {}
+
+function M.is_rocksdb_wal_error(err)
+  local msg = type(err) == "table" and (err.message or tostring(err)) or tostring(err or "")
+  return msg:find("While creating a new Db, wal_dir contains existing log file", 1, true) ~= nil
+end
+
+function M.index_dir_from_log(system_path)
+  if type(system_path) ~= "string" or system_path == "" then
+    return nil
+  end
+  local log = require("intellij-lsp.client").server_log_path(system_path)
+  if vim.fn.filereadable(log) ~= 1 then
+    return nil
+  end
+  local ok, lines = pcall(vim.fn.readfile, log)
+  if not ok or type(lines) ~= "table" then
+    return nil
+  end
+  for i = #lines, math.max(1, #lines - 400), -1 do
+    local dir = lines[i]:match("Index directory:%s*(.+)$")
+    if dir and dir ~= "" then
+      return vim.fs.normalize(vim.trim(dir))
+    end
+  end
+  return nil
+end
+
+function M.is_safe_index_dir(index_dir, system_path)
+  if type(index_dir) ~= "string" or index_dir == "" then
+    return false
+  end
+  local norm = vim.fs.normalize(index_dir)
+  if norm:match("/JetBrains/IntelliJServer/workspaces/[^/]+/index") then
+    return true
+  end
+  if type(system_path) == "string" and system_path ~= "" then
+    local base = vim.fs.normalize(system_path):gsub("/+$", "")
+    if vim.startswith(norm, base .. "/") then
+      return true
+    end
+  end
+  return false
+end
+
+function M.recover_corrupt_rocksdb(root, config)
+  if type(root) ~= "string" or root == "" or type(config) ~= "table" then
+    return false
+  end
+  local root_key = vim.fs.normalize(root)
+  if rocksdb_recovered[root_key] then
+    return false
+  end
+  local index_dir = M.index_dir_from_log(config.system_path)
+  if not M.is_safe_index_dir(index_dir, config.system_path) or not vim.uv.fs_stat(index_dir) then
+    return false
+  end
+  rocksdb_recovered[root_key] = true
+  vim.notify("IntelliJ LSP: corrupt RocksDB WAL detected; clearing index cache and restarting...", vim.log.levels.WARN, { title = "Java" })
+
+  vim.schedule(function()
+    local factory = require("intellij-lsp.client")
+    local launch = require("intellij-lsp.launch")
+    local clients = {}
+    local seen_buf = {}
+    local buffers = {}
+    for _, c in ipairs(vim.lsp.get_clients({ name = factory.NAME, _uninitialized = true })) do
+      local c_root = c.config.root_dir and vim.fs.normalize(c.config.root_dir)
+      if c_root == root_key then
+        clients[#clients + 1] = c
+        for bufnr in pairs(c.attached_buffers) do
+          if not seen_buf[bufnr] then
+            seen_buf[bufnr] = true
+            buffers[#buffers + 1] = bufnr
+          end
+        end
+        c:stop(true)
+      end
+    end
+
+    local started = vim.uv.hrtime()
+    local shared_pid
+    local function resume()
+      for _, c in ipairs(clients) do
+        if vim.lsp.get_client_by_id(c.id) then
+          if vim.uv.hrtime() - started > 10000000000 then
+            vim.notify("IntelliJ LSP: server did not stop; corrupt index not deleted", vim.log.levels.ERROR, { title = "Java" })
+            return
+          end
+          vim.defer_fn(resume, 100)
+          return
+        end
+      end
+
+      if config.shared_root then
+        if not shared_pid then
+          shared_pid = launch.shared_server_pid(config.shared_root)
+          if shared_pid then
+            vim.uv.kill(shared_pid, "sigterm")
+          end
+        end
+        if shared_pid and vim.uv.kill(shared_pid, 0) == 0 then
+          if vim.uv.hrtime() - started > 10000000000 then
+            vim.notify("IntelliJ LSP: shared server did not stop; corrupt index not deleted", vim.log.levels.ERROR, { title = "Java" })
+            return
+          end
+          vim.defer_fn(resume, 100)
+          return
+        end
+      elseif config.system_path then
+        local owner = launch.system_path_owner(config.system_path)
+        if owner and owner ~= vim.uv.os_getpid() then
+          vim.notify("IntelliJ LSP: cache owned by another Neovim; corrupt index not deleted", vim.log.levels.ERROR, { title = "Java" })
+          return
+        end
+      end
+
+      if vim.fn.delete(index_dir, "rf") ~= 0 then
+        vim.notify("IntelliJ LSP: could not delete corrupt index: " .. index_dir, vim.log.levels.ERROR, { title = "Java" })
+        return
+      end
+
+      local restart_opts = M.project_options(root, require("intellij-lsp").config)
+      local restart_cfg = factory.config(root, restart_opts)
+      local id
+      for _, bufnr in ipairs(buffers) do
+        if vim.api.nvim_buf_is_loaded(bufnr) then
+          if not id then
+            id = vim.lsp.start(restart_cfg, { bufnr = bufnr })
+          else
+            vim.lsp.buf_attach_client(bufnr, id)
+          end
+        end
+      end
+      if not id then
+        vim.lsp.start(restart_cfg)
+      end
+    end
+    resume()
+  end)
+  return true
+end
 
 function M.is_source_buffer(bufnr)
   local name = vim.api.nvim_buf_get_name(bufnr)
@@ -101,6 +243,35 @@ function M.setup(opts)
       require("blink.cmp").get_lsp_capabilities(),
       require("lsp-file-operations").default_capabilities()
     )
+    local orig_cmd = config.cmd
+    if type(orig_cmd) == "function" then
+      config.cmd = function(dispatchers, cmd_cfg)
+        local rpc = orig_cmd(dispatchers, cmd_cfg)
+        if type(rpc) == "table" and type(rpc.request) == "function" then
+          local orig_request = rpc.request
+          rpc.request = function(method, params, callback, notify_reply_callback)
+            if method == "initialize" and type(callback) == "function" then
+              local wrapped_cb = function(init_err, result)
+                if init_err and M.is_rocksdb_wal_error(init_err) and M.recover_corrupt_rocksdb(root, config) then
+                  return
+                end
+                return callback(init_err, result)
+              end
+              return orig_request(method, params, wrapped_cb, notify_reply_callback)
+            end
+            return orig_request(method, params, callback, notify_reply_callback)
+          end
+        end
+        return rpc
+      end
+    end
+    local on_init = config.on_init
+    config.on_init = function(client, result)
+      rocksdb_recovered[vim.fs.normalize(root)] = nil
+      if on_init then
+        return on_init(client, result)
+      end
+    end
     local on_attach = config.on_attach
     config.on_attach = function(client, bufnr)
       on_attach(client, bufnr)

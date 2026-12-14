@@ -420,14 +420,15 @@ local function run()
   end
   local upstream_attached = 0
   local upstream_consent
+  local stub_extra = {}
   factory.config = function(_, _, consent)
     upstream_consent = consent
-    return {
+    return vim.tbl_extend("force", {
       capabilities = {},
       on_attach = function()
         upstream_attached = upstream_attached + 1
       end,
-    }
+    }, stub_extra)
   end
   local java = require("util.java_intellij")
   java.setup({ default_sdk = "/fixture/jdk" })
@@ -471,6 +472,66 @@ local function run()
   end)
   equal({ fast_done, fast_ok, fast_err }, { true, true, nil }, "IntelliJ status.reset defers safely in fast events")
   equal(status.get(9999), nil, "IntelliJ status.reset clears client state after fast-event deferral")
+  local wal_err = { message = "While creating a new Db, wal_dir contains existing log file: : 000937.log" }
+  equal(java.is_rocksdb_wal_error(wal_err), true, "RocksDB WAL error detected")
+  equal(java.is_rocksdb_wal_error({ message = "Some other error" }), false, "Unrelated RPC error ignored")
+  local wal_sys = fixture .. "/wal-sys"
+  local wal_idx = wal_sys .. "/index/intellij-server"
+  vim.fn.mkdir(wal_sys .. "/system/log", "p")
+  vim.fn.mkdir(wal_idx, "p")
+  vim.fn.writefile({
+    "2026-12-14 15:05:20 INFO - #c.i.l.s.w.LsWorkspaceKt - Index directory: " .. wal_idx,
+  }, wal_sys .. "/system/log/intellij-server.log")
+  equal(java.index_dir_from_log(wal_sys), vim.fs.normalize(wal_idx), "Index directory parsed from server log")
+  equal(java.is_safe_index_dir(wal_idx, wal_sys), true, "Index directory under system_path allowed")
+  equal(
+    java.is_safe_index_dir("/home/u/.cache/JetBrains/IntelliJServer/workspaces/abc/index/intellij-server", wal_sys),
+    true,
+    "JetBrains workspace index allowed"
+  )
+  equal(java.is_safe_index_dir("/tmp/unrelated", wal_sys), false, "Unrelated directory rejected")
+  local wal_root = fixture .. "/wal-project"
+  local orig_start = vim.lsp.start
+  local orig_notify = vim.notify
+  local restarted = 0
+  vim.lsp.start = function()
+    restarted = restarted + 1
+    return 1
+  end
+  vim.notify = function() end
+  stub_extra = {
+    system_path = wal_sys,
+    cmd = function()
+      return {
+        request = function(_, _, cb)
+          cb(wal_err, nil)
+        end,
+      }
+    end,
+  }
+  local wal_cfg = factory.config(wal_root, {}, consent)
+  local fallback_errs = 0
+  wal_cfg.cmd({}, wal_cfg).request("initialize", {}, function(err)
+    if err then
+      fallback_errs = fallback_errs + 1
+    end
+  end)
+  vim.wait(1000, function()
+    return restarted == 1 and vim.uv.fs_stat(wal_idx) == nil
+  end)
+  equal(fallback_errs, 0, "First RocksDB WAL error intercepted for auto-recovery")
+  equal(restarted, 1, "RocksDB WAL auto-recovery restarts IntelliJ client")
+  equal(vim.uv.fs_stat(wal_idx), nil, "RocksDB WAL auto-recovery removes corrupt index dir")
+  -- A second consecutive failure must not loop; it falls through to normal error handling.
+  vim.fn.mkdir(wal_idx, "p")
+  wal_cfg.cmd({}, wal_cfg).request("initialize", {}, function(err)
+    if err then
+      fallback_errs = fallback_errs + 1
+    end
+  end)
+  equal(fallback_errs, 1, "Repeated RocksDB WAL error falls through instead of looping")
+  stub_extra = {}
+  vim.lsp.start, vim.notify = orig_start, orig_notify
   plugin.setup, factory.config = original_setup, original_factory
   local adapter = require("util.neotest_intellij").create()
   for _, name in ipairs({ "root", "is_test_file", "discover_positions", "build_spec", "results" }) do

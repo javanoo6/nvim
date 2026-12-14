@@ -185,21 +185,26 @@ inside its popup input loop; retain the native layout option.
 
 ## IntelliJ client factory and editor commands
 
-- **Owner:** `lua/util/java_intellij.lua` wraps `intellij-lsp.client.config`,
-  guards `find_root` against virtual/non-file buffers, defers
-  `intellij-lsp.status.reset` when invoked in a fast event context, and
-  overrides `extensions.EDITOR_COMMANDS` suggestion/rename entries.
-- **Dependencies:** factory config signature (including settled consent), capabilities/on_attach callback,
+- **Owner:** `lua/util/java_intellij.lua` wraps `intellij-lsp.client.config`
+  (including `cmd` RPC `initialize` error interception), guards `find_root`
+  against virtual/non-file buffers, defers `intellij-lsp.status.reset` when
+  invoked in a fast event context, and overrides `extensions.EDITOR_COMMANDS`
+  suggestion/rename entries.
+- **Dependencies:** factory config signature (including settled consent), capabilities/on_attach/on_init callbacks,
+  `cmd` RPC `request`, `client.server_log_path`, `launch.shared_server_pid`/`system_path_owner`,
   editor command table, readiness/status helpers (`status.reset`), template prompt, and debug setup.
 - **Reason:** preserve `blink.cmp` and file-operation capabilities, let `blink.cmp` own completion,
   restrict follow-up rename to IntelliJ, select Maven for mixed build roots,
-  prevent Diffview Java snapshots from starting a workspace on `file://.`, and
+  prevent Diffview Java snapshots from starting a workspace on `file://.`,
   avoid `E5560` (`strdisplaywidth` in fast event context) when upstream `on_exit`
-  resets an open progress line.
+  resets an open progress line, and automatically recover once per root when
+  IntelliJ `initialize` fails with RocksDB WAL corruption (`While creating a new
+  Db, wal_dir contains existing log file`) by stopping the workspace server,
+  deleting the logged index cache directory, and restarting.
 - **Check:** compatibility suite checks real installed API shapes, then uses a
   factory/setup seam to verify capability merging, upstream attach chaining,
-  completion ownership, follow-up rename routing, and fast-event deferral of
-  `status.reset`. `tests/lsp_rename.lua`
+  completion ownership, follow-up rename routing, fast-event deferral of
+  `status.reset`, and single-attempt RocksDB WAL auto-recovery. `tests/lsp_rename.lua`
   covers native Java rename dispatch. `tests/java_virtual_buffers.lua` exercises
   real root discovery, upstream startup, local reattachment, and library ownership
   with virtual buffers and a Maven marker in cwd. These probes do not launch IntelliJ.
