@@ -54,6 +54,16 @@ Part of [session context](session-context.md). Persistent preferences, formattin
 - Preview buffers map `q` (and `<Esc>` in floats) to close, `r` to refresh, `m` to toggle mobile/desktop viewport. Open previews auto-refresh on `BufWritePost`;
   unsaved buffers render via a temporary cache HTML file with `<base href="file://<dir>/">` so relative assets resolve.
 
+## Animated GIF Viewer
+
+- [lua/util/gif_viewer.lua](../../lua/util/gif_viewer.lua) intercepts `*.gif`/`*.GIF` buffers via `BufReadCmd` (and blocks accidental writes via `BufWriteCmd`),
+  registers `gif` filetype to avoid `snacks.bigfile` false positives, decodes coalesced frames and per-frame delays asynchronously via ImageMagick (`magick` /
+  `convert`) with disk caching under `stdpath("cache")/gif-viewer`, and streams Kitty Graphics Protocol animations (`a=t`, `a=f`, `a=a`) over Unicode
+  placeholders (`U=1`) using IDs disjoint from `snacks.image` (`0x2000..0x3FFF`).
+- Falls back to `snacks.image.buf` when the terminal supports Kitty graphics without Unicode placeholders.
+- Buffer-local controls (EN / RU ЙЦУКЕН): `p` (`з`) play/pause, `h`/`l` (`р`/`д`) or `<Left>`/`<Right>` step frames, `r` (`к`) restart, `q` (`й`) close.
+  Commands: `:GifTogglePlay`, `:GifReload`. Verified by `tests/gif_viewer.lua`.
+
 ## Motions, Keymaps & Treesitter
 
 - `$` and `^` are swapped (`$` = first non-blank, `^` = end of line).
