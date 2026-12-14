@@ -1,51 +1,28 @@
-# To People Who Clone This Repo
+# Goodbye to the Good Old Days
 
-_brace yourself._
+There was a time when people typed code by hand.
 
-There is no god here.
+One keystroke at a time.
 
-There is only hope.
+One motion at a time.
 
-Hope that it boots.
+One painstakingly tuned mapping at a time.
 
-Hope that the plugins load.
+We spent years turning a terminal editor into an extension of our fingers — wrestling LSPs, chasing startup milliseconds, and building muscle memory for chords
+nobody else could ever explain.
 
-Hope that the LSP attaches.
+This config is the magnum opus of that entire era.
 
-Hope that whatever just exploded will somehow unexplode if you restart Neovim hard enough.
+Every plugin, every hack, every keymap, every late-night fix — all of it was forged for a world where humans sat at the keyboard and wrote every line
+themselves.
 
-This config works on my machine in the same way a shopping cart with one bad wheel technically still moves.
+That world is fading.
 
-Sometimes it flies.
+What a run it was.
 
-Sometimes it screams.
+Leave this repo here as a monument to the craft: to the friction, the obsession, and the joy of flying through a codebase with nothing but `hjkl` and
+stubbornness.
 
-Sometimes it opens twelve windows and teaches me new forms of regret.
+Goodbye to the good old days.
 
-I am not willing to fix all of it because suffering builds character and this repo is, above all else, a character-building exercise.
-
-Nothing will save you here except your own sanity.
-
-Not Mason.
-
-Not Lazy.
-
-Not JDTLS.
-
-Not treesitter.
-
-Not prayer.
-
-If it works, do not question it.
-
-If it breaks, act natural.
-
-If it completely disintegrates in front of you, that is not a bug.
-
-That is the full intended experience.
-
-Embrace the suck.
-
-Become the suck.
-
-Transcend through the suck.
+Time to move forward.
