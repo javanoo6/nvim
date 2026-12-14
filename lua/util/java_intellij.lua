@@ -1,6 +1,7 @@
 local M = {}
 local original_config
 local original_find_root
+local original_status_reset
 
 function M.is_source_buffer(bufnr)
   local name = vim.api.nvim_buf_get_name(bufnr)
@@ -60,6 +61,19 @@ function M.setup(opts)
     return
   end
 
+  local status = require("intellij-lsp.status")
+  original_status_reset = original_status_reset or status.reset
+  status.reset = function(client_id)
+    -- Upstream's client on_exit runs in a fast event context and calls status.reset(),
+    -- which reaches vim.fn.strdisplaywidth() via M._fit() and throws E5560.
+    if vim.in_fast_event() then
+      vim.schedule(function()
+        original_status_reset(client_id)
+      end)
+      return
+    end
+    return original_status_reset(client_id)
+  end
   local factory = require("intellij-lsp.client")
   original_find_root = original_find_root or factory.find_root
   factory.find_root = function(bufnr)

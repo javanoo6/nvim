@@ -10,8 +10,8 @@ before changing Java flows.
 - Upstream handles region/agreement consent and licensing (`:IntellijLspLicense setup`, `:IntellijLspLicense`). Explicit JVM options (`128m`–`1g` heap, `512m`
   code cache, G1 GC, crash logs under `~/`) are passed via `IJ_JAVA_OPTIONS`.
 - [lua/util/java_intellij.lua](../../lua/util/java_intellij.lua) wraps the client factory to merge `blink.cmp` + `lsp-file-operations` capabilities, disable
-  built-in LSP completion after attach, forward settled consent, exclude virtual/Diffview buffers from `find_root`, route follow-up suggestions to `blink.cmp`
-  and rename to `intellij`, and register `:JavaInfo`.
+  built-in LSP completion after attach, forward settled consent, exclude virtual/Diffview buffers from `find_root`, schedule `intellij-lsp.status.reset` when
+  called from fast-event `on_exit` callbacks, route follow-up suggestions to `blink.cmp` and rename to `intellij`, and register `:JavaInfo`.
 - Plugin theme, Git, leader keymaps, completion triggers, signature popup, folds, upstream run/debug defaults, and independent format-on-save are disabled.
 - `inlay_hint_settings.jetbrains.java` sets `hints.collapse complex types = false` so generic arguments stay visible.
 - `gt` opens subtype hierarchy in attached Java buffers (other filetypes keep Vim next-tab).

@@ -186,16 +186,20 @@ inside its popup input loop; retain the native layout option.
 ## IntelliJ client factory and editor commands
 
 - **Owner:** `lua/util/java_intellij.lua` wraps `intellij-lsp.client.config`,
-  guards `find_root` against virtual/non-file buffers, and
+  guards `find_root` against virtual/non-file buffers, defers
+  `intellij-lsp.status.reset` when invoked in a fast event context, and
   overrides `extensions.EDITOR_COMMANDS` suggestion/rename entries.
 - **Dependencies:** factory config signature (including settled consent), capabilities/on_attach callback,
-  editor command table, readiness/status helpers, template prompt, and debug setup.
+  editor command table, readiness/status helpers (`status.reset`), template prompt, and debug setup.
 - **Reason:** preserve `blink.cmp` and file-operation capabilities, let `blink.cmp` own completion,
   restrict follow-up rename to IntelliJ, select Maven for mixed build roots,
-  and prevent Diffview Java snapshots from starting a workspace on `file://.`.
+  prevent Diffview Java snapshots from starting a workspace on `file://.`, and
+  avoid `E5560` (`strdisplaywidth` in fast event context) when upstream `on_exit`
+  resets an open progress line.
 - **Check:** compatibility suite checks real installed API shapes, then uses a
   factory/setup seam to verify capability merging, upstream attach chaining,
-  completion ownership, and follow-up rename routing. `tests/lsp_rename.lua`
+  completion ownership, follow-up rename routing, and fast-event deferral of
+  `status.reset`. `tests/lsp_rename.lua`
   covers native Java rename dispatch. `tests/java_virtual_buffers.lua` exercises
   real root discovery, upstream startup, local reattachment, and library ownership
   with virtual buffers and a Maven marker in cwd. These probes do not launch IntelliJ.

@@ -455,6 +455,22 @@ local function run()
   extensions.EDITOR_COMMANDS["editor.action.rename"]()
   equal(rename_opts.name, "intellij", "IntelliJ follow-up rename restricted to owning backend")
   vim.lsp.buf.rename = native_rename
+  local status = require("intellij-lsp.status")
+  status.on_progress(9999, { token = "init", value = { kind = "begin", title = "Initializing server" } })
+  status.get(9999).msg_id = 1
+  local fast_done, fast_ok, fast_err = false, nil, nil
+  local fast_timer = vim.uv.new_timer()
+  fast_timer:start(1, 0, function()
+    fast_timer:stop()
+    fast_timer:close()
+    fast_ok, fast_err = pcall(status.reset, 9999)
+    fast_done = true
+  end)
+  vim.wait(1000, function()
+    return fast_done and status.get(9999) == nil
+  end)
+  equal({ fast_done, fast_ok, fast_err }, { true, true, nil }, "IntelliJ status.reset defers safely in fast events")
+  equal(status.get(9999), nil, "IntelliJ status.reset clears client state after fast-event deferral")
   plugin.setup, factory.config = original_setup, original_factory
   local adapter = require("util.neotest_intellij").create()
   for _, name in ipairs({ "root", "is_test_file", "discover_positions", "build_spec", "results" }) do
