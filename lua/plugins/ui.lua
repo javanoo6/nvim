@@ -16,6 +16,7 @@ return {
         { "<leader>", mode = { "n", "v" } },
       },
       win = {
+        width = { min = 36, max = 0.9 },
         padding = { 1, 2 },
       },
       layout = {
@@ -29,6 +30,7 @@ return {
       wk.setup(opts)
       require("util.input").setup_which_key()
       require("util.which_key_refresh").setup()
+      require("util.which_key_sections").setup()
 
       local triggers = require("which-key.triggers")
       if not triggers._custom_reattach_guard then

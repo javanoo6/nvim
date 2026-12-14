@@ -40,6 +40,8 @@ Part of [session context](session-context.md). Layout-neutral (Russian ЙЦУК�
 - Setup seeds the current buffer once (handles session restore entering a buffer before `BufEnter`).
 - [lua/util/which_key_refresh.lua](../../lua/util/which_key_refresh.lua) refreshes triggers on Diffview close, after `which-key.buf.clear()` (LSP attach/detach,
   silent buffer switches), and on `RecordingLeave` (deferred during macros). `:WhichKeyRefresh` rebuilds manually.
+- [lua/util/which_key_sections.lua](../../lua/util/which_key_sections.lua) wraps `which-key.view.show()` for the `<leader>` root popup only, rendering four
+  titled thematic columns (`Navigation`, `Code`, `UI & Layout`, `Git & Tools`). Submenus, filtered views, and narrow terminals fall back to upstream layout.
 
 ## Clipboard & Glance
 

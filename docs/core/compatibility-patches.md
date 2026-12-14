@@ -78,6 +78,25 @@ inside its popup input loop; retain the native layout option.
   Verify seeding, timeout, and Diffview fixes separately rather than deleting all
   three because only one upstream behavior changed.
 
+## Which-key sectioned leader columns
+
+- **Owner:** `lua/util/which_key_sections.lua`, enabled from `lua/plugins/ui.lua`.
+- **Dependencies:** `which-key.view.show`, `View.expand`, `View.sort`, `View.trail`,
+  `View.replace`, `View.check_overlap`, `View.view`/`View.footer`, `which-key.state.state`,
+  `which-key.config`, `which-key.layout`, `which-key.text`, `which-key.util.norm`,
+  and `which-key.win`.
+- **Reason:** upstream `which-key.nvim` slices one flat sorted list across dynamic
+  columns without per-column sections or headers. The wrapper intercepts only the
+  `<leader>` root popup to render four titled thematic columns (`Navigation`, `Code`,
+  `UI & Layout`, `Git & Tools`), appending any uncategorized keys to the last column
+  and falling back to upstream `show()` for submenus, filtered views, and narrow terminals.
+- **Check:** compatibility suite verifies `which-key.view.show` wrapping is idempotent,
+  `partition()` preserves all items (including uncategorized extras), and opening the
+  leader popup renders titled columns while narrow terminals fall back cleanly.
+- **Manual smoke:** press `<leader>` in Normal and Visual mode, enter a submenu (e.g.
+  `<leader>c`), and verify Russian layout input inside the popup still works.
+- **Remove when:** upstream supports titled multi-column sections natively.
+
 ## Neotest output limits
 
 - **Owner:** `lua/util/neotest_output_guard.lua` replaces

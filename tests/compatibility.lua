@@ -196,6 +196,26 @@ local function run()
   equal(vim.fn.maparg(" ", "n", false, true).desc, "which-key-trigger", "recording exit rebuilds active buffer triggers")
   vim.api.nvim_buf_delete(other, { force = true })
 
+  -- Sectioned which-key leader columns: idempotent wrap + partition coverage.
+  local wk_view = require("which-key.view")
+  local wrapped_show = wk_view.show
+  require("util.which_key_sections").setup()
+  equal(wk_view.show, wrapped_show, "which-key sectioned view wrapper installs once")
+  local partitioned = require("util.which_key_sections").partition({
+    { raw_key = "z", key = "z", desc = "extra" },
+    { raw_key = "c", key = "c", desc = "code" },
+    { raw_key = "<Space>", key = "<Space>", desc = "find" },
+    { raw_key = "u", key = "u", desc = "ui" },
+    { raw_key = "G", key = "G", desc = "git" },
+  }, require("util.which_key_sections").default_sections)
+  equal(#partitioned, 4, "which-key sections partition into four active columns")
+  equal(partitioned[1].title, "Navigation", "first column is Navigation")
+  equal(partitioned[1].items[1].raw_key, "<Space>", "Navigation contains <Space>")
+  equal(partitioned[2].title, "Code", "second column is Code")
+  equal(partitioned[3].title, "UI & Layout", "third column is UI & Layout")
+  equal(partitioned[4].title, "Git & Tools", "fourth column is Git & Tools")
+  equal(#partitioned[4].items, 2, "uncategorized extras are preserved in the last column")
+
   -- Neotest private client layout used by nearest/file, failed and sequential.
   local core_client = require("neotest.client")({})
   for _, name in ipairs({ "get_adapter", "_get_adapter", "get_position", "_update_positions", "get_results", "run_tree" }) do
