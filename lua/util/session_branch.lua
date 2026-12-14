@@ -53,4 +53,41 @@ function M.start()
   end
 end
 
+-- Restoring a session while a floating window (e.g. snacks.terminal or LazyGit)
+-- is focused makes the session's `:only` / `:edit` open files inside that float.
+function M.before_restore()
+  pcall(vim.cmd, "stopinsert")
+
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_valid(bufnr) and vim.bo[bufnr].filetype == "lazygit" then
+      require("util.lazygit_open").close_lazygit()
+      break
+    end
+  end
+
+  local snacks = package.loaded["snacks"]
+  if snacks and snacks.terminal and type(snacks.terminal.list) == "function" then
+    for _, instance in pairs(snacks.terminal.list()) do
+      if instance:win_valid() then
+        local cfg = vim.api.nvim_win_get_config(instance.win)
+        if cfg.relative ~= "" then
+          pcall(function()
+            instance:hide()
+          end)
+        end
+      end
+    end
+  end
+
+  local current = vim.api.nvim_get_current_win()
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    if vim.api.nvim_win_is_valid(win) then
+      local cfg = vim.api.nvim_win_get_config(win)
+      if cfg.relative ~= "" and (cfg.focusable ~= false or win == current) then
+        pcall(vim.api.nvim_win_close, win, true)
+      end
+    end
+  end
+end
+
 return M

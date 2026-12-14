@@ -50,6 +50,7 @@ return {
     end,
     pre_restore_cmds = {
       function()
+        require("util.session_branch").before_restore()
         require("util.bufferline").before_restore()
         require("util.session_breakpoints").before_restore()
       end,

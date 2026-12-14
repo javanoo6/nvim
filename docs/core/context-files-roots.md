@@ -31,8 +31,9 @@ gate.
     - Bufferline pins and display order (`util.bufferline`), plus stale-pin cleanup on `<leader>bp` / buffer delete.
     - DAP source breakpoints (`util.session_breakpoints`: path, line, conditions, log messages; clears on empty/legacy sessions; does not load DAP on save if
       unused).
-- `util.session_branch` starts auto-session's Git watcher even without an existing saved session, supporting nested cwds and worktrees (
-  `tests/session_workspace.lua`).
+- `util.session_branch` starts auto-session's Git watcher even without an existing saved session, supporting nested cwds and worktrees, and closes focusable
+  floating windows (including `snacks.terminal` and LazyGit) in `pre_restore_cmds` so session restores open files in normal windows rather than leftover floats
+  (`tests/session_workspace.lua`).
 - [lua/util/session_scrub.lua](../../lua/util/session_scrub.lua) strips invalid `includeformatexpr` and orphaned `winmin*` lines from the exact managed session
   file on save/restore, and wraps `auto-session.restore_session_file` to catch `rshada!` failures on corrupted `.vim.shada` files, remove the broken managed
   file, warn, and retry restore without ShaDa (`tests/session_scrub.lua`).

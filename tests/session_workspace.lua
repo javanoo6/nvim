@@ -148,6 +148,67 @@ local function run()
   )
   equal(current(), expected_other, "Other branch has its own buffers and pins")
   equal(saved_breakpoints.save_session(), { { path = paths[3], line = 1 } }, "Other branch has its own breakpoints")
+  -- Switching branches while a floating terminal (e.g. snacks.terminal or
+  -- LazyGit) is focused must close the float before sourcing the target
+  -- session so files restore into a normal window, while before_restore()
+  -- itself leaves non-focusable notification floats intact.
+  local toast_buf = vim.api.nvim_create_buf(false, true)
+  local toast_win = vim.api.nvim_open_win(toast_buf, false, {
+    relative = "editor",
+    width = 20,
+    height = 1,
+    row = 0,
+    col = 0,
+    style = "minimal",
+    focusable = false,
+  })
+  local float_buf = vim.api.nvim_create_buf(false, true)
+  local float_win = vim.api.nvim_open_win(float_buf, true, {
+    relative = "editor",
+    width = 40,
+    height = 10,
+    row = 2,
+    col = 2,
+    style = "minimal",
+    border = "rounded",
+  })
+  require("util.session_branch").before_restore()
+  equal(vim.api.nvim_win_is_valid(float_win), false, "before_restore closes focused float")
+  equal(vim.api.nvim_win_get_config(0).relative, "", "before_restore returns focus to a normal window")
+  equal(vim.api.nvim_win_is_valid(toast_win), true, "before_restore preserves non-focusable notification float")
+  vim.api.nvim_win_close(toast_win, true)
+  local term_buf = vim.api.nvim_create_buf(false, true)
+  local term_win = vim.api.nvim_open_win(term_buf, true, {
+    relative = "editor",
+    width = 40,
+    height = 10,
+    row = 2,
+    col = 2,
+    style = "minimal",
+    border = "rounded",
+  })
+  local job = vim.fn.jobstart({ "sleep", "30" }, { term = true })
+  assert(job > 0, "Failed to start floating terminal fixture")
+  equal(vim.bo.buftype, "terminal", "Floating terminal fixture uses terminal buftype")
+  equal(vim.api.nvim_get_current_win(), term_win, "Floating terminal is focused before branch switch")
+  git("switch", "main")
+  assert(
+    vim.wait(3000, function()
+      return vim.v.this_session == main
+    end, 20),
+    "Watcher did not restore main from focused floating terminal"
+  )
+  pcall(vim.fn.jobstop, job)
+  equal(vim.api.nvim_win_is_valid(term_win), false, "Focused floating terminal is closed before session restore")
+  equal(vim.api.nvim_win_get_config(0).relative, "", "Restored session focuses a normal window")
+  equal(vim.api.nvim_buf_get_name(0), paths[3], "Restored file opens in the normal window")
+  git("switch", "other")
+  assert(
+    vim.wait(3000, function()
+      return vim.v.this_session == other
+    end, 20),
+    "Watcher did not return to other"
+  )
   restore(main)
   equal(current(), expected_main, "Repeated manual restore recovers main metadata")
   restore(other)
