@@ -50,6 +50,58 @@ function M.scrub(path)
   end
 end
 
+local function is_neotree_buffer(bufnr)
+  if not vim.api.nvim_buf_is_valid(bufnr) then
+    return false
+  end
+
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  if name ~= "" and vim.fn.filereadable(name) == 1 then
+    return false
+  end
+
+  local ft = vim.bo[bufnr].filetype
+  if (ft == "neo-tree" or ft == "neo-tree-popup") and vim.bo[bufnr].buftype == "nofile" then
+    return true
+  end
+
+  local tail = vim.fn.fnamemodify(name, ":t")
+  return tail:match("^neo%-tree .+ %[%d+%]$") ~= nil
+end
+
+function M.wipe_neotree_buffers()
+  local command = package.loaded["neo-tree.command"]
+  if command and type(command.execute) == "function" then
+    pcall(command.execute, { action = "close" })
+  end
+
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if is_neotree_buffer(bufnr) then
+      pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
+    end
+  end
+end
+
+function M.wipe_orphaned_neotree_buffers(source)
+  local source_pattern = type(source) == "string" and source ~= "" and ("^neo%-tree " .. vim.pesc(source) .. " %[%d+%]$") or nil
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if is_neotree_buffer(bufnr) and vim.fn.bufwinid(bufnr) == -1 then
+      local tail = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":t")
+      if not source_pattern or tail:match(source_pattern) or vim.b[bufnr].neo_tree_source == nil then
+        pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
+      end
+    end
+  end
+end
+
+function M.before_save()
+  M.wipe_neotree_buffers()
+end
+
+function M.after_restore()
+  M.wipe_neotree_buffers()
+end
+
 function M.post_save()
   M.scrub(vim.v.this_session)
 end

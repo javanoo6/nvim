@@ -57,6 +57,7 @@ return {
     },
     post_restore_cmds = {
       function()
+        require("util.session_scrub").after_restore()
         require("util.bufferline").after_restore()
         require("util.session_breakpoints").after_restore()
       end,
@@ -69,6 +70,11 @@ return {
       end,
     },
 
+    pre_save_cmds = {
+      function()
+        require("util.session_scrub").before_save()
+      end,
+    },
     post_save_cmds = {
       function()
         require("util.session_scrub").post_save()

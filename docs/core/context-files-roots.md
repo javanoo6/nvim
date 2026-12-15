@@ -35,8 +35,9 @@ gate.
   floating windows (including `snacks.terminal` and LazyGit) in `pre_restore_cmds` so session restores open files in normal windows rather than leftover floats
   (`tests/session_workspace.lua`).
 - [lua/util/session_scrub.lua](../../lua/util/session_scrub.lua) strips invalid `includeformatexpr` and orphaned `winmin*` lines from the exact managed session
-  file on save/restore, and wraps `auto-session.restore_session_file` to catch `rshada!` failures on corrupted `.vim.shada` files, remove the broken managed
-  file, warn, and retry restore without ShaDa (`tests/session_scrub.lua`).
+  file on save/restore, wraps `auto-session.restore_session_file` to catch `rshada!` failures on corrupted `.vim.shada` files, remove the broken managed
+  file, warn, and retry restore without ShaDa (`tests/session_scrub.lua`), and wipes Neo-tree buffers on `pre_save_cmds`, `post_restore_cmds`, and
+  `neo_tree_window_before_open` to prevent `E95: Buffer with this name already exists` collisions (`tests/session_neotree.lua`).
 
 ## Non-Java Languages, Formatting & Linting
 

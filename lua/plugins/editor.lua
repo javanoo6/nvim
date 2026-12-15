@@ -400,6 +400,12 @@ return {
     opts = {
       event_handlers = {
         {
+          event = "neo_tree_window_before_open",
+          handler = function(args)
+            require("util.session_scrub").wipe_orphaned_neotree_buffers(args and args.source)
+          end,
+        },
+        {
           event = "neo_tree_window_before_close",
           handler = function(args)
             if args.source == "filesystem" then
