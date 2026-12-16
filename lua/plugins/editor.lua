@@ -457,8 +457,9 @@ return {
         follow_current_file = { enabled = false },
         hijack_netrw_behavior = "open_current",
         commands = {
-          -- IntelliJ-style package expansion:
-          -- expand through single-child directory chains and stop at the first
+          -- IntelliJ-style package toggle:
+          -- collapse an already expanded non-root directory, otherwise expand
+          -- through single-child directory chains and stop at the first
           -- directory that actually branches or contains files.
           smart_open = function(state)
             local node = state.tree:get_node()
@@ -476,6 +477,18 @@ return {
             end
 
             state.explicitly_opened_nodes = state.explicitly_opened_nodes or {}
+
+            local root = state.tree:get_nodes()[1]
+            local is_root = root and node:get_id() == root:get_id()
+            if node:is_expanded() then
+              if not is_root then
+                node:collapse()
+                state.explicitly_opened_nodes[node:get_id()] = false
+                renderer.redraw(state)
+                renderer.focus_node(state, node:get_id())
+              end
+              return
+            end
 
             local function children_of(n)
               return state.tree:get_nodes(n:get_id()) or {}
