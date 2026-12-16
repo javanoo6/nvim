@@ -512,6 +512,33 @@ return {
 
             step(node)
           end,
+          -- Collapse an expanded non-root directory, otherwise jump to parent.
+          navigate_left = function(state)
+            local tree = state.tree
+            local node = tree:get_node()
+            if not node then
+              return
+            end
+
+            local renderer = require("neo-tree.ui.renderer")
+            local root = tree:get_nodes()[1]
+            local is_root = root and node:get_id() == root:get_id()
+
+            if node.type == "directory" and node:has_children() and node:is_expanded() and not is_root then
+              node:collapse()
+              if state.explicitly_opened_nodes and state.explicitly_opened_nodes[node:get_id()] then
+                state.explicitly_opened_nodes[node:get_id()] = false
+              end
+              renderer.redraw(state)
+              renderer.focus_node(state, node:get_id())
+              return
+            end
+
+            local parent_id = node:get_parent_id()
+            if parent_id then
+              renderer.focus_node(state, parent_id)
+            end
+          end,
           -- Open with window picker
           open_with_window_picker = function(state)
             local node = state.tree:get_node()
@@ -596,6 +623,7 @@ return {
           mappings = {
             -- Override default open behavior
             ["<cr>"] = "smart_open",
+            ["<Left>"] = "navigate_left",
             ["."] = "set_scope_root",
             ["o"] = "open",
             ["P"] = {
