@@ -10,6 +10,10 @@ os:
   editPreset: "nvim"
   open: 'sh "${NVIM_LAZYGIT_OPEN_HELPER:-${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}/scripts/lazygit-open-in-nvim.sh}" {{filename}}'
 
+keybinding:
+  universal:
+    prevBlock: "<disabled>"
+
 customCommands:
   - key: "<space>"
     context: "stash"

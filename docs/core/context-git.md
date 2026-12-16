@@ -18,6 +18,7 @@ Part of [session context](session-context.md). LazyGit, Diffview, conflict marke
 - `util.input.adapters.lazygit` adds Russian ЙЦУКЕН command aliases (`о/л` move, `й` quit) while preserving Russian text input whenever LazyGit shows the
   cursor (`b:lazygit_russian_text_input`).
 - Inside LazyGit:
+    - `keybinding.universal.prevBlock` is `<disabled>` so `<Left>` does not accidentally switch panels (`h`, `1..5`, `<S-Tab>` still work).
     - `<A-m>` (`<A-ь>`) closes LazyGit and opens Diffview in a full tab in the same Neovim.
     - `<A-a>` quits LazyGit first, then opens `snacks.terminal` so floats do not stack.
     - `<C-h/j/k/l>` pass through to LazyGit and nested merge editors.
