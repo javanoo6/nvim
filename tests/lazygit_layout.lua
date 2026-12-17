@@ -62,6 +62,34 @@ local function run()
   vim.fn.jobstart({ "lazygit" }, {})
   equal(vim.fn.maparg("о", "t"), "", "Nonterminal LazyGit jobs are unaffected")
   equal(calls, 4, "Every job delegated exactly once")
+
+  local lazygit_open = require("util.lazygit_open")
+  local order = {}
+  vim.fn.jobstart({ "lazygit" }, {
+    term = true,
+    on_exit = function()
+      table.insert(order, "lazygit_on_exit")
+    end,
+  })
+  lazygit_open.on_next_exit(42, function()
+    table.insert(order, "after_exit")
+  end)
+  captured.opts.on_exit(42, 0, "exit")
+  vim.wait(200, function()
+    return #order >= 2
+  end)
+  equal(order, { "lazygit_on_exit", "after_exit" }, "After-exit callback runs after LazyGit on_exit restores focus")
+
+  local cancelled_fired = false
+  local cancel = lazygit_open.on_next_exit(42, function()
+    cancelled_fired = true
+  end)
+  cancel()
+  captured.opts.on_exit(42, 0, "exit")
+  vim.wait(50, function()
+    return cancelled_fired
+  end)
+  equal(cancelled_fired, false, "Cancelled after-exit callback does not fire")
 end
 local ok, err = xpcall(run, debug.traceback)
 vim.fn.jobstart = original

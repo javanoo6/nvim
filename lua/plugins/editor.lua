@@ -768,35 +768,29 @@ return {
             local bufnr = vim.api.nvim_get_current_buf()
             local job_id = vim.b[bufnr].terminal_job_id
             local opened = false
-            local close_autocmd
+            local cancel_exit
 
             local function open_once()
               if opened then
                 return
               end
               opened = true
-              vim.schedule(open_terminal)
+              if cancel_exit then
+                cancel_exit()
+              end
+              open_terminal()
             end
 
             if type(job_id) == "number" then
-              close_autocmd = vim.api.nvim_create_autocmd("TermClose", {
-                buffer = bufnr,
-                once = true,
-                callback = open_once,
-              })
+              cancel_exit = require("util.lazygit_open").on_next_exit(job_id, open_once)
               vim.api.nvim_chan_send(job_id, "q")
               vim.defer_fn(function()
-                if not vim.api.nvim_buf_is_valid(bufnr) or vim.bo[bufnr].buftype ~= "terminal" then
-                  open_once()
-                end
-              end, 300)
-              vim.defer_fn(function()
-                if not opened and close_autocmd then
-                  pcall(vim.api.nvim_del_autocmd, close_autocmd)
+                if not opened and cancel_exit then
+                  cancel_exit()
                 end
               end, 1000)
             else
-              open_once()
+              vim.schedule(open_once)
             end
           end
 

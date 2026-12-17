@@ -1,4 +1,17 @@
 local M = {}
+local after_exit_by_job = {}
+
+function M.on_next_exit(job_id, callback)
+  if type(job_id) ~= "number" or type(callback) ~= "function" then
+    return function() end
+  end
+  after_exit_by_job[job_id] = callback
+  return function()
+    if after_exit_by_job[job_id] == callback then
+      after_exit_by_job[job_id] = nil
+    end
+  end
+end
 
 function M.track_directory(command, opts)
   local start = opts.cwd or vim.uv.cwd()
@@ -15,6 +28,8 @@ function M.track_directory(command, opts)
 
   local on_exit = opts.on_exit
   opts.on_exit = function(job, code, event)
+    local after_exit = after_exit_by_job[job]
+    after_exit_by_job[job] = nil
     local directory
     if vim.fn.filereadable(handoff) == 1 then
       directory = vim.uv.fs_realpath(table.concat(vim.fn.readfile(handoff, "b"), "\n"))
@@ -23,24 +38,27 @@ function M.track_directory(command, opts)
     if on_exit then
       on_exit(job, code, event)
     end
-    if code ~= 0 or not directory or directory == root or vim.fn.isdirectory(directory) ~= 1 then
-      return
+    if
+      code == 0
+      and directory
+      and directory ~= root
+      and vim.fn.isdirectory(directory) == 1
+      and vim.api.nvim_get_current_tabpage() == tab
+    then
+      local name = vim.api.nvim_buf_get_name(0)
+      vim.cmd.tcd(vim.fn.fnameescape(directory))
+      if name ~= "" and vim.bo.buftype == "" and not vim.fs.relpath(directory, name) then
+        local relative = root and vim.fs.relpath(root, name)
+        local target = relative and vim.fs.joinpath(directory, relative)
+        if target and vim.fn.filereadable(target) == 1 then
+          vim.cmd("hide edit " .. vim.fn.fnameescape(target))
+        else
+          vim.cmd("hide enew")
+        end
+      end
     end
-    if vim.api.nvim_get_current_tabpage() ~= tab then
-      return
-    end
-
-    local name = vim.api.nvim_buf_get_name(0)
-    vim.cmd.tcd(vim.fn.fnameescape(directory))
-    if name == "" or vim.bo.buftype ~= "" or vim.fs.relpath(directory, name) then
-      return
-    end
-    local relative = root and vim.fs.relpath(root, name)
-    local target = relative and vim.fs.joinpath(directory, relative)
-    if target and vim.fn.filereadable(target) == 1 then
-      vim.cmd("hide edit " .. vim.fn.fnameescape(target))
-    else
-      vim.cmd("hide enew")
+    if after_exit then
+      vim.schedule(after_exit)
     end
   end
 end
