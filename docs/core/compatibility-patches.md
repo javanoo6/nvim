@@ -298,20 +298,25 @@ inside its popup input loop; retain the native layout option.
 ## Session option and ShaDa compatibility
 
 - **Owner:** `lua/util/session_scrub.lua`, `lua/plugins/sessions.lua`.
-- **Dependencies:** auto-session `get_root_dir`, `restore_session_file`,
+- **Dependencies:** auto-session `get_root_dir`, `save_session`, `restore_session_file`,
   `config.save_and_restore_shada`, post-save lifecycle, native `SourcePre` and
   `v:this_session` path behavior.
 - **Failure:** unsupported `includeformatexpr` and orphaned winmin restore lines
   break session sourcing; cleaning the whole history on every event scales badly.
+  Concurrent saves from multiple Neovim instances (such as simultaneous Git
+  branch-switch watchers) also race on `mksession!` and leave trailing tail
+  bytes after `" vim: set ft=vim :`, breaking restore with `E492`.
   Upstream also calls `vim.cmd("rshada! ...")` unprotected in
   `restore_session_file`, so a truncated `.vim.shada` aborts session restore and
   leaves `restore_in_progress = true`.
 - **Check:** `tests/session_scrub.lua` exercises actual installed save/restore,
-  precise filenames, repaired/valid scripts, write failures, corrupted `.shada`
+  precise filenames, repaired/valid scripts, trailing-tail truncation, save-lock
+  cleanup and stale-lock recovery, write failures, corrupted `.shada`
   recovery (removed and unremovable), and unrelated files.
 - **Remove when:** sessions generated/restored across the supported plugins/runtime
   no longer contain these invalid lines, including legacy sessions still in use,
-  and upstream guards `rshada!` failures inside `restore_session_file`.
+  upstream writes session files atomically/serialized, and upstream guards
+  `rshada!` failures inside `restore_session_file`.
 
 ## Git-conflict diagnostic API compatibility
 

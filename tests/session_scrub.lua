@@ -29,8 +29,9 @@ vim.fn.readfile = function(path, ...)
   return readfile(path, ...)
 end
 vim.fn.writefile = function(lines, path, ...)
-  if path:match("%.vim$") then
-    writes[path] = (writes[path] or 0) + 1
+  local target = path:gsub("%.tmp%.%d+%.%d+$", "")
+  if target:match("%.vim$") then
+    writes[target] = (writes[target] or 0) + 1
   end
   return writefile(lines, path, ...)
 end
@@ -121,6 +122,25 @@ local function run()
   local before = writes[saved]
   scrub.scrub(saved)
   equal(writes[saved], before, "Repaired session remains untouched on next scrub")
+  -- Trailing tail from concurrent mksession! overwrites is truncated at the canonical footer.
+  local trailing_corrupt = readfile(saved)
+  trailing_corrupt[#trailing_corrupt + 1] = "inhighlight="
+  trailing_corrupt[#trailing_corrupt + 1] = "let s:save_winminheight = &winminheight"
+  trailing_corrupt[#trailing_corrupt + 1] = "unlet SessionLoad"
+  trailing_corrupt[#trailing_corrupt + 1] = '" vim: set ft=vim :'
+  writefile(trailing_corrupt, saved)
+  equal(auto.restore_session_file(saved, { show_message = false }), true, "Corrupted trailing tail restores cleanly")
+  local repaired = readfile(saved)
+  equal(repaired[#repaired], '" vim: set ft=vim :', "Repaired session ends with canonical footer")
+  equal(table.concat(repaired, "\n"):find("inhighlight=", 1, true), nil, "Trailing garbage removed from session")
+  -- Save lock is cleaned up after save_session and recovers from stale lock directories.
+  local save_lock = sessions .. "/.save.lock"
+  equal(vim.uv.fs_stat(save_lock), nil, "Save lock removed after save")
+  assert(vim.uv.fs_mkdir(save_lock, 448))
+  local stale = os.time() - 60
+  assert(vim.uv.fs_utime(save_lock, stale, stale))
+  equal(auto.save_session("manual % name [branch]", { show_message = false }), true, "Save recovers from stale lock")
+  equal(vim.uv.fs_stat(save_lock), nil, "Recovered save lock cleaned up")
   -- A failed write must not pretend the session was repaired.
   writefile(dirty, active)
   local tracking_write = vim.fn.writefile

@@ -1,5 +1,8 @@
 local M = {}
 
+local write_seq = 0
+local save_lock_depth = 0
+
 local function is_managed_session(auto_session, path)
   if not auto_session or not path or path == "" or not path:match("%.vim$") then
     return false
@@ -8,6 +11,22 @@ local function is_managed_session(auto_session, path)
   local normalized = vim.fs.normalize(vim.fn.fnamemodify(path, ":p"))
   local root = vim.fs.normalize(vim.fn.fnamemodify(auto_session.get_root_dir(), ":p"))
   return vim.fs.dirname(normalized) == root
+end
+
+local function write_lines_atomic(path, lines)
+  write_seq = write_seq + 1
+  local tmp = string.format("%s.tmp.%d.%d", path, vim.fn.getpid(), write_seq)
+  if vim.fn.writefile(lines, tmp) ~= 0 then
+    vim.uv.fs_unlink(tmp)
+    return false
+  end
+
+  local ok = vim.uv.fs_rename(tmp, path)
+  if not ok then
+    vim.uv.fs_unlink(tmp)
+    return false
+  end
+  return true
 end
 
 -- Restore hook names are display labels, so inspect the exact SourcePre path
@@ -24,9 +43,20 @@ function M.scrub(path)
   end
 
   local lines = vim.fn.readfile(path)
+  local last_line = #lines
+  for i = 2, #lines do
+    -- Concurrent mksession! writes can overwrite a longer file without
+    -- truncating its tail, leaving trailing garbage after the canonical footer.
+    if lines[i] == '" vim: set ft=vim :' and lines[i - 1] == "unlet SessionLoad" then
+      last_line = i
+      break
+    end
+  end
+
   local has_saved_winminheight = false
   local has_saved_winminwidth = false
-  for _, line in ipairs(lines) do
+  for i = 1, last_line do
+    local line = lines[i]
     if line:match("^let s:save_winminheight = ") then
       has_saved_winminheight = true
     elseif line:match("^let s:save_winminwidth = ") then
@@ -35,7 +65,8 @@ function M.scrub(path)
   end
 
   local scrubbed = {}
-  for _, line in ipairs(lines) do
+  for i = 1, last_line do
+    local line = lines[i]
     local orphaned_height = line:match("^let &winminheight = s:save_winminheight$") and not has_saved_winminheight
     local orphaned_width = line:match("^let &winminwidth = s:save_winminwidth$") and not has_saved_winminwidth
     if not (line:match("^setlocal includeformatexpr=") or orphaned_height or orphaned_width) then
@@ -44,7 +75,7 @@ function M.scrub(path)
   end
 
   if #scrubbed ~= #lines then
-    if vim.fn.writefile(scrubbed, path) ~= 0 then
+    if not write_lines_atomic(path, scrubbed) then
       error("Failed to sanitize session: " .. path)
     end
   end
@@ -152,7 +183,63 @@ local function install_shada_guard()
   end
 end
 
+local function acquire_save_lock(root_dir)
+  if type(root_dir) ~= "string" or root_dir == "" then
+    return nil
+  end
+
+  local normalized = vim.fs.normalize(vim.fn.fnamemodify(root_dir, ":p"))
+  vim.fn.mkdir(normalized, "p")
+  local lock = normalized .. "/.save.lock"
+  local acquired, _, code = vim.uv.fs_mkdir(lock, 448)
+  for _ = 1, 50 do
+    if acquired or code ~= "EEXIST" then
+      break
+    end
+    vim.uv.sleep(10)
+    acquired, _, code = vim.uv.fs_mkdir(lock, 448)
+  end
+  if not acquired and code == "EEXIST" then
+    local stat = vim.uv.fs_stat(lock)
+    if stat and stat.mtime and (os.time() - stat.mtime.sec) >= 10 then
+      vim.uv.fs_rmdir(lock)
+      acquired = vim.uv.fs_mkdir(lock, 448)
+    end
+  end
+  return acquired and lock or nil
+end
+
+local function install_save_lock()
+  local auto_session = require("auto-session")
+  if auto_session._custom_save_lock_installed then
+    return
+  end
+  auto_session._custom_save_lock_installed = true
+
+  -- Serialize concurrent mksession! / extra-data / ShaDa writes across editor
+  -- instances (e.g. multiple windows reacting to the same Git branch switch).
+  local save_session = auto_session.save_session
+  auto_session.save_session = function(...)
+    if save_lock_depth > 0 then
+      return save_session(...)
+    end
+
+    save_lock_depth = save_lock_depth + 1
+    local lock = acquire_save_lock(auto_session.get_root_dir())
+    local ok, result = pcall(save_session, ...)
+    if lock then
+      vim.uv.fs_rmdir(lock)
+    end
+    save_lock_depth = save_lock_depth - 1
+    if not ok then
+      error(result, 0)
+    end
+    return result
+  end
+end
+
 function M.setup()
+  install_save_lock()
   install_shada_guard()
   vim.api.nvim_create_autocmd("SourcePre", {
     group = vim.api.nvim_create_augroup("custom_session_scrub", { clear = true }),
