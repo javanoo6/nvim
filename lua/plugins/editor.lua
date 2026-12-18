@@ -674,6 +674,7 @@ return {
               "toggle_preview",
               config = {
                 use_float = true,
+                use_image_nvim = false,
                 use_snacks_image = true,
               },
             },
@@ -701,6 +702,7 @@ return {
     },
     config = function(_, opts)
       require("neo-tree").setup(opts)
+      require("util.neotree_preview").setup()
       require("lsp-file-operations").setup()
     end,
   },

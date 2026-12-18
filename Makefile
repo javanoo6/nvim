@@ -28,6 +28,7 @@ check-config: check-compatibility
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/lsp_rename.lua
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/session_scrub.lua
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/session_neotree.lua
+	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/neotree_preview.lua
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/session_workspace.lua
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/live_hunks.lua
 	$(NVIM_BIN) --headless -u NONE -i NONE -l tests/conflict_markers.lua

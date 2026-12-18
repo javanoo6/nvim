@@ -15,10 +15,11 @@ gate.
   preview buffers during key repeat.
 - After a search finishes, Telescope's prompt counter shows your position among the matches and updates as you move.
 - Neo-tree closes on `file_opened` (including splits/window-picker), starts floating preview automatically (`P` toggles, `l` focuses, Snacks renders Kitty
-  images), toggles directories on `<CR>` (expanding single-child chains on open, collapsing on close), maps `<Left>` to collapse an expanded directory or jump
-  to its parent and `<Right>` to expand a directory (following single-child chains) or move to its first child, ties sidebar cwd to global cwd, and does not
-  auto-follow on buffer switch. Reopen reveals the current file by default (`<leader>ue` toggles and persists). Details:
-  [neo-tree-cwd-behavior.md](neo-tree-cwd-behavior.md).
+  images, `use_image_nvim = false`, and [lua/util/neotree_preview.lua](../../lua/util/neotree_preview.lua) reads unloaded files directly from disk instead of
+  calling `bufadd`/`bufload` so browsing does not attach LSP/gitsigns/linters or load directory buffers), toggles directories on `<CR>` (expanding single-child
+  chains on open, collapsing on close), maps `<Left>` to collapse an expanded directory or jump to its parent and `<Right>` to expand a directory (following
+  single-child chains) or move to its first child, ties sidebar cwd to global cwd, and does not auto-follow on buffer switch. Reopen reveals the current file by
+  default (`<leader>ue` toggles and persists). Details: [neo-tree-cwd-behavior.md](neo-tree-cwd-behavior.md).
 - `<C-y>` in normal buffers and `Y` in Neo-tree copy the absolute path (clipboard with unnamed-register fallback).
 - Oil restores `dd`/`p` delete/change behavior for moving entries.
 
