@@ -1420,7 +1420,6 @@ the same global buffer list with every other tab.
 | `<leader>gr`           | Go run (keymap)            |
 | `<leader>gR`           | Go run current file        |
 | `<leader>gb`           | Go build                   |
-| `<leader>gt`           | Go test all                |
 
 ### Go Struct Tags (Gopher.nvim)
 

@@ -505,7 +505,6 @@ end, { desc = "Conflict: choose none" })
 map("n", "<leader>gr", "<cmd>term go run .<cr>", { desc = "Go run (current dir)" })
 map("n", "<leader>gR", "<cmd>term go run %<cr>", { desc = "Go run (current file)" })
 map("n", "<leader>gb", "<cmd>term go build .<cr>", { desc = "Go build" })
-map("n", "<leader>gt", "<cmd>term go test ./...<cr>", { desc = "Go test all" })
 
 -- Split line at cursor (like reverse of J), stay in normal mode
 -- ga: text right of cursor goes to line above

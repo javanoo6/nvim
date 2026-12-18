@@ -470,7 +470,6 @@ go keymaps:
 keymaps.lua (global Go):
   <leader>gr/gR  — go run . / go run %
   <leader>gb     — go build .
-  <leader>gt     — go test ./...
 
 LSP (lsp.lua):  gopls with staticcheck, gofumpt, inlay hints, usePlaceholders
 Formatting:     gofumpt → goimports-reviser → golines (120 char)
