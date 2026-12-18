@@ -129,21 +129,6 @@ vim.schedule(refresh_ui_styles)
 
 require("util.helm_filetype").setup()
 
--- In oil buffers, restore normal delete/change behavior so dd+p moves entries
-vim.api.nvim_create_autocmd("FileType", {
-  group = augroup("oil_native_edit_keys"),
-  pattern = "oil",
-  callback = function(event)
-    local opts = { buffer = event.buf, remap = false, silent = true }
-    vim.keymap.set({ "n", "x" }, "d", "d", opts)
-    vim.keymap.set({ "n", "x" }, "D", "D", opts)
-    vim.keymap.set({ "n", "x" }, "c", "c", opts)
-    vim.keymap.set({ "n", "x" }, "C", "C", opts)
-    vim.keymap.set({ "n", "x" }, "x", "x", opts)
-    vim.keymap.set({ "n", "x" }, "X", "X", opts)
-  end,
-})
-
 local function set_git_mergetool_keymaps(opts)
   opts = opts or {}
   opts.silent = true
