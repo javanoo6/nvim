@@ -216,9 +216,9 @@ local function run()
   equal(partitioned[4].title, "git & tools", "fourth column is git & tools")
   equal(#partitioned[4].items, 2, "uncategorized extras are preserved in the last column")
 
-  -- Neotest private client layout used by nearest/file, failed and sequential.
+  -- Neotest private client layout used by nearest/file, failed, and repeat.
   local core_client = require("neotest.client")({})
-  for _, name in ipairs({ "get_adapter", "_get_adapter", "get_position", "_update_positions", "get_results", "run_tree" }) do
+  for _, name in ipairs({ "get_adapter", "get_position", "_update_positions", "get_results", "run_tree" }) do
     callable(core_client[name], "neotest client." .. name)
   end
   local run_consumer = require("neotest.consumers.run")(core_client)

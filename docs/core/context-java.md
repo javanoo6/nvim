@@ -53,6 +53,5 @@ before changing Java flows.
   GOPATH/GOROOT filtering.
 - Run wrappers capture source buffer/cursor before opening/closing UI windows so `<leader>tt/tf/tp/tP/tr/td` always target the focused test.
 - [lua/util/neotest_summary.lua](../../lua/util/neotest_summary.lua) opens summary right-side (1/3 width, or 1/4 when >= 2 file columns exist).
-- `<leader>tq` (`util.neotest_sequential`) runs discovered file tests one by one.
 - `<leader>tu` (repeat until failure) and `<leader>tn` (repeat up to N times) use custom consumer `util.neotest_repeat` (sequential, integrated strategy;
   `<leader>tS` cancels).

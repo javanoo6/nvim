@@ -123,21 +123,20 @@ inside its popup input loop; retain the native layout option.
 
 ## Neotest private client access
 
-- **Owners:** `lua/util/neotest_scope.lua`, `neotest_failed.lua`,
-  `neotest_sequential.lua`.
+- **Owners:** `lua/util/neotest_scope.lua`, `neotest_failed.lua`.
 - **Dependency:** first upvalue of `run.get_tree_from_args` is named `client`;
-  client exposes `get_adapter`, `_get_adapter`, `_update_positions`,
-  `get_position`, `get_results`, and `run_tree`.
-- **Reason:** discover a not-yet-cached current file, rerun failed positions, and
-  coordinate sequential execution. A private layout change can disable those
-  features; the helpers already warn on unexpected client layout.
+  client exposes `get_adapter`, `_update_positions`, `get_position`,
+  `get_results`, and `run_tree`.
+- **Reason:** discover a not-yet-cached current file and rerun failed positions.
+  A private layout change can disable those features; the helpers already warn
+  on unexpected client layout.
 - **Check:** compatibility suite binds the actual installed run consumer to the
   actual client and checks upvalue identity and methods. `make check` also runs
   `tests/neotest_scope.lua` for project isolation/discovery behavior.
-- **Manual smoke:** nearest/file run on an undiscovered file, failed rerun, and
-  sequential execution of several test files in the active project.
+- **Manual smoke:** nearest/file run on an undiscovered file and failed rerun in
+  the active project.
 - **Remove when:** a supported public Neotest API supplies these operations;
-  retain scoped rerun/sequential behavior while replacing private access.
+  retain scoped rerun behavior while replacing private access.
 
 ## Python and Go test scope wrappers
 

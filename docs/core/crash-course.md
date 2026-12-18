@@ -927,7 +927,6 @@ section. Programs configured with an external terminal still use that terminal.
 | `<leader>td` | Debug nearest test                                |
 | `<leader>tp` | Run package                                       |
 | `<leader>tP` | Debug package                                     |
-| `<leader>tq` | Run file tests sequentially                       |
 | `<leader>tl` | Run last                                          |
 | `<leader>tu` | Repeat nearest until failure                      |
 | `<leader>tn` | Repeat nearest up to N times, stopping on failure |

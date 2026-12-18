@@ -56,8 +56,8 @@ the registry too. Auto-session's native enable/disable and automatic safety
 suspensions remain operational session state: use `<leader>Sa` or registry
 commands to change the durable session preference.
 
-Debug runs close the test summary and never auto-open it. Regular test runs,
-failed-test runs, and sequential runs honor `test_summary_on_run`. You can still
+Debug runs close the test summary and never auto-open it. Regular test runs and
+failed-test runs honor `test_summary_on_run`. You can still
 open the summary manually with `<leader>ts`. DAP initialization closes an existing
 summary for debug launches outside those test mappings too.
 

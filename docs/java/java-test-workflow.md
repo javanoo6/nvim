@@ -14,7 +14,6 @@ with the plugin's own parser and mapped onto Neotest positions. No JUnit Console
 | `<leader>tr` / `<leader>tt` / `<leader>tp` / `<leader>tT` | Run nearest / file / package / all     |
 | `<leader>td` / `<leader>tf` / `<leader>tP` / `<leader>tD` | Debug those selections                 |
 | `<leader>tF`                                              | Rerun failed tests in the active scope |
-| `<leader>tq`                                              | Run file methods sequentially          |
 | `<leader>to` / `<leader>tO`                               | Show output / toggle output panel      |
 | `<leader>ts`                                              | Toggle summary                         |
 
