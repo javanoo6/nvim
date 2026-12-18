@@ -59,7 +59,8 @@ gate.
   root so `selene.toml` + `vim.yml` apply. LuaLS workspace settings live in `.luarc.json` + `lua/plugins/lsp.lua`.
 - **Formatting & Linting Policy:** Format-on-save skips buffers with diagnostic errors from any namespace (warns once per unchanged error state); auto-save
   still writes. Timeouts: `10000ms` for standalone IntelliJ jar and Ruby/RuboCop, `500ms` otherwise. `:FormatterInfo`, `:FormatterDaemonStop` /
-  `./stop-formatter-daemons.sh`. `:FormatDir` (`util.format_dir`) discovers asynchronously via `fd`/`fdfind`, formats sequentially, skips modified buffers;
+  `./scripts/stop-formatter-daemons.sh`. `:FormatDir` (`util.format_dir`) discovers asynchronously via `fd`/`fdfind`, formats sequentially, skips modified
+  buffers;
   `:FormatDirCancel` stops after the active file. `nvim-lint` skips missing executables and runs debounced `BufReadPost` lint inside `nvim_buf_call()` for the
   original buffer.
 

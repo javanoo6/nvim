@@ -216,7 +216,7 @@ return {
       conform.setup(opts)
 
       vim.api.nvim_create_user_command("FormatterDaemonStop", function()
-        local script = vim.fn.stdpath("config") .. "/stop-formatter-daemons.sh"
+        local script = vim.fn.stdpath("config") .. "/scripts/stop-formatter-daemons.sh"
         vim.system({ script }, { text = true }, function(result)
           vim.schedule(function()
             local message = vim.trim((result.stdout or "") .. (result.stderr or ""))
