@@ -195,9 +195,8 @@ LSP mappings require an attached server; results depend on its capabilities.
 | `gy` / `gI`                 | Glance type definitions / implementations      |
 | `gD`                        | Go directly to declaration                     |
 | `<leader>cd`                | Go to definition in a vertical split           |
-| `<leader>co`                | Toggle Aerial code outline                     |
 | `<leader>ss` / `<leader>sS` | Pick document / workspace symbols              |
-| `<leader>cs`                | Toggle Trouble symbols                         |
+| `<leader>cs`                | Toggle Trouble symbols (left, focused)         |
 | `<leader>cl` / `<leader>cu` | Trouble call hierarchy / usages and references |
 | `[f` / `]f`                 | Previous / next function start (Treesitter)    |
 | `[c` / `]c`                 | Previous / next class start (Treesitter)       |

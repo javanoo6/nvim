@@ -6,7 +6,7 @@ Part of [session context](session-context.md). Diagnostics, code actions, comple
 
 - `gd`/`gR`/`gy`/`gI` use Glance instead of raw LSP jumps; Glance and Neo-tree preview scrolling use plugin-local `<C-u>`/`<C-d>` (normal buffers use `<C-d>`
   for line duplication).
-- `<leader>co` toggles Aerial as a temporary left outline that closes on jump.
+- `<leader>cs` opens Trouble document symbols on the left with focus (`q` closes).
 - `<leader>ca` / `<A-CR>` use `actions-preview.nvim`, falling back to native `vim.lsp.buf.code_action()` on setup/runtime failure.
 - In Java extract-to-local-variable, focus may move to the rename prompt; use `<C-w>w` or `<C-w>p` to switch windows.
 - [lua/util/lsp_rename.lua](../../lua/util/lsp_rename.lua) wraps each client's rename handler once to refresh inlay hints after successful edits; `<leader>cr`

@@ -141,6 +141,10 @@ return {
           mode = "diagnostics",
           filter = { buf = 0 },
         },
+        symbols = {
+          focus = true,
+          win = { position = "left", size = 36 },
+        },
         lsp_calls = {
           desc = "LSP incoming and outgoing calls",
           sections = {

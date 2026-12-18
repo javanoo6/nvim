@@ -821,12 +821,11 @@ file preview. A single result in the current buffer jumps directly.
 
 ### Symbols & Outline
 
-| Key          | Action                                               |
-|--------------|------------------------------------------------------|
-| `<leader>co` | Toggle left code outline (Aerial; closes after jump) |
-| `<leader>cs` | Symbols (Trouble)                                    |
-| `<leader>cl` | Call hierarchy (Trouble)                             |
-| `<leader>cu` | Usages / references (Trouble)                        |
+| Key          | Action                                   |
+|--------------|------------------------------------------|
+| `<leader>cs` | Symbols outline (Trouble, left, focused) |
+| `<leader>cl` | Call hierarchy (Trouble)                 |
+| `<leader>cu` | Usages / references (Trouble)            |
 
 ### LSP Server Management
 
