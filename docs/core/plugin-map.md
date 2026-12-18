@@ -151,9 +151,6 @@ nvim-treesitter  (treesitter.lua)  — highlight, indent, incremental selection
   │                                  Markdown/YAML keep stock indentexpr
   ├── rainbow-delimiters.nvim      — colorized bracket pairs
   └── nvim-treesitter-context      — sticky enclosing class/function header (<leader>uc toggle, [C jump)
-
-nvim-treehopper  (motion.lua)
-  └── nvim-treesitter              — `m` in v/o to pick treesitter node
 ```
 
 **Configured grammar installation targets:** bash, c, css, go, gomod, gowork, gotmpl, helm, html, java, javascript, json, lua, markdown, markdown_inline,
@@ -316,8 +313,7 @@ editor.lua
 
 motion.lua
   ├── flash.nvim              ── jump by label: s (jump), S (treesitter), r/R (remote)
-  ├── nvim-spider             ── w/e/b respect camelCase/PascalCase
-  └── nvim-treehopper         ── `m` pick treesitter node in o/v modes
+  └── nvim-spider             ── w/e/b respect camelCase/PascalCase
 
 glance.lua
   └── glance.nvim             ── split preview for LSP defs/refs (triggered by gd/gR/gy/gI)

@@ -270,9 +270,8 @@ move through the change list; `:changes` lists it.
 
 Start a manual selection with `v` (characters), `V` (lines), or `<C-v>` (block);
 `o` switches its active end. Treesitter selection needs a parser; Markdown
-buffers override Normal-mode `<CR>` for following links. `m` in Visual or
-operator-pending mode invokes Treehopper's labeled node selection; Normal-mode
-`m{letter}` still sets a mark.
+buffers override Normal-mode `<CR>` for following links. `S` invokes Flash's
+labeled Treesitter node selection in Normal, Visual, and operator-pending modes.
 
 ## Jumps
 

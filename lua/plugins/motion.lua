@@ -1,6 +1,6 @@
 -- ./lua/plugins/motion.lua
 
--- Motion plugins: flash, spider, treehopper
+-- Motion plugins: flash, spider
 return {
   -- Flash.nvim - lightning fast navigation
   {
@@ -64,16 +64,6 @@ return {
       { "e", "<cmd>lua require('spider').motion('e')<CR>", mode = { "n", "o", "x" } },
       { "b", "<cmd>lua require('spider').motion('b')<CR>", mode = { "n", "o", "x" } },
       { "ge", "<cmd>lua require('spider').motion('ge')<CR>", mode = { "n", "o", "x" } },
-    },
-  },
-
-  -- nvim-treehopper - quick treesitter node selection
-  {
-    "mfussenegger/nvim-treehopper",
-    dependencies = "nvim-treesitter/nvim-treesitter",
-    keys = {
-      { "m", ":<C-u>lua require('tsht').nodes()<CR>", mode = "o", desc = "Select treesitter node" },
-      { "m", ":lua require('tsht').nodes()<CR>", mode = "v", desc = "Select treesitter node" },
     },
   },
 }
