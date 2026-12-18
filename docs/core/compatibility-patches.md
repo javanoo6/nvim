@@ -185,18 +185,22 @@ inside its popup input loop; retain the native layout option.
 ## IntelliJ client factory and editor commands
 
 - **Owner:** `lua/util/java_intellij.lua` wraps `intellij-lsp.client.config`
-  (including `cmd` RPC `initialize` error interception), guards `find_root`
+  (including `cmd` RPC `initialize` error interception and `on_init` semantic
+  token response clamping), guards `find_root`
   against virtual/non-file buffers, defers `intellij-lsp.status.reset` when
   invoked in a fast event context, and overrides `extensions.EDITOR_COMMANDS`
   suggestion/rename entries.
 - **Dependencies:** factory config signature (including settled consent), capabilities/on_attach/on_init callbacks,
-  `cmd` RPC `request`, `client.server_log_path`, `launch.shared_server_pid`/`system_path_owner`,
+  `cmd` RPC `request`, `client.request`, `client.server_log_path`, `launch.shared_server_pid`/`system_path_owner`,
   editor command table, readiness/status helpers (`status.reset`), template prompt, and debug setup.
 - **Reason:** preserve `blink.cmp` and file-operation capabilities, let `blink.cmp` own completion,
   restrict follow-up rename to IntelliJ, select Maven for mixed build roots,
   prevent Diffview Java snapshots from starting a workspace on `file://.`,
   avoid `E5560` (`strdisplaywidth` in fast event context) when upstream `on_exit`
-  resets an open progress line, and automatically recover once per root when
+  resets an open progress line, clamp `0x1fffffff` end-of-line sentinel lengths
+  in `textDocument/semanticTokens/{full,range}` responses (upstream PR #17) so
+  Neovim's `vim.lsp.semantic_tokens` does not loop past EOF at 100% CPU, and
+  automatically recover once per root when
   IntelliJ `initialize` fails with RocksDB WAL corruption (`While creating a new
   Db, wal_dir contains existing log file`) by stopping the workspace server,
   deleting the logged index cache directory, and restarting.

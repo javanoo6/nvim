@@ -171,6 +171,67 @@ function M.project_options(root, opts)
   return cfg
 end
 
+local SEMANTIC_TOKEN_METHODS = {
+  ["textDocument/semanticTokens/full"] = true,
+  ["textDocument/semanticTokens/range"] = true,
+}
+
+--- Clamp semantic token lengths that run past the end of their line.
+--- intellij-server emits 0x1fffffff (536,870,911) end-of-line sentinels for
+--- multi-line Java types, which makes Neovim's vim.lsp.semantic_tokens loop
+--- hundreds of millions of times past EOF without yielding.
+function M.clamp_semantic_tokens(result, bufnr, client_id)
+  if type(result) ~= "table" or type(result.data) ~= "table" then
+    return
+  end
+  if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
+    return
+  end
+  local client = client_id and vim.lsp.get_client_by_id(client_id) or nil
+  local encoding = (client and client.offset_encoding) or "utf-16"
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  local data = result.data
+  local line, start_char = 0, 0
+  for i = 1, #data, 5 do
+    local delta_line = data[i]
+    local delta_start = data[i + 1]
+    local len = data[i + 2]
+    if not (delta_line and delta_start and len) then
+      break
+    end
+    line = line + delta_line
+    start_char = delta_line == 0 and (start_char + delta_start) or delta_start
+    local buf_line = lines[line + 1] or ""
+    if start_char + len > #buf_line then
+      local line_len = vim.str_utfindex(buf_line, encoding)
+      if start_char + len > line_len then
+        data[i + 2] = math.max(0, line_len - start_char)
+      end
+    end
+  end
+end
+
+function M.install_semantic_tokens_clamp(client)
+  if type(client) ~= "table" or client._custom_semantic_tokens_clamp then
+    return
+  end
+  client._custom_semantic_tokens_clamp = true
+  local orig_request = client.request
+  client.request = function(self, method, params, handler, bufnr, ...)
+    if not SEMANTIC_TOKEN_METHODS[method] then
+      return orig_request(self, method, params, handler, bufnr, ...)
+    end
+    local h = handler or (self.handlers and self.handlers[method]) or vim.lsp.handlers[method]
+    if not h then
+      return orig_request(self, method, params, handler, bufnr, ...)
+    end
+    return orig_request(self, method, params, function(err, result, ctx, ...)
+      M.clamp_semantic_tokens(result, ctx and ctx.bufnr or bufnr or 0, self.id)
+      return h(err, result, ctx, ...)
+    end, bufnr, ...)
+  end
+end
+
 function M.setup(opts)
   vim.lsp.enable("jdtls", false)
   local plugin = require("intellij-lsp")
@@ -268,9 +329,12 @@ function M.setup(opts)
     local on_init = config.on_init
     config.on_init = function(client, result)
       rocksdb_recovered[vim.fs.normalize(root)] = nil
+      local ret
       if on_init then
-        return on_init(client, result)
+        ret = on_init(client, result)
       end
+      M.install_semantic_tokens_clamp(client)
+      return ret
     end
     local on_attach = config.on_attach
     config.on_attach = function(client, bufnr)

@@ -84,6 +84,68 @@ local function run()
   plugin._start_for_buffer(library)
   equal(attaches, 1, "Upstream still attaches decompiled buffers to their owner")
   vim.api.nvim_buf_delete(library, { force = true })
+
+  -- Semantic tokens: clamp 0x1fffffff end-of-line sentinels from intellij-server.
+  local java_intellij = require("util.java_intellij")
+  local st_buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(st_buf, 0, -1, false, {
+    "  private JsonNullable<",
+    '      @Pattern(regexp = "ä")',
+    "      > phone;",
+  })
+  local fake_client = {
+    id = 0,
+    handlers = {},
+    request = function(_, method, _, h, b)
+      local reply = method == "textDocument/semanticTokens/range" and { data = { 0, 10, 536870901, 1, 0 } }
+        or {
+          data = {
+            0,
+            2,
+            7,
+            15,
+            0,
+            0,
+            8,
+            536870901,
+            1,
+            0,
+            1,
+            0,
+            536870911,
+            1,
+            0,
+            1,
+            6,
+            1,
+            1,
+            0,
+            5,
+            0,
+            536870911,
+            1,
+            0,
+          },
+        }
+      h(nil, reply, { bufnr = b })
+      return true, 1
+    end,
+  }
+  java_intellij.install_semantic_tokens_clamp(fake_client)
+  local got_full, got_range
+  fake_client:request("textDocument/semanticTokens/full", {}, function(_, r)
+    got_full = r
+  end, st_buf)
+  fake_client:request("textDocument/semanticTokens/range", {}, function(_, r)
+    got_range = r
+  end, st_buf)
+  equal(got_full.data[3], 7, "In-bounds semantic token length preserved")
+  equal(got_full.data[8], 13, "0x1ffffff5 sentinel clamped to remainder of line")
+  equal(got_full.data[13], 28, "0x1fffffff sentinel clamped using UTF-16 line length")
+  equal(got_full.data[18], 1, "Following in-bounds token preserved")
+  equal(got_full.data[23], 0, "Past-EOF sentinel clamped to 0")
+  equal(got_range.data[3], 13, "semanticTokens/range sentinel clamped too")
+  vim.api.nvim_buf_delete(st_buf, { force = true })
 end
 local ok, err = xpcall(run, debug.traceback)
 vim.api.nvim_set_current_dir(cwd)

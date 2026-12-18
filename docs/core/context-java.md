@@ -12,7 +12,8 @@ before changing Java flows.
 - [lua/util/java_intellij.lua](../../lua/util/java_intellij.lua) wraps the client factory to merge `blink.cmp` + `lsp-file-operations` capabilities, disable
   built-in LSP completion after attach, forward settled consent, exclude virtual/Diffview buffers from `find_root`, schedule `intellij-lsp.status.reset` when
   called from fast-event `on_exit` callbacks, intercept `initialize` RocksDB WAL corruption errors to clear the logged workspace index cache and restart once,
-  route follow-up suggestions to `blink.cmp` and rename to `intellij`, and register `:JavaInfo`.
+  clamp `0x1fffffff` end-of-line sentinel lengths in `textDocument/semanticTokens/{full,range}` responses (prevents 100% CPU freeze in Neovim's
+  `vim.lsp.semantic_tokens`), route follow-up suggestions to `blink.cmp` and rename to `intellij`, and register `:JavaInfo`.
 - Plugin theme, Git, leader keymaps, completion triggers, signature popup, folds, upstream run/debug defaults, and independent format-on-save are disabled. Only
   `:IntellijGitDiff` is registered locally via [lua/util/intellij_git_diff.lua](../../lua/util/intellij_git_diff.lua) (lazy-loaded on command, toggled via
   `<leader>uG`, and closed with `q` in either diff pane while restoring any prior buffer-local `q` on exit).
