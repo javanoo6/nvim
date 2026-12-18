@@ -142,13 +142,6 @@ return {
         desc = "Switch Locals / Console",
       },
       {
-        "<leader>ds",
-        function()
-          require("dap").session()
-        end,
-        desc = "Session",
-      },
-      {
         "<leader>dt",
         function()
           require("dap").terminate()
