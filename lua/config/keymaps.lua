@@ -386,7 +386,6 @@ end, { desc = "Treesitter select next" })
 map("n", "<leader>XC", function()
   require("util.java_workspace").restart(true)
 end, { desc = "Clear current IntelliJ workspace cache" })
-map("n", "<leader>XJ", "<cmd>JavaCleanCorruptWorkspaces<cr>", { desc = "Clear current IntelliJ workspace cache" })
 
 -- Keep cursor centered when scrolling/jumping
 map("n", "<C-u>", "<C-u>zz", { desc = "Scroll up and center" })
@@ -420,8 +419,12 @@ map("n", "<M-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease width" })
 map("n", "<M-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase width" })
 
 -- Marks navigation
-map("n", "]'", "`]", { desc = "Next mark" })
-map("n", "['", "`[", { desc = "Prev mark" })
+map("n", "]'", function()
+  require("marks").next()
+end, { desc = "Next mark" })
+map("n", "['", function()
+  require("marks").prev()
+end, { desc = "Prev mark" })
 
 -- Diffview
 -- Keep Diffview lhs definitions only here.

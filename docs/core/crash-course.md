@@ -878,7 +878,6 @@ file preview. A single result in the current buffer jumps directly.
 | `<leader>dp`  | Pause                     |
 | `<leader>dr`  | Switch Locals / Console   |
 | `<leader>dt`  | Terminate                 |
-| `<leader>ds`  | Session info              |
 | `<leader>dj`  | Down (call stack)         |
 | `<leader>dk`  | Up (call stack)           |
 | `<leader>dw`  | Hover widgets             |
@@ -959,19 +958,18 @@ remain available through the usual test mappings.
 
 IntelliJ LSP owns Java. Use `:JavaInfo` and `:checkhealth intellij-lsp` to
 inspect the backend. App run/debug, Java Neotest, smart imports, workspace
-reload/restart, and cache clearing use IntelliJ. Remote attach is unavailable;
-`<leader>ja` only reports that limitation. Field-usage counters are unavailable;
-`gR` lists references. See [Java workflow](../java/java-workflow.md).
+reload/restart, and cache clearing use IntelliJ. Remote attach and field-usage
+counters are unavailable; `gR` lists references. See
+[Java workflow](../java/java-workflow.md).
 
-| Key          | Action                    |
-|--------------|---------------------------|
-| `<leader>jr` | Run Main                  |
-| `<leader>jd` | Debug Main                |
-| `<leader>ji` | Init Project              |
-| `<leader>ju` | Update Project            |
-| `<leader>jc` | Stop Main                 |
-| `<leader>jl` | Toggle Runner Logs        |
-| `<leader>ja` | Remote attach unavailable |
+| Key          | Action             |
+|--------------|--------------------|
+| `<leader>jr` | Run Main           |
+| `<leader>jd` | Debug Main         |
+| `<leader>ji` | Init Project       |
+| `<leader>ju` | Update Project     |
+| `<leader>jc` | Stop Main          |
+| `<leader>jl` | Toggle Runner Logs |
 
 `:JavaInitProject [dir]` prompts for Maven/Gradle, project directory, artifact,
 group id, and package, then opens the generated `Main.java`.
@@ -1336,8 +1334,8 @@ Insert-mode `<C-r>` and Normal-mode `r` also copy without pasting.
 | `dmx`       | Delete mark x                           |
 | `dm-`       | Delete all marks in line                |
 | `dm<space>` | Delete all marks in buffer              |
-| `]'`        | End of last changed/yanked text         |
-| `['`        | Start of last changed/yanked text       |
+| `]'`        | Next mark (via marks.nvim)              |
+| `['`        | Previous mark (via marks.nvim)          |
 | `` `x ``    | Jump to mark x                          |
 | `'x`        | Jump to mark line                       |
 
@@ -1501,7 +1499,6 @@ Notes:
 | `<leader>Pl` | Open Lazy                         |
 | `<leader>Xh` | Rehighlight treesitter            |
 | `<leader>XC` | Clear owning Java workspace index |
-| `<leader>XJ` | Clear owning Java workspace index |
 
 ---
 

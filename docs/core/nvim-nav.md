@@ -252,10 +252,9 @@ confirmation before accepting.
 | `` `< `` | Jump to start of last selection   |
 | `` `> `` | Jump to end of last selection     |
 
-`m]` / `m[` jump to the next/previous mark through marks.nvim (cyclic).
-Uppercase marks such as `mA` and `'A` work across files. `g;` / `g,` move through
-the change list; `:changes` lists it. Local `['` / `]'` mappings jump to the
-start/end of the last changed or yanked region; they do **not** cycle named marks.
+`m]` / `m[` and `]'` / `['` jump to the next/previous mark through marks.nvim
+(cyclic). Uppercase marks such as `mA` and `'A` work across files. `g;` / `g,`
+move through the change list; `:changes` lists it.
 
 ## Visual Selection
 
