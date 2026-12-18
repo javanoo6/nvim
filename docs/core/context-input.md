@@ -16,6 +16,13 @@ Part of [session context](session-context.md). Layout-neutral (Russian ЙЦУК�
 - `snacks.terminal` runs `zsh` explicitly (`<A-a>` toggle, `<A-c>` hide in terminal mode) and disables `term_normal` so a single `<Esc>` exits terminal mode via
   the global `t` mapping instead of Snacks' double-escape default. The toggle hides visible terminals in the current tab even after its cwd changes, then uses
   the current cwd the next time it opens a terminal.
+- Intentional keymap aliases kept by preference (do not deduplicate):
+    - Window resize: `<C-Up/Down/Left/Right>` and `<M-Up/Down/Left/Right>`.
+    - Visual line move: `<A-j/k>` and IntelliJ-style `<C-S-Down/Up>`.
+    - Telescope: `<leader><space>` and `<leader>ff` (find files in cwd); `<leader>Hc` and `<leader>:` (command history).
+    - Yank history: `<C-CR>` and `<leader>Hy`.
+    - LazyGit: `<leader>Gg` and `<A-g>`.
+    - Buffer / tab cycling: `<S-h/l>` and `[b` / `]b`; `[<tab>` / `]<tab>` and `<leader><tab>[` / `<leader><tab>]`.
 
 ## Russian ЙЦУКЕН Layout Support
 
