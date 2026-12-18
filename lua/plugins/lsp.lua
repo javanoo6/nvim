@@ -307,7 +307,6 @@ return {
       map("n", "<leader>jd", java_debug.debug_main, { desc = "Debug Main" })
       map("n", "<leader>jc", java_runner.stop_main, { desc = "Stop Main" })
       map("n", "<leader>jl", java_runner.toggle_logs, { desc = "Toggle Runner Logs" })
-      map("n", "<leader>ja", java_debug.attach_remote, { desc = "Attach Remote JVM" })
     end,
   },
 

@@ -128,9 +128,6 @@ function M.register_commands()
   vim.api.nvim_create_user_command("JavaCleanCorruptWorkspaces", function()
     M.restart(true)
   end, { bang = true, desc = "Clear current IntelliJ index and restart" })
-  vim.api.nvim_create_user_command("JavaBranchRefresh", function()
-    require("util.java_project_config").update()
-  end, { desc = "Reload current IntelliJ workspace after branch changes" })
 end
 
 return M

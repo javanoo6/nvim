@@ -22,8 +22,8 @@ before changing Java flows.
   Neo-tree `a` -> `o` creation.
 - Smart imports: `<leader>ci` / `<leader>cI` apply freshly pulled IntelliJ diagnostic `Import class` fixes (bulk waits between edits and pauses on cancel). No
   field-usage counters; use `gR` for references.
-- Workspace commands: `:JavaProjectUpdate` / `<leader>ju` (mixed Maven/Gradle roots prefer Maven), `:JavaBranchRefresh` (plus auto-reload on Git HEAD change),
-  `:JavaRestart` (owning workspace only), `:JavaCleanCorruptWorkspaces` / `<leader>XC` / `<leader>XJ` (clears owning index only).
+- Workspace commands: `:JavaProjectUpdate` / `<leader>ju` (mixed Maven/Gradle roots prefer Maven; also auto-reloads on Git HEAD change),
+  `:JavaRestart` (owning workspace only), `:JavaCleanCorruptWorkspaces` / `<leader>XC` (clears owning index cache only).
 - `:JavaInitProject [dir]` / `<leader>ji` scaffolds a Java 21 Maven/Gradle project. Java scratch files live project-local (`src/test/java/Scratch.java`,
   fallback `src/main/java/Scratch.java`).
 - Server diagnostic selection is fixed by IntelliJ (unused declarations disabled; Lua settings cannot add server checks).

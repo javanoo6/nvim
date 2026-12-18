@@ -68,14 +68,14 @@ inside that project, preferring `src/test/java/Scratch.java`, then
 global scratch directory. `:ScratchInfo` reports the selected paths.
 
 `<leader>ju` / `:JavaProjectUpdate` reloads the owning workspace, including from
-its Maven/Gradle build file. `:JavaBranchRefresh` explicitly reloads it after a
-branch change. Java buffer/focus events reload after a detected Git HEAD change;
-same-HEAD changes require explicit refresh.
+its Maven/Gradle build file or after a branch change. Java buffer/focus events
+reload after a detected Git HEAD change; same-HEAD changes require explicit
+refresh.
 
-`:JavaRestart` restarts only the owning workspace. `<leader>XC`, `<leader>XJ`,
-and `:JavaCleanCorruptWorkspaces[!]` clear its index and restart it after checking
-ownership and waiting for client exit. Other workspaces and installed bundles
-remain. Upstream restart/cache commands have broader scope.
+`:JavaRestart` restarts only the owning workspace. `<leader>XC` and
+`:JavaCleanCorruptWorkspaces[!]` clear its index cache and restart it after
+checking ownership and waiting for client exit. Other workspaces and installed
+bundles remain. Upstream restart/cache commands have broader scope.
 
 ## Formatting
 
