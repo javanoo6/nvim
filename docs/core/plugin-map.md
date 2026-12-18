@@ -401,16 +401,15 @@ dap.lua
     │                            <leader>du toggle, <leader>dU keep open, <leader>de eval
     │                            local lifecycle wrapper: util/debug_ui.lua
     ├── nvim-dap-virtual-text ── inline variable values (masks secrets)
-    ├── nvim-dap-go           ── Go adapter (delve)  →  <leader>dgt, <leader>dgl
+    ├── nvim-dap-go           ── Go adapter (delve)
     └── nvim-dap-python       ── Python adapter
 
 Java DAP uses IntelliJ: util/java_launch.lua saves/builds, resolves launches, and starts the owning workspace adapter. util/debug_ui.lua configures nvim-dap-ui for all adapters.
 ```
 
 **DAP keymaps** (`<leader>d*`): b/B breakpoint, c continue, C run-to-cursor, f focus current frame, g goto line without executing, i step-into, j down stack
-frame, k up stack frame, l run last, O step-over, o step-out, p pause, r switch Locals/Console, s session, t terminate, w widgets, u UI, U keep UI open on exit,
-e eval, gt debug
-Go test, gl debug last Go test
+frame, k up stack frame, l run last, O step-over, o step-out, p pause, r switch Locals/Console, t terminate, w widgets, u UI, U keep UI open on exit,
+e eval
 
 ---
 
@@ -669,7 +668,6 @@ auto-save.lua
 | `<leader>b`       | buffer         | bufferline                                                                                             |
 | `<leader>c`       | code           | LSP, conform, trouble, aerial                                                                          |
 | `<leader>d`       | debug          | nvim-dap                                                                                               |
-| `<leader>dg`      | debug go       | nvim-dap-go                                                                                            |
 | `<leader>e/E`     | explorer       | neo-tree                                                                                               |
 | `-` / `<leader>o` | oil            | oil.nvim                                                                                               |
 | `<leader>f`       | file/find      | telescope, scratch                                                                                     |

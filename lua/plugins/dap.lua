@@ -177,21 +177,6 @@ return {
         desc = "Evaluate Expression",
         mode = { "n", "x" },
       },
-      -- Go specific
-      {
-        "<leader>dgt",
-        function()
-          require("dap-go").debug_test()
-        end,
-        desc = "Debug Go Test",
-      },
-      {
-        "<leader>dgl",
-        function()
-          require("dap-go").debug_last_test()
-        end,
-        desc = "Debug Last Go Test",
-      },
     },
     config = function()
       local dap = require("dap")

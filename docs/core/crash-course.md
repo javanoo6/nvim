@@ -863,29 +863,27 @@ file preview. A single result in the current buffer jumps directly.
 
 ## Debugging
 
-| Key           | Action                    |
-|---------------|---------------------------|
-| `<leader>db`  | Toggle breakpoint         |
-| `<leader>dB`  | Breakpoint with condition |
-| `<leader>dc`  | Continue active session   |
-| `<leader>dC`  | Run to cursor             |
-| `<leader>df`  | Focus current frame       |
-| `<leader>di`  | Step into                 |
-| `<leader>do`  | Step out                  |
-| `<leader>dO`  | Step over                 |
-| `<leader>dg`  | Go to line (no execute)   |
-| `<leader>dl`  | Run last                  |
-| `<leader>dp`  | Pause                     |
-| `<leader>dr`  | Switch Locals / Console   |
-| `<leader>dt`  | Terminate                 |
-| `<leader>dj`  | Down (call stack)         |
-| `<leader>dk`  | Up (call stack)           |
-| `<leader>dw`  | Hover widgets             |
-| `<leader>du`  | Toggle debugger UI        |
-| `<leader>dU`  | Toggle DAP UI keep-open   |
-| `<leader>de`  | Evaluate expression       |
-| `<leader>dgt` | Debug Go test             |
-| `<leader>dgl` | Debug last Go test        |
+| Key          | Action                    |
+|--------------|---------------------------|
+| `<leader>db` | Toggle breakpoint         |
+| `<leader>dB` | Breakpoint with condition |
+| `<leader>dc` | Continue active session   |
+| `<leader>dC` | Run to cursor             |
+| `<leader>df` | Focus current frame       |
+| `<leader>di` | Step into                 |
+| `<leader>do` | Step out                  |
+| `<leader>dO` | Step over                 |
+| `<leader>dg` | Go to line (no execute)   |
+| `<leader>dl` | Run last                  |
+| `<leader>dp` | Pause                     |
+| `<leader>dr` | Switch Locals / Console   |
+| `<leader>dt` | Terminate                 |
+| `<leader>dj` | Down (call stack)         |
+| `<leader>dk` | Up (call stack)           |
+| `<leader>dw` | Hover widgets             |
+| `<leader>du` | Toggle debugger UI        |
+| `<leader>dU` | Toggle DAP UI keep-open   |
+| `<leader>de` | Evaluate expression       |
 
 ---
 
@@ -1435,10 +1433,7 @@ the same global buffer list with every other tab.
 
 ### Go Debugging
 
-| Key           | Action             |
-|---------------|--------------------|
-| `<leader>dgt` | Debug Go test      |
-| `<leader>dgl` | Debug last Go test |
+Use Neotest `<leader>td` (debug nearest) and `<leader>tL` (debug last) with `neotest-golang` / `nvim-dap-go`.
 
 ---
 
