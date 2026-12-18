@@ -18,7 +18,7 @@ function M.setup()
         " Ctrl-v/x/t Vertical/horz/tab open",
         " s Pick window      P Preview",
         " l Focus preview    C Close node",
-        " ← Collapse / jump to parent dir",
+        " ← Collapse/parent  → Expand/child",
         " Ctrl-u Scroll preview UP (10 lines)",
         " Ctrl-d Scroll preview DOWN (10 lines)",
         " After l: j Down / k Up in preview",

@@ -1,6 +1,51 @@
 -- ./lua/plugins/editor.lua
 
 -- Editor: Navigation, file explorer, git integration
+
+-- Expand a Neo-tree directory through single-child directory chains and stop at
+-- the first directory that actually branches or contains files.
+local function expand_neotree_directory(state, node)
+  local fs = require("neo-tree.sources.filesystem")
+  local renderer = require("neo-tree.ui.renderer")
+
+  state.explicitly_opened_nodes = state.explicitly_opened_nodes or {}
+
+  local function children_of(n)
+    return state.tree:get_nodes(n:get_id()) or {}
+  end
+
+  local function step(n)
+    if n.type ~= "directory" then
+      return
+    end
+
+    local continue_from = function()
+      local children = children_of(n)
+      if #children == 1 and children[1].type == "directory" then
+        step(children[1])
+        return
+      end
+
+      renderer.redraw(state)
+      renderer.focus_node(state, n:get_id())
+    end
+
+    if n.loaded == false then
+      fs.toggle_directory(state, n, nil, true, false, continue_from)
+      return
+    end
+
+    if not n:is_expanded() then
+      n:expand()
+      state.explicitly_opened_nodes[n:get_id()] = true
+    end
+
+    continue_from()
+  end
+
+  step(node)
+end
+
 return {
   -- LSP-aware file operations (rename file → update imports)
   {
@@ -467,7 +512,6 @@ return {
               return
             end
 
-            local fs = require("neo-tree.sources.filesystem")
             local renderer = require("neo-tree.ui.renderer")
             local open_file = require("neo-tree.utils").open_file
 
@@ -490,40 +534,26 @@ return {
               return
             end
 
-            local function children_of(n)
-              return state.tree:get_nodes(n:get_id()) or {}
+            expand_neotree_directory(state, node)
+          end,
+          -- Expand a collapsed directory (following single-child chains like smart_open),
+          -- or move to its first child when already expanded. No-op on files.
+          navigate_right = function(state)
+            local node = state.tree:get_node()
+            if not node or node.type ~= "directory" then
+              return
             end
 
-            local function step(n)
-              if n.type ~= "directory" then
-                return
+            local renderer = require("neo-tree.ui.renderer")
+            if node:is_expanded() then
+              local children = state.tree:get_nodes(node:get_id()) or {}
+              if children[1] then
+                renderer.focus_node(state, children[1]:get_id())
               end
-
-              local continue_from = function()
-                local children = children_of(n)
-                if #children == 1 and children[1].type == "directory" then
-                  step(children[1])
-                  return
-                end
-
-                renderer.redraw(state)
-                renderer.focus_node(state, n:get_id())
-              end
-
-              if n.loaded == false then
-                fs.toggle_directory(state, n, nil, true, false, continue_from)
-                return
-              end
-
-              if not n:is_expanded() then
-                n:expand()
-                state.explicitly_opened_nodes[n:get_id()] = true
-              end
-
-              continue_from()
+              return
             end
 
-            step(node)
+            expand_neotree_directory(state, node)
           end,
           -- Collapse an expanded non-root directory, otherwise jump to parent.
           navigate_left = function(state)
@@ -637,6 +667,7 @@ return {
             -- Override default open behavior
             ["<cr>"] = "smart_open",
             ["<Left>"] = "navigate_left",
+            ["<Right>"] = "navigate_right",
             ["."] = "set_scope_root",
             ["o"] = "open",
             ["P"] = {
