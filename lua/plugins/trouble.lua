@@ -13,7 +13,6 @@ return {
     { "<leader>cl", "<cmd>Trouble lsp_calls toggle<cr>", desc = "Call hierarchy" },
     { "<leader>cu", "<cmd>Trouble lsp_usages toggle<cr>", desc = "Usages / references" },
     { "<leader>XL", "<cmd>Trouble loclist toggle<cr>", desc = "Location List" },
-    { "<leader>XQ", "<cmd>Trouble qflist toggle<cr>", desc = "Quickfix List" },
     {
       "]q",
       function()

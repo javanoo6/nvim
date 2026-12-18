@@ -288,10 +288,10 @@ labeled Treesitter node selection in Normal, Visual, and operator-pending modes.
 | `:cnext` / `:cprev`  | Next/prev item  |
 | `:copen` / `:cclose` | Open/close list |
 
-`[l` / `]l` select the previous/next location-list entry. `<leader>XL` /
-`<leader>XQ` toggle Trouble's location/quickfix lists; `<leader>Xq` toggles the
-editable quickfix window. `[q` / `]q` navigate **Trouble's active view**, which
-may contain diagnostics or symbols rather than quickfix entries.
+`[l` / `]l` select the previous/next location-list entry. `<leader>XL` toggles
+Trouble's location list; `<leader>Xq` toggles the editable quickfix window.
+`[q` / `]q` navigate **Trouble's active view**, which may contain diagnostics or
+symbols rather than quickfix entries.
 
 ## Diagnostics, Git Hunks, and TODOs
 

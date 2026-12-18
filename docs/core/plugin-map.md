@@ -584,7 +584,7 @@ trouble.lua
     Keymaps: <leader>xx root diag, <leader>xc cwd diag,
              <leader>xb buffer diag, <leader>cs symbols,
              <leader>cl call hierarchy, <leader>cu usages/refs,
-             <leader>XL loclist, <leader>XQ quickfix
+             <leader>XL loclist
              ]q / [q next/prev trouble item
 
 quicker.lua

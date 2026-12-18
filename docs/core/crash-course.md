@@ -763,10 +763,10 @@ Use this when you need to rename variables or make targeted edits across many fi
 1. `<leader>ff` searches for files; `<leader>fg` or `<leader>fe` searches file contents
 2. `<Tab>` to select specific files, or skip to send all results
 3. `<C-q>` — send to quickfix list
-4. `<leader>XQ` — open quickfix as a persistent Trouble sidebar
-5. `<CR>` on a file in the sidebar — jump to it and edit
-6. `]q` / `[q` — jump to next/prev file without leaving the sidebar
-7. Repeat until done, then `<leader>XQ` to close
+4. `<leader>Xq` — open quickfix in the editable quicker window
+5. `<CR>` on an entry — jump to it and edit
+6. `:cnext` / `:cprev` — jump to next/prev entry
+7. Repeat until done, then `<leader>Xq` to close
 
 ---
 
@@ -848,7 +848,6 @@ file preview. A single result in the current buffer jumps directly.
 | `<leader>xc` | Diagnostics for cwd (Trouble)            |
 | `<leader>xb` | Diagnostics for current buffer (Trouble) |
 | `<leader>XL` | Location list (Trouble)                  |
-| `<leader>XQ` | Quickfix list (Trouble)                  |
 
 ### Todos
 
