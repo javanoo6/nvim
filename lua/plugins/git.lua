@@ -69,7 +69,6 @@ return {
             { "n", "<leader>Ct", actions.conflict_choose("theirs"), { desc = "Conflict: choose theirs" } },
             { "n", "<leader>Cb", actions.conflict_choose("all"), { desc = "Conflict: choose both" } },
             { "n", "<leader>CB", actions.conflict_choose("base"), { desc = "Conflict: choose base" } },
-            { "n", "<leader>Ca", actions.conflict_choose("all"), { desc = "Conflict: choose all" } },
             { "n", "<leader>C0", actions.conflict_choose("none"), { desc = "Conflict: choose none" } },
             { "n", "<leader>CO", actions.conflict_choose_all("ours"), { desc = "Conflict: choose ours (file)" } },
             { "n", "<leader>CT", actions.conflict_choose_all("theirs"), { desc = "Conflict: choose theirs (file)" } },
