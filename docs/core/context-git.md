@@ -15,6 +15,8 @@ Part of [session context](session-context.md). LazyGit, Diffview, conflict marke
   preserving pre-existing staged index content (`tests/lazygit_unstash.lua`).
 - Standalone LazyGit can use the same config via a [symlink](prerequisites.md#lazygit-and-personal-integrations). The config includes a `п` alias for popping a
   stash.
+- Shared global Git defaults live in [git/config](../../git/config) (`submodule.recurse = true`) and are included from `~/.gitconfig` via `include.path`
+  ([prerequisites](prerequisites.md#lazygit-and-personal-integrations)).
 - `util.input.adapters.lazygit` adds Russian ЙЦУКЕН command aliases (`о/л` move, `й` quit) while preserving Russian text input whenever LazyGit shows the
   cursor (`b:lazygit_russian_text_input`).
 - Inside LazyGit:

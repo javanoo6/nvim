@@ -159,6 +159,14 @@ mkdir -p "$lazygit_config_dir"
 ln -s "$PWD/lazygit/config.yml" "$lazygit_config_dir/config.yml"
 ```
 
+To include the repo's shared Git defaults (`git/config`, currently
+`submodule.recurse = true` so branch switches keep submodules in sync) in your
+global `~/.gitconfig`:
+
+```sh
+git config --global --add include.path "$PWD/git/config"
+```
+
 The Git merge-tool command is an external Git setting, not installed by this
 Neovim repo; see [conflict resolution](../git/lazygit-resolve-conflicts.md).
 
