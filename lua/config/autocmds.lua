@@ -189,3 +189,32 @@ vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
     })
   end,
 })
+
+-- `nvim some/dir` or `nvim some/file` leaves cwd untouched. With exactly one
+-- argument, make the directory (or the file's parent directory) the cwd so
+-- <leader>e, pickers and grep operate there.
+vim.api.nvim_create_autocmd("VimEnter", {
+  group = augroup("cd_to_dir_arg"),
+  once = true,
+  callback = function()
+    if vim.fn.argc() ~= 1 then
+      return
+    end
+    local arg = vim.fn.argv(0)
+    if type(arg) ~= "string" or arg == "" then
+      return
+    end
+    local full = vim.fn.fnamemodify(arg, ":p")
+    local dir
+    if vim.fn.isdirectory(full) == 1 then
+      dir = full
+    else
+      dir = vim.fn.fnamemodify(full, ":h")
+      if vim.fn.isdirectory(dir) ~= 1 then
+        return
+      end
+    end
+    vim.cmd.cd(vim.fn.fnameescape(dir))
+    require("util").set_explorer_cwd(dir)
+  end,
+})
