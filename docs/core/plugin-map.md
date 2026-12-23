@@ -297,7 +297,7 @@ editor.lua
   │     ├── native preview mode  ── `P` float preview, `l` focus, `<C-d>`/`<C-u>` scroll
   │     ├── nvim-window-picker  ── `s` in tree = pick window to open file in
   │     ├── open mappings reveal current file by default; `<leader>ue` toggles that session-local behavior
-  │     ├── `Y` copies absolute path with unnamed-register fallback when clipboard is unavailable
+  │     ├── `Y` / `<C-y>` copy absolute path with unnamed-register fallback when clipboard is unavailable
   │     └── nvim-lsp-file-operations  ── rename updates imports
   │
   ├── lazygit.nvim            ── LazyGit TUI  →  <leader>Gg / <A-g>

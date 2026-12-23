@@ -606,6 +606,9 @@ return {
           end,
           copy_absolute_path = function(state)
             local node = state.tree:get_node()
+            if not node then
+              return
+            end
             local path = node:get_id()
 
             local register, err = require("util.clipboard").set_text(path)
@@ -681,6 +684,7 @@ return {
             ["l"] = "focus_preview",
             ["s"] = "open_with_window_picker", -- Open with window picker
             ["Y"] = "copy_absolute_path",
+            ["<C-y>"] = "copy_absolute_path",
             ["<C-u>"] = { "scroll_preview", config = { direction = 10 } },
             ["<C-d>"] = { "scroll_preview", config = { direction = -10 } },
             ["<C-v>"] = "open_vsplit",

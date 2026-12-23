@@ -20,7 +20,7 @@ gate.
   chains on open, collapsing on close), maps `<Left>` to collapse an expanded directory or jump to its parent and `<Right>` to expand a directory (following
   single-child chains) or move to its first child, ties sidebar cwd to global cwd, and does not auto-follow on buffer switch. Reopen reveals the current file by
   default (`<leader>ue` toggles and persists). Details: [neo-tree-cwd-behavior.md](neo-tree-cwd-behavior.md).
-- `<C-y>` in normal buffers and `Y` in Neo-tree copy the absolute path (clipboard with unnamed-register fallback).
+- `<C-y>` in normal buffers and `Y` / `<C-y>` in Neo-tree copy the absolute path (clipboard with unnamed-register fallback).
 - Oil restores `dd`/`p` delete/change behavior for moving entries.
 
 ## Roots & Sessions

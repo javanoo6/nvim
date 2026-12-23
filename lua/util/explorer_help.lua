@@ -14,7 +14,7 @@ function M.setup()
         " r Rename           d Delete",
         " y Copy   x Cut      p Paste",
         " c Copy to path     m Move to path",
-        " Y Copy absolute path",
+        " Y / Ctrl-y Copy absolute path",
         " Ctrl-v/x/t Vertical/horz/tab open",
         " s Pick window      P Preview",
         " l Focus preview    C Close node",
