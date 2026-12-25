@@ -166,18 +166,88 @@ return {
     "nvim-lualine/lualine.nvim",
     event = "VeryLazy",
     opts = function()
-      local function java_status()
+      local lsp_busy_tokens = {}
+      local lsp_status_group = require("util").augroup("lualine_lsp_status")
+      vim.api.nvim_create_autocmd("LspProgress", {
+        group = lsp_status_group,
+        callback = function(ev)
+          local client_id = ev.data and ev.data.client_id
+          local params = ev.data and ev.data.params
+          local value = params and params.value
+          local token = params and params.token
+          if not (client_id and token and value) then
+            return
+          end
+          if value.kind == "end" then
+            if lsp_busy_tokens[client_id] then
+              lsp_busy_tokens[client_id][token] = nil
+              if next(lsp_busy_tokens[client_id]) == nil then
+                lsp_busy_tokens[client_id] = nil
+              end
+            end
+          else
+            lsp_busy_tokens[client_id] = lsp_busy_tokens[client_id] or {}
+            lsp_busy_tokens[client_id][token] = true
+          end
+        end,
+      })
+      vim.api.nvim_create_autocmd("LspDetach", {
+        group = lsp_status_group,
+        callback = function(ev)
+          local client_id = ev.data and ev.data.client_id
+          if client_id then
+            lsp_busy_tokens[client_id] = nil
+          end
+        end,
+      })
+
+      local function has_configured_lsp(ft)
+        if not ft or ft == "" then
+          return false
+        end
+        if ft == "java" then
+          return true
+        end
+        for name in pairs(vim.lsp._enabled_configs or {}) do
+          local cfg = vim.lsp.config[name]
+          if cfg and type(cfg.filetypes) == "table" and vim.tbl_contains(cfg.filetypes, ft) then
+            return true
+          end
+        end
+        return false
+      end
+
+      local function lsp_status()
         local bufnr = vim.api.nvim_get_current_buf()
-        local client = vim.lsp.get_clients({ bufnr = bufnr, name = "intellij" })[1]
-        if not client or client:is_stopped() then
+        local ft = vim.bo[bufnr].filetype
+        if ft == "java" then
+          local client = vim.lsp.get_clients({ bufnr = bufnr, name = "intellij" })[1]
+          if not client or client:is_stopped() then
+            return "red"
+          end
+          if not require("intellij-lsp.progress").is_ready(client.id) or not require("intellij-lsp.status").is_idle(client.id) then
+            return "yellow"
+          end
+          return "green"
+        end
+
+        local clients = vim.lsp.get_clients({ bufnr = bufnr })
+        local has_active = false
+        for _, client in ipairs(clients) do
+          if not client:is_stopped() then
+            has_active = true
+            if lsp_busy_tokens[client.id] then
+              return "yellow"
+            end
+          end
+        end
+        if has_active then
+          return "green"
+        end
+        if vim.bo[bufnr].buftype == "" and has_configured_lsp(ft) then
           return "red"
         end
-
-        if not require("intellij-lsp.progress").is_ready(client.id) or not require("intellij-lsp.status").is_idle(client.id) then
-          return "yellow"
-        end
-
-        return "green"
+        return "gray"
       end
 
       local function overseer_status()
@@ -206,25 +276,6 @@ return {
           end
         end
         return table.concat(pieces, " ")
-      end
-
-      local function active_lsp()
-        if vim.bo.filetype == "java" then
-          return ""
-        end
-        local clients = vim.lsp.get_clients({ bufnr = 0 })
-        if #clients == 0 then
-          return ""
-        end
-        local names = {}
-        local seen = {}
-        for _, client in ipairs(clients) do
-          if client.name and not seen[client.name] then
-            seen[client.name] = true
-            table.insert(names, client.name)
-          end
-        end
-        return table.concat(names, ", ")
       end
 
       return {
@@ -295,27 +346,19 @@ return {
                 return "●"
               end,
               color = function()
-                local state = java_status()
+                local state = lsp_status()
                 if state == "green" then
                   return { fg = "#98c379" }
                 end
                 if state == "yellow" then
                   return { fg = "#e5c07b" }
                 end
-                return { fg = "#e06c75" }
+                if state == "red" then
+                  return { fg = "#e06c75" }
+                end
+                return { fg = "#5c6370" }
               end,
-              cond = function()
-                return vim.bo.filetype == "java"
-              end,
-              padding = { left = 1, right = 0 },
-            },
-            {
-              active_lsp,
-              icon = "",
-              cond = function()
-                return active_lsp() ~= ""
-              end,
-              color = { fg = "#9ece6a" },
+              padding = { left = 1, right = 1 },
             },
             {
               function()
