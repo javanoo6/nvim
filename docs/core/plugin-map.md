@@ -70,7 +70,7 @@ Pyright note:
   override installs `python-lsp-server` and `pylsp-rope` together; all other
   packages use the upstream registry. Pyright restarts leave pylsp running.
 
-**LSP servers auto-installed:** `lua_ls`, `bashls`, `helm_ls`, `jsonls`, `yamlls`, `gopls`, `pyright`, `pylsp`, `ts_ls`
+**LSP servers auto-installed:** `lua_ls`, `bashls`, `helm_ls`, `jsonls`, `yamlls`, `gopls`, `pyright`, `pylsp`, `ruff`, `ts_ls`
 **Ruby LSP:** handled through RVM and the `ruby-lsp` gem, not Mason. Projects can use `.ruby-version`, `.ruby-gemset`, and `.env` `BUNDLE_GEMFILE`.
 **Java LSP:** handled separately by IntelliJ LSP — see Java section.
 
@@ -197,7 +197,6 @@ nvim-lint  (linting.lua)
     javascript/typescript/javascriptreact/typescriptreact → eslint_d
     lua         → selene
     markdown    → markdownlint-cli2
-    python      → ruff
     ruby        → ruby -w -c through RVM Ruby 3.2.5
     yaml        → yamllint
   — missing linter executables are skipped instead of erroring on buffer open
@@ -205,7 +204,7 @@ nvim-lint  (linting.lua)
   — markdownlint-cli2 uses Node.js from Neovim's PATH
 ```
 
-BashLS runs ShellCheck for Bash and POSIX shell buffers and provides its quick fixes.
+BashLS runs ShellCheck for Bash and POSIX shell buffers and provides its quick fixes. Ruff LSP handles Python linting and quick fixes.
 
 python-venv.lua
 venv-selector.nvim

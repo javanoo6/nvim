@@ -32,14 +32,13 @@ return {
         return available
       end
 
-      -- BashLS runs ShellCheck for bash and sh.
+      -- BashLS runs ShellCheck for bash and sh; Ruff LSP handles Python linting.
       lint.linters_by_ft = {
         go = { "golangcilint" },
         javascript = { "eslint_d" },
         javascriptreact = { "eslint_d" },
         lua = { "selene" },
         markdown = { "markdownlint-cli2" },
-        python = { "ruff" },
         ruby = { "ruby_rvm" },
         typescript = { "eslint_d" },
         typescriptreact = { "eslint_d" },

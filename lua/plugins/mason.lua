@@ -24,6 +24,7 @@ return {
         "gopls",
         "pyright",
         "pylsp",
+        "ruff",
         "ts_ls",
       }
       if not require("util.clangd_bootstrap").supported() then
