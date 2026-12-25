@@ -180,6 +180,53 @@ return {
         return "green"
       end
 
+      local function overseer_status()
+        if not package.loaded["overseer"] then
+          return ""
+        end
+        local ok_tl, task_list = pcall(require, "overseer.task_list")
+        local ok_c, constants = pcall(require, "overseer.constants")
+        if not (ok_tl and ok_c) then
+          return ""
+        end
+        local icons = {
+          [constants.STATUS.FAILURE] = "󰅚 ",
+          [constants.STATUS.CANCELED] = " ",
+          [constants.STATUS.SUCCESS] = "󰄴 ",
+          [constants.STATUS.RUNNING] = "󰑮 ",
+        }
+        local counts = {}
+        for _, task in ipairs(task_list.list_tasks({ include_ephemeral = true })) do
+          counts[task.status] = (counts[task.status] or 0) + 1
+        end
+        local pieces = {}
+        for _, status in ipairs(constants.STATUS.values) do
+          if icons[status] and counts[status] then
+            table.insert(pieces, icons[status] .. counts[status])
+          end
+        end
+        return table.concat(pieces, " ")
+      end
+
+      local function active_lsp()
+        if vim.bo.filetype == "java" then
+          return ""
+        end
+        local clients = vim.lsp.get_clients({ bufnr = 0 })
+        if #clients == 0 then
+          return ""
+        end
+        local names = {}
+        local seen = {}
+        for _, client in ipairs(clients) do
+          if client.name and not seen[client.name] then
+            seen[client.name] = true
+            table.insert(names, client.name)
+          end
+        end
+        return table.concat(names, ", ")
+      end
+
       return {
         options = {
           theme = "auto",
@@ -206,9 +253,43 @@ return {
               separator = "",
               padding = { left = 1, right = 0 },
             },
-            { "filename", path = 1, symbols = { modified = "  ", readonly = "", unnamed = "" } },
+            { "filename", path = 1, symbols = { modified = "●", readonly = "󰌾", unnamed = "[No Name]" } },
           },
           lualine_x = {
+            {
+              function()
+                return require("noice").api.status.command.get()
+              end,
+              cond = function()
+                return package.loaded["noice"] and require("noice").api.status.command.has()
+              end,
+              color = { fg = "#ff9e64" },
+            },
+            {
+              function()
+                return require("noice").api.status.mode.get()
+              end,
+              cond = function()
+                return package.loaded["noice"] and require("noice").api.status.mode.has()
+              end,
+              color = { fg = "#ff9e64" },
+            },
+            {
+              function()
+                return "  " .. require("dap").status()
+              end,
+              cond = function()
+                return package.loaded["dap"] and require("dap").status() ~= ""
+              end,
+              color = { fg = "#e06c75" },
+            },
+            {
+              overseer_status,
+              cond = function()
+                return overseer_status() ~= ""
+              end,
+              color = { fg = "#7aa2f7" },
+            },
             {
               function()
                 return "●"
@@ -227,6 +308,14 @@ return {
                 return vim.bo.filetype == "java"
               end,
               padding = { left = 1, right = 0 },
+            },
+            {
+              active_lsp,
+              icon = "",
+              cond = function()
+                return active_lsp() ~= ""
+              end,
+              color = { fg = "#9ece6a" },
             },
             {
               function()
@@ -256,6 +345,20 @@ return {
               color = { fg = "#e5c07b" },
             },
             {
+              "encoding",
+              cond = function()
+                local enc = vim.bo.fileencoding
+                return enc ~= "" and enc ~= "utf-8"
+              end,
+            },
+            {
+              "fileformat",
+              cond = function()
+                local ff = vim.bo.fileformat
+                return ff ~= "" and ff ~= "unix"
+              end,
+            },
+            {
               "diff",
               symbols = {
                 added = "+",
@@ -265,6 +368,7 @@ return {
             },
           },
           lualine_y = {
+            { "selectioncount" },
             { "progress", separator = " ", padding = { left = 1, right = 0 } },
             { "location", padding = { left = 0, right = 1 } },
           },
@@ -274,7 +378,7 @@ return {
             end,
           },
         },
-        extensions = { "lazy", "neo-tree" },
+        extensions = { "lazy", "neo-tree", "trouble", "quickfix", "nvim-dap-ui", "oil", "overseer" },
       }
     end,
   },
