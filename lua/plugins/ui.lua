@@ -334,7 +334,9 @@ return {
       },
       options = {
         diagnostics = "nvim_lsp",
-        always_show_bufferline = false,
+        always_show_bufferline = true,
+        show_buffer_close_icons = false,
+        show_close_icon = false,
         separator_style = "slant",
         indicator = { style = "none" },
         color_icons = true,
