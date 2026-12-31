@@ -89,7 +89,7 @@
   },
   "intellij-formatter.nvim": {
     "branch": "main",
-    "commit": "657f0737f22f433e5fd30d01c64bf683da89faa6"
+    "commit": "a18ae7a414c1bcbdf18a60a10cb07036a11fdba6"
   },
   "intellij-lsp.nvim": {
     "branch": "main",
