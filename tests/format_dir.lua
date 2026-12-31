@@ -80,6 +80,8 @@ local function run()
   local active, maximum, ticks = 0, 0, 0
   conform.format = function(opts, callback)
     equal(opts.async, true, "Async formatting requested")
+    equal(opts.timeout_ms, 180000, "FormatDir passes 180s timeout")
+    equal(vim.b[opts.bufnr].intellij_formatter_timeout_ms, 180000, "FormatDir sets buffer timeout override")
     active = active + 1
     maximum = math.max(maximum, active)
     if opts.bufnr == concurrent_buf then
@@ -190,6 +192,21 @@ local function run()
   end)
   equal(terminal_message(), "FormatDir complete: 0 changed, 2 skipped, 0 failed (2/2 processed)", "Discovery failure releases active run")
   equal(save_formats, 0, "Directory writes never trigger a second format")
+
+  messages = {}
+  local bigfile_tree = fixture .. "/bigfile"
+  local bigfile_path = write(bigfile_tree .. "/huge.lua")
+  local bigfile_buf = vim.fn.bufadd(bigfile_path)
+  vim.fn.bufload(bigfile_buf)
+  vim.bo[bigfile_buf].filetype = "bigfile"
+  helper.format_dir(conform, { lua = { "fixture" } }, bigfile_tree)
+  wait_for(function()
+    return terminal_message() ~= nil
+  end)
+  equal(terminal_message(), "FormatDir complete: 1 changed, 0 skipped, 0 failed (1/1 processed)", "Bigfile buffer still formatted")
+  equal(read(bigfile_path), { "local x = 1" }, "Bigfile content formatted on disk")
+  equal(vim.bo[bigfile_buf].filetype, "bigfile", "Existing bigfile filetype restored after formatting")
+  equal(vim.b[bigfile_buf].intellij_formatter_timeout_ms, nil, "Existing buffer timeout override restored")
 end
 local ok, err = xpcall(run, debug.traceback)
 vim.fn.delete(fixture, "rf")

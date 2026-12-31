@@ -21,6 +21,7 @@ local skip_dir_names = {
 }
 
 local confirm_large_dir_threshold = 200
+local dir_format_timeout_ms = 180000
 
 local function normalize(path)
   if not path or path == "" then
@@ -76,16 +77,23 @@ function M.formatter_info()
   vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "FormatterInfo" })
 end
 
-local function detect_filetype(bufnr, path)
-  if vim.bo[bufnr].filetype ~= "" then
-    return vim.bo[bufnr].filetype
+local function detect_filetype(bufnr, path, suppress_events)
+  local current = vim.bo[bufnr].filetype
+  if current ~= "" and current ~= "bigfile" then
+    return current, nil
   end
 
   local filetype = vim.filetype.match({ buf = bufnr, filename = path })
   if filetype and filetype ~= "" then
-    vim.bo[bufnr].filetype = filetype
+    if suppress_events then
+      vim.api.nvim_buf_call(bufnr, function()
+        vim.cmd("noautocmd setlocal filetype=" .. vim.fn.escape(filetype, ' \\|"'))
+      end)
+    else
+      vim.bo[bufnr].filetype = filetype
+    end
   end
-  return vim.bo[bufnr].filetype
+  return vim.bo[bufnr].filetype, current == "bigfile" and "bigfile" or nil
 end
 
 local function supports_formatting(formatters_by_ft, path)
@@ -111,16 +119,34 @@ local function format_file(conform, path, callback)
   local existing = vim.fn.bufnr(path)
   local had_existing_buffer = existing ~= -1
   local bufnr = had_existing_buffer and existing or vim.fn.bufadd(path)
-  vim.fn.bufload(bufnr)
+  if had_existing_buffer then
+    vim.fn.bufload(bufnr)
+  else
+    -- Load throwaway FormatDir buffers without autocmds so snacks.bigfile,
+    -- obsidian.nvim frontmatter/extmark hooks, and LSP do not attach to them.
+    local saved_eventignore = vim.o.eventignore
+    vim.o.eventignore = "all"
+    pcall(vim.fn.bufload, bufnr)
+    vim.o.eventignore = saved_eventignore
+  end
 
+  local restore_filetype
+  local prev_timeout = vim.b[bufnr].intellij_formatter_timeout_ms
   local finished = false
   local function finish(changed, err)
     if finished then
       return
     end
     finished = true
-    if not had_existing_buffer and vim.api.nvim_buf_is_valid(bufnr) and not vim.bo[bufnr].modified and #vim.fn.win_findbuf(bufnr) == 0 then
-      pcall(vim.api.nvim_buf_delete, bufnr, { force = false })
+    if vim.api.nvim_buf_is_valid(bufnr) then
+      if had_existing_buffer then
+        vim.b[bufnr].intellij_formatter_timeout_ms = prev_timeout
+        if restore_filetype then
+          vim.bo[bufnr].filetype = restore_filetype
+        end
+      elseif not vim.bo[bufnr].modified and #vim.fn.win_findbuf(bufnr) == 0 then
+        pcall(vim.api.nvim_buf_delete, bufnr, { force = false })
+      end
     end
     callback(changed, err)
   end
@@ -129,9 +155,14 @@ local function format_file(conform, path, callback)
     finish(false, "modified buffer")
     return
   end
-  detect_filetype(bufnr, path)
+  _, restore_filetype = detect_filetype(bufnr, path, not had_existing_buffer)
+  vim.b[bufnr].intellij_formatter_timeout_ms = dir_format_timeout_ms
 
-  local opts, prepare_err = require("util.format").options(bufnr, { quiet = true, async = true })
+  local opts, prepare_err = require("util.format").options(bufnr, {
+    quiet = true,
+    async = true,
+    timeout_ms = dir_format_timeout_ms,
+  })
   if prepare_err then
     finish(false, prepare_err)
     return

@@ -59,11 +59,12 @@ gate.
   `yaml.helm-values` only inside charts with `Chart.yaml`/`Chart.yml`. Markdown linting uses Mason `markdownlint-cli2` + Node on PATH. Selene runs from repo
   root so `selene.toml` + `vim.yml` apply. LuaLS workspace settings live in `.luarc.json` + `lua/plugins/lsp.lua`.
 - **Formatting & Linting Policy:** Format-on-save skips buffers with diagnostic errors from any namespace (warns once per unchanged error state); auto-save
-  still writes. Timeouts: `10000ms` for standalone IntelliJ jar and Ruby/RuboCop, `500ms` otherwise. `:FormatterInfo`, `:FormatterDaemonStop` /
-  `./scripts/stop-formatter-daemons.sh`. `:FormatDir` (`util.format_dir`) discovers asynchronously via `fd`/`fdfind`, formats sequentially, skips modified
-  buffers;
-  `:FormatDirCancel` stops after the active file. `nvim-lint` skips missing executables and runs debounced `BufReadPost` lint inside `nvim_buf_call()` for the
-  original buffer.
+  still writes. Timeouts: `30000ms` for interactive IntelliJ formatting, `10000ms` for Ruby/RuboCop/Astro/C/C++, `500ms` otherwise. `:FormatterInfo`,
+  `:FormatterDaemonStop` / `./scripts/stop-formatter-daemons.sh`. `:FormatDir` (`util.format_dir`) discovers asynchronously via `fd`/`fdfind`, formats
+  sequentially with a `180000ms` per-file timeout, bypasses `snacks.bigfile` overrides (and suppresses autocmds when loading throwaway buffers so
+  bigfile/Obsidian
+  hooks do not interfere), and skips modified buffers; `:FormatDirCancel` stops after the active file. `nvim-lint` skips missing executables and runs debounced
+  `BufReadPost` lint inside `nvim_buf_call()` for the original buffer.
 
 ## Focus-Help Popups, DAP & UI Details
 
